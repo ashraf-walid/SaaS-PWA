@@ -1,36 +1,178 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Offline-First Web App Architecture (Summary)
 
-## Getting Started
+This project follows an Offline-First architecture, designed to work fully without internet, directly in the browser, with optional cloud synchronization.
 
-First, run the development server:
+The goal is to provide a local application experience similar to desktop software, while keeping data safe, consistent, and secure.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+1. Application Type
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Web Application (PWA-like behavior)
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Runs in the browser only
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Works offline by default
 
-## Learn More
+No source code is exposed to the user
 
-To learn more about Next.js, take a look at the following resources:
+Users interact only through the UI
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. Local Storage Strategy
+IndexedDB
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Used as the primary local database
 
-## Deploy on Vercel
+Stores:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Products
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Customers
+
+Suppliers
+
+Transactions
+
+Users & roles
+
+App settings
+
+Data size depends on available disk space (browser-managed)
+
+⚠ IndexedDB is not guaranteed permanent:
+
+Browser cleanup
+
+User clearing site data
+
+Storage pressure
+
+3. Backup Strategy
+
+Data can be exported manually to a backup file (JSON)
+
+Backup is saved outside the browser (user disk)
+
+Restore is user-initiated only
+
+App detects missing data and offers restore options
+
+No file access happens without user consent
+
+4. Offline Data Flow
+
+When the user saves data while offline:
+
+Data is written immediately to IndexedDB
+
+A record is added to a sync_queue
+
+The UI updates instantly
+
+No server interaction is required
+
+All app features continue working offline.
+
+5. Sync Mechanism (When Online)
+
+Sync does NOT rely on timestamps
+
+Sync uses an explicit sync_queue
+
+Each record has:
+
+revision (incremental version number)
+
+Conflict resolution is based on revision, not time
+
+Server time is the only trusted time reference
+
+6. Time Handling Rules
+
+Device time is not trusted
+
+Time is used only for:
+
+Display
+
+UI sorting
+
+Business logic uses:
+
+revision
+
+Server-issued timestamps (when available)
+
+This avoids issues caused by incorrect system clocks.
+
+7. Subscription Validation
+
+Subscription status is verified by the server
+
+Server provides:
+
+Expiration date
+
+Last validation time
+
+Offline mode allows limited usage
+
+If device time is manipulated:
+
+App restricts sensitive actions
+
+Sync or revalidation is required
+
+8. Permissions & Roles
+
+Roles and permissions are enforced:
+
+In the UI
+
+In local logic
+
+On the server (when syncing)
+
+Client-side checks are not trusted alone
+
+Server always re-validates permissions
+
+9. Service Worker Role
+
+Caches application assets
+
+Enables offline loading
+
+Intercepts network requests
+
+Does NOT handle permissions or business logic
+
+Security logic is never based on Service Worker code
+
+10. Key Principles
+
+Offline-first, not offline-only
+
+Never trust device time
+
+Never trust client-only permissions
+
+Always require user consent for file access
+
+Data consistency > convenience
+
+Revision-based logic > timestamp-based logic
+
+Final Note
+
+This architecture ensures:
+
+Reliable offline usage
+
+Safe recovery from data loss
+
+Controlled synchronization
+
+Protection against time manipulation
+
+A desktop-like experience inside the browser
+
+
