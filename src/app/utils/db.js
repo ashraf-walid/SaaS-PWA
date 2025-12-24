@@ -3,6 +3,28 @@ import { openDB } from 'idb';
 const DB_NAME = 'app-db';
 const STORE_NAME = 'app-config';
 
+/**
+ * Storage Architecture:
+ * 
+ * IndexedDB = Source of Truth (Primary Storage)
+ * - Stores all application data
+ * - Larger capacity (50MB+)
+ * - Asynchronous (non-blocking)
+ * - More secure (harder to tamper)
+ * 
+ * localStorage = Session Flag Only
+ * - Stores only 'app_session' flag ('active', 'pending', or null)
+ * - Fast synchronous check
+ * - Used for quick routing decisions
+ * - Always verify against IndexedDB
+ * 
+ * Flow:
+ * 1. Check localStorage for session flag (fast)
+ * 2. Load actual data from IndexedDB (secure)
+ * 3. Verify integrity
+ * 4. Proceed
+ */
+
 export const initDB = async () => {
     return openDB(DB_NAME, 1, {
         upgrade(db) {

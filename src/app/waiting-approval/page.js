@@ -2,10 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-
-const ClockIcon = ({ className }) => (
-  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-);
+import Icons from '@/components/Icons';
 
 export default function WaitingApprovalPage() {
   const router = useRouter();
@@ -16,13 +13,24 @@ export default function WaitingApprovalPage() {
   useEffect(() => {
     const checkStatus = async () => {
       try {
-        const savedConfig = localStorage.getItem('app_config');
-        if (!savedConfig) {
+        // Check session flag first
+        const sessionFlag = localStorage.getItem('app_session');
+        if (!sessionFlag) {
           router.replace('/');
           return;
         }
 
-        const config = JSON.parse(savedConfig);
+        // Load data from IndexedDB (source of truth)
+        const { getConfig } = await import('../utils/db');
+        const config = await getConfig();
+
+        if (!config || !config.deviceId) {
+          console.error('No valid config in IndexedDB');
+          localStorage.removeItem('app_session');
+          router.replace('/');
+          return;
+        }
+
         const { deviceId } = config;
 
         const res = await fetch('/api/check-status', {
@@ -46,11 +54,12 @@ export default function WaitingApprovalPage() {
           const { createSecureConfig } = await import('../utils/security');
           const secureConfig = await createSecureConfig(baseConfig);
 
-          // 3. Save Secured Data
-          localStorage.setItem('app_config', JSON.stringify(secureConfig));
-
+          // 3. Save to IndexedDB (source of truth)
           const { saveConfig } = await import('../utils/db');
           await saveConfig(secureConfig);
+
+          // 4. Set lightweight session flag
+          localStorage.setItem('app_session', 'active');
 
           setRestorePassword(data.restorePassword); // Set state to show UI
           setStatus('approved');
@@ -96,7 +105,7 @@ export default function WaitingApprovalPage() {
             ) : status === 'rejected' ? (
               <svg xmlns="http://www.w3.org/2000/svg" className="w-10 h-10 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></svg>
             ) : (
-              <ClockIcon className="w-10 h-10 text-yellow-500" />
+              <Icons.Clock className="w-10 h-10 text-yellow-500" />
             )}
           </div>
         </div>

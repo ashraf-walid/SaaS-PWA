@@ -1,6 +1,12 @@
 /**
  * Security & Verification Utilities
  * Implements multi-layered client-side protection for offline licenses.
+ * 
+ * Architecture Update:
+ * - IndexedDB is now the single source of truth
+ * - localStorage only stores session flags (no sensitive data)
+ * - Cross-storage verification removed (no longer needed)
+ * - Security layers: Checksum + License Logic
  */
 
 // Simple checksum generator using Web Crypto API
@@ -99,24 +105,18 @@ export async function createSecureConfig(data) {
 }
 
 /**
- * Main Verification Entry Point
+ * Main Verification Entry Point (IndexedDB-only version)
  */
-export async function verifySystemIntegrity(localConfig, dbConfig) {
+export async function verifySystemIntegrity(config) {
     try {
-        // 1. Cross-Storage Check
-        if (!await verifyStorageIntegrity(localConfig, dbConfig)) {
-            console.error('Integrity Check Failed: Storage Mismatch');
-            return false;
-        }
-
-        // 2. Checksum Verification (Tamper Proofing)
-        if (!await verifyChecksum(localConfig)) {
+        // 1. Checksum Verification (Tamper Proofing)
+        if (!await verifyChecksum(config)) {
             console.error('Integrity Check Failed: Checksum Mismatch (Data Tampered)');
             return false;
         }
 
-        // 3. Logic/Business Rules verification
-        if (!verifyLicenseLogic(localConfig)) {
+        // 2. Logic/Business Rules verification
+        if (!verifyLicenseLogic(config)) {
             console.error('Integrity Check Failed: Logic Violation');
             return false;
         }

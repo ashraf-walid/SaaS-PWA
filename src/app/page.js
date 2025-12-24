@@ -3,55 +3,40 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { validateEmail, validatePhone, validateName } from './utils/validation';
-
-/**
- * Icons component (keeping them inline for simplicity)
- */
-const Icons = {
-  Building: ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="16" height="20" x="4" y="2" rx="2" ry="2" /><path d="M9 22v-4h6v4" /><path d="M8 6h.01" /><path d="M16 6h.01" /><path d="M8 10h.01" /><path d="M16 10h.01" /><path d="M8 14h.01" /><path d="M16 14h.01" /></svg>
-  ),
-  User: ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
-  ),
-  CreditCard: ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="20" height="14" x="2" y="5" rx="2" /><line x1="2" x2="22" y1="10" y2="10" /><line x1="2" x2="22" y1="5" y2="5" /><path d="M7 15h.01" /><path d="M11 15h2" /></svg>
-  ),
-  Check: ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M20 6 9 17l-5-5" /></svg>
-  ),
-  ArrowLeft: ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
-  ),
-  ChevronLeft: ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m15 18-6-6 6-6" /></svg>
-  ),
-  FileText: ({ className }) => (
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" /><polyline points="14 2 14 8 20 8" /><line x1="16" x2="8" y1="13" y2="13" /><line x1="16" x2="8" y1="17" y2="17" /><line x1="10" x2="8" y1="9" y2="9" /></svg>
-  )
-};
+import Icons from '@/components/Icons';
 
 export default function InitializationPage() {
   const router = useRouter();
 
   // Check for existing session on mount
   useEffect(() => {
-    const savedConfig = localStorage.getItem('app_config');
-    if (savedConfig) {
-      try {
-        const config = JSON.parse(savedConfig);
-        if (config.deviceId) {
-          // If device ID exists, the app is already initialized.
-          // Determine where to send them (e.g. status page or login)
-          // For now, based on flow, we send them to waiting approval
-          router.replace('/waiting-approval');
+    const checkSession = async () => {
+      const sessionFlag = localStorage.getItem('app_session');
+      if (sessionFlag) {
+        try {
+          // Check IndexedDB for actual data
+          const { getConfig } = await import('./utils/db');
+          const config = await getConfig();
+          
+          if (config && config.deviceId) {
+            // Session exists, redirect based on status
+            if (config.status === 'ACTIVE') {
+              router.replace('/dashboard');
+            } else {
+              router.replace('/waiting-approval');
+            }
+          } else {
+            // Session flag exists but no data, clear it
+            localStorage.removeItem('app_session');
+          }
+        } catch (e) {
+          console.error("Error checking session:", e);
+          localStorage.removeItem('app_session');
         }
-      } catch (e) {
-        console.error("Error parsing app config:", e);
-        // If invalid, clear it so they can re-initialize properly
-        localStorage.removeItem('app_config');
       }
-    }
+    };
+
+    checkSession();
   }, [router]);
 
   const [currentStep, setCurrentStep] = useState(1);
@@ -137,13 +122,15 @@ export default function InitializationPage() {
             status: 'ACTIVE'
           };
 
-          // Secure and Save
+          // Secure and Save to IndexedDB (source of truth)
           const { createSecureConfig } = await import('./utils/security');
           const secureConfig = await createSecureConfig(baseConfig);
 
-          localStorage.setItem('app_config', JSON.stringify(secureConfig));
           const { saveConfig } = await import('./utils/db');
           await saveConfig(secureConfig);
+
+          // Set lightweight session flag
+          localStorage.setItem('app_session', 'active');
 
           // Immediate Redirect
           router.replace('/dashboard');
@@ -151,14 +138,17 @@ export default function InitializationPage() {
         }
 
         // Case 2: New Registration
-        // Add server-generated deviceId to local data
+        // Save to IndexedDB only (source of truth)
         const finalData = {
           ...initializationData,
           deviceId: result.data.deviceId
         };
 
-        // Save locally only after successful server validation
-        localStorage.setItem('app_config', JSON.stringify(finalData));
+        const { saveConfig } = await import('./utils/db');
+        await saveConfig(finalData);
+
+        // Set lightweight session flag for pending approval
+        localStorage.setItem('app_session', 'pending');
         console.log("Initialization Complete:", finalData);
 
         // Redirect
@@ -504,7 +494,7 @@ export default function InitializationPage() {
               onClick={() => setShowRestore(false)}
               className="absolute top-4 left-4 text-gray-400 hover:text-white"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              <Icons.X />
             </button>
 
             <h2 className="text-2xl font-bold text-white mb-2 text-center">استعادة الاشتراك</h2>
@@ -578,11 +568,15 @@ export default function InitializationPage() {
                         licenseToken: result.licenseToken,
                         status: 'ACTIVE'
                       };
+                      // Save to IndexedDB (source of truth)
                       const { createSecureConfig } = await import('./utils/security');
                       const secureConfig = await createSecureConfig(baseConfig);
-                      localStorage.setItem('app_config', JSON.stringify(secureConfig));
+                      
                       const { saveConfig } = await import('./utils/db');
                       await saveConfig(secureConfig);
+
+                      // Set lightweight session flag
+                      localStorage.setItem('app_session', 'active');
                       router.replace('/dashboard');
                     } else {
                       if (!response.ok) throw new Error(result.message);
