@@ -1,0 +1,129 @@
+/**
+ * Security & Verification Utilities
+ * Implements multi-layered client-side protection for offline licenses.
+ */
+
+// Simple checksum generator using Web Crypto API
+async function generateChecksum(data) {
+    const msgBuffer = new TextEncoder().encode(JSON.stringify(data));
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Parse JWT payload without validation (validation happens via checksum & logic)
+function parseJwt(token) {
+    try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function (c) {
+            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+        return JSON.parse(jsonPayload);
+    } catch (e) {
+        return null;
+    }
+}
+
+/**
+ * Layer 1: Verify Storage Integrity
+ * Checks if LocalStorage and IndexedDB (if available) match.
+ */
+export async function verifyStorageIntegrity(localData, dbData) {
+    if (!localData || !dbData) return false;
+
+    // Critical fields must match
+    if (localData.deviceId !== dbData.deviceId) return false;
+    if (localData.licenseToken !== dbData.licenseToken) return false;
+
+    return true;
+}
+
+/**
+ * Layer 2: Tamper Protection (Checksum)
+ * Verifies that the data has not been modified using a stored checksum.
+ */
+export async function verifyChecksum(config) {
+    if (!config || !config._s) return false; // _s is our signature/checksum key
+
+    // Extract signature and clean config
+    const { _s, ...cleanConfig } = config;
+
+    // Re-calculate hash
+    const calculatedHash = await generateChecksum(cleanConfig);
+
+    return calculatedHash === _s;
+}
+
+/**
+ * Layer 3: Logic Verification
+ * Checks license expiration and device binding.
+ */
+export function verifyLicenseLogic(config) {
+    if (!config.licenseToken || !config.deviceId) return false;
+
+    const payload = parseJwt(config.licenseToken);
+    if (!payload) return false;
+
+    // 1. Check Device Binding
+    if (payload.deviceId !== config.deviceId) {
+        console.error('Security Violation: Token bound to different device.');
+        return false;
+    }
+
+    // 2. Check Expiration
+    const now = Date.now() / 1000;
+    if (payload.exp && payload.exp < now) {
+        console.error('Security Violation: License expired.');
+        return false;
+    }
+
+    if (payload.expiresAt) {
+        const expDate = new Date(payload.expiresAt).getTime();
+        if (expDate < Date.now()) {
+            console.error('Security Violation: License expired (date check).');
+            return false;
+        }
+    }
+
+    return true;
+}
+
+/**
+ * Main function to generate a secure configuration object.
+ * Call this when first saving the approved data.
+ */
+export async function createSecureConfig(data) {
+    const checksum = await generateChecksum(data);
+    return { ...data, _s: checksum };
+}
+
+/**
+ * Main Verification Entry Point
+ */
+export async function verifySystemIntegrity(localConfig, dbConfig) {
+    try {
+        // 1. Cross-Storage Check
+        if (!await verifyStorageIntegrity(localConfig, dbConfig)) {
+            console.error('Integrity Check Failed: Storage Mismatch');
+            return false;
+        }
+
+        // 2. Checksum Verification (Tamper Proofing)
+        if (!await verifyChecksum(localConfig)) {
+            console.error('Integrity Check Failed: Checksum Mismatch (Data Tampered)');
+            return false;
+        }
+
+        // 3. Logic/Business Rules verification
+        if (!verifyLicenseLogic(localConfig)) {
+            console.error('Integrity Check Failed: Logic Violation');
+            return false;
+        }
+
+        return true;
+    } catch (error) {
+        console.error('Verification Error:', error);
+        return false;
+    }
+}
