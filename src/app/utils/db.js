@@ -26,10 +26,16 @@ const STORE_NAME = 'app-config';
  */
 
 export const initDB = async () => {
-    return openDB(DB_NAME, 1, {
-        upgrade(db) {
+    return openDB(DB_NAME, 2, {
+        upgrade(db, oldVersion, newVersion, transaction) {
+            // Create app-config store (version 1)
             if (!db.objectStoreNames.contains(STORE_NAME)) {
                 db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+
+            // Create items store (version 2)
+            if (!db.objectStoreNames.contains('items')) {
+                db.createObjectStore('items', { keyPath: 'id' });
             }
         },
     });

@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import Icons from '@/components/Icons';
+import Link from 'next/link';
 
 export default function Dashboard() {
     const router = useRouter();
@@ -9,7 +10,6 @@ export default function Dashboard() {
     const [loading, setLoading] = useState(true);
     const [config, setConfig] = useState(null);
     const [isOnline, setIsOnline] = useState(true);
-    const [isSyncing, setIsSyncing] = useState(false);
 
     useEffect(() => {
         const verify = async () => {
@@ -80,10 +80,9 @@ export default function Dashboard() {
     return (
         <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white" dir="rtl">
             {/* ① Top Status Bar */}
-            <TopStatusBar 
+            <TopStatusBar
                 licenseStatus={licenseStatus}
                 isOnline={isOnline}
-                isSyncing={isSyncing}
                 businessName={businessName}
             />
 
@@ -104,9 +103,10 @@ export default function Dashboard() {
 }
 
 // ① Top Status Bar Component
-function TopStatusBar({ licenseStatus, isOnline, isSyncing, businessName }) {
+function TopStatusBar({ licenseStatus, isOnline, businessName }) {
+    const isSyncing = false; // TODO: Implement sync logic later
     const getLicenseDisplay = () => {
-        switch(licenseStatus) {
+        switch (licenseStatus) {
             case 'ACTIVE':
                 return { icon: '🟢', text: 'نشط', color: 'text-green-400' };
             case 'PENDING_APPROVAL':
@@ -161,7 +161,7 @@ function TopStatusBar({ licenseStatus, isOnline, isSyncing, businessName }) {
                 </div>
 
                 {/* Settings Button */}
-                <button 
+                <button
                     className="p-2 hover:bg-white/5 rounded-lg transition-colors"
                     disabled={licenseStatus !== 'ACTIVE'}
                 >
@@ -173,24 +173,37 @@ function TopStatusBar({ licenseStatus, isOnline, isSyncing, businessName }) {
 }
 
 // ② Side Menu Component
-function SideMenu({ licenseStatus }) {
+export function SideMenu({ licenseStatus }) {
+    const router = useRouter();
+    const pathname = usePathname();
     const isLocked = licenseStatus !== 'ACTIVE';
-    
+
     const menuItems = [
-        { icon: Icons.Home, label: 'الرئيسية', active: true, locked: false },
+        { icon: Icons.Home, label: 'الرئيسية', href: '/dashboard', locked: false },
         { divider: true },
-        { icon: Icons.Receipt, label: 'المبيعات', locked: isLocked },
-        { icon: Icons.ShoppingCart, label: 'المشتريات', locked: isLocked },
-        { icon: Icons.Package, label: 'الأصناف', locked: isLocked },
+        { icon: Icons.Receipt, label: 'المبيعات', href: '/sales', locked: isLocked },
+        { icon: Icons.ShoppingCart, label: 'المشتريات', href: '/purchases', locked: isLocked },
+        { icon: Icons.Package, label: 'الأصناف', href: '/items', locked: isLocked },
         { divider: true },
-        { icon: Icons.Users, label: 'العملاء', locked: isLocked },
-        { icon: Icons.Factory, label: 'الموردين', locked: isLocked },
+        { icon: Icons.Users, label: 'العملاء', href: '/customers', locked: isLocked },
+        { icon: Icons.Factory, label: 'الموردين', href: '/suppliers', locked: isLocked },
         { divider: true },
-        { icon: Icons.Wallet, label: 'الخزينة', locked: isLocked },
-        { icon: Icons.Receipt, label: 'المصروفات', locked: isLocked },
+        { icon: Icons.Wallet, label: 'الخزينة', href: '/treasury', locked: isLocked },
+        { icon: Icons.Receipt, label: 'المصروفات', href: '/expenses', locked: isLocked },
         { divider: true },
-        { icon: Icons.Settings, label: 'الإعدادات', locked: false },
+        { icon: Icons.Settings, label: 'الإعدادات', href: '/settings', locked: false },
     ];
+
+    const handleNavigation = (href) => {
+        router.push(href);
+    };
+
+    const isActive = (href) => {
+        if (href === '/dashboard') {
+            return pathname === '/dashboard';
+        }
+        return pathname?.startsWith(href);
+    };
 
     return (
         <aside className="w-64 bg-black/20 border-l border-white/10 min-h-[calc(100vh-60px)]">
@@ -201,15 +214,18 @@ function SideMenu({ licenseStatus }) {
                     }
 
                     const Icon = item.icon;
+                    const active = isActive(item.href);
+
                     return (
                         <button
                             key={index}
+                            onClick={() => !item.locked && handleNavigation(item.href)}
                             disabled={item.locked}
                             className={`
                                 w-full flex items-center gap-3 px-4 py-3 rounded-lg text-right transition-all
-                                ${item.active 
-                                    ? 'bg-primary/20 text-primary border border-primary/30' 
-                                    : item.locked 
+                                ${active
+                                    ? 'bg-primary/20 text-primary border border-primary/30'
+                                    : item.locked
                                         ? 'text-gray-600 cursor-not-allowed opacity-50'
                                         : 'text-gray-300 hover:bg-white/5 hover:text-white'
                                 }
@@ -234,24 +250,28 @@ function MainView({ licenseStatus }) {
             <section>
                 <h2 className="text-xl font-bold mb-4">إجراءات سريعة</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <QuickActionCard 
+                    <QuickActionCard
                         icon="🧾"
                         title="فاتورة مبيعات"
+                        href="/sales/add"
                         disabled={licenseStatus !== 'ACTIVE'}
                     />
-                    <QuickActionCard 
+                    <QuickActionCard
                         icon="🛒"
                         title="فاتورة مشتريات"
+                        href="/purchases/add"
                         disabled={licenseStatus !== 'ACTIVE'}
                     />
-                    <QuickActionCard 
+                    <QuickActionCard
                         icon="📦"
                         title="إضافة صنف"
+                        href="/items/add"
                         disabled={licenseStatus !== 'ACTIVE'}
                     />
-                    <QuickActionCard 
+                    <QuickActionCard
                         icon="👤"
                         title="عميل جديد"
+                        href="/customers/add"
                         disabled={licenseStatus !== 'ACTIVE'}
                     />
                 </div>
@@ -261,17 +281,17 @@ function MainView({ licenseStatus }) {
             <section>
                 <h2 className="text-xl font-bold mb-4">نظرة عامة</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <StatCard 
+                    <StatCard
                         label="عدد الأصناف"
                         value={licenseStatus === 'ACTIVE' ? '0' : '---'}
                         icon="📦"
                     />
-                    <StatCard 
+                    <StatCard
                         label="فواتير اليوم"
                         value={licenseStatus === 'ACTIVE' ? '0' : '---'}
                         icon="🧾"
                     />
-                    <StatCard 
+                    <StatCard
                         label="حالة الخزينة"
                         value={licenseStatus === 'ACTIVE' ? '0 EGP' : '---'}
                         icon="💰"
@@ -300,21 +320,25 @@ function MainView({ licenseStatus }) {
 }
 
 // Quick Action Card
-function QuickActionCard({ icon, title, disabled }) {
+function QuickActionCard({ icon, title, disabled, href = '#' }) {
+    if (disabled) {
+        return (
+            <div
+                className="p-6 rounded-xl border transition-all text-right bg-white/5 border-white/10 text-gray-600 cursor-not-allowed opacity-50"
+            >
+                <div className="text-4xl mb-3">{icon}</div>
+                <h3 className="font-bold text-lg">{title}</h3>
+            </div>
+        );
+    }
+
     return (
-        <button
-            disabled={disabled}
-            className={`
-                p-6 rounded-xl border transition-all text-right
-                ${disabled 
-                    ? 'bg-white/5 border-white/10 text-gray-600 cursor-not-allowed opacity-50'
-                    : 'bg-gradient-to-br from-primary/20 to-primary/5 border-primary/30 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/20 text-white'
-                }
-            `}
-        >
-            <div className="text-4xl mb-3">{icon}</div>
-            <h3 className="font-bold text-lg">{title}</h3>
-        </button>
+        <Link href={href} className="block">
+            <div className="p-6 rounded-xl border transition-all text-right bg-gradient-to-br from-primary/20 to-primary/5 border-primary/30 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/20 text-white cursor-pointer">
+                <div className="text-4xl mb-3">{icon}</div>
+                <h3 className="font-bold text-lg">{title}</h3>
+            </div>
+        </Link>
     );
 }
 

@@ -1,2 +1,5 @@
 {
+    "kiroAgent.agentAutonomy": "Supervised",
+    "javascript.suggest.includeAutomaticOptionalChainCompletions": false,
+    "typescript.suggest.includeAutomaticOptionalChainCompletions": false
 }
