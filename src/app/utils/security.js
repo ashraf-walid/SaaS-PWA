@@ -10,11 +10,32 @@
  */
 
 // Simple checksum generator using Web Crypto API
+// Sorts keys to ensure consistent hashing regardless of property order
 async function generateChecksum(data) {
-    const msgBuffer = new TextEncoder().encode(JSON.stringify(data));
+    // Recursively sort object keys for deterministic JSON serialization
+    const sortedData = sortObjectKeys(data);
+    const msgBuffer = new TextEncoder().encode(JSON.stringify(sortedData));
     const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Helper function to recursively sort object keys
+function sortObjectKeys(obj) {
+    if (obj === null || typeof obj !== 'object' || obj instanceof Date) {
+        return obj;
+    }
+
+    if (Array.isArray(obj)) {
+        return obj.map(sortObjectKeys);
+    }
+
+    return Object.keys(obj)
+        .sort()
+        .reduce((sorted, key) => {
+            sorted[key] = sortObjectKeys(obj[key]);
+            return sorted;
+        }, {});
 }
 
 // Parse JWT payload without validation (validation happens via checksum & logic)

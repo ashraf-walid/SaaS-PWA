@@ -1,0 +1,344 @@
+'use client';
+
+import { useEffect, useState, use } from 'react';
+import { updateItem, getItemById, getItems } from '@/app/core/services/item.service';
+import { getCategories, getOrCreateCategoryByName } from '@/app/core/services/category.service';
+import { useRouter } from 'next/navigation';
+import DashboardLayout from '@/app/components/DashboardLayout';
+import Icons from '@/components/Icons';
+
+export default function EditItemPage({ params }) {
+    const router = useRouter();
+    const { id: itemId } = use(params);
+
+    const [formData, setFormData] = useState(null);
+    const [categoryName, setCategoryName] = useState('');
+    const [existingCategories, setExistingCategories] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [errors, setErrors] = useState([]);
+
+    useEffect(() => {
+        const loadData = async () => {
+            setLoading(true);
+            try {
+                const [targetItem, allCats] = await Promise.all([
+                    getItemById(itemId),
+                    getCategories()
+                ]);
+
+                if (!targetItem) {
+                    router.replace('/items');
+                    return;
+                }
+
+                setFormData(targetItem);
+                setExistingCategories(allCats);
+
+                // Find and set initial category name
+                const currentCat = allCats.find(c => c.id === targetItem.categoryId);
+                if (currentCat) setCategoryName(currentCat.name);
+
+            } catch (err) {
+                console.error("Load Error:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        loadData();
+    }, [itemId, router]);
+
+    const handleChange = (e) => {
+        const { name, value, type, checked } = e.target;
+        let finalValue = value;
+
+        if (type === 'number') {
+            finalValue = value === '' ? 0 : parseFloat(value);
+        } else if (type === 'checkbox') {
+            finalValue = checked;
+        }
+
+        setFormData(prev => ({
+            ...prev,
+            [name]: finalValue
+        }));
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setSaving(true);
+        setErrors([]);
+
+        try {
+            // ✅ Handle Category (Get ID for the name)
+            const categoryObj = await getOrCreateCategoryByName(categoryName);
+            if (!categoryObj) {
+                setErrors(['فئة الصنف غير صالحة.']);
+                setSaving(false);
+                return;
+            }
+
+            const result = await updateItem(itemId, {
+                ...formData,
+                categoryId: categoryObj.id
+            });
+
+            if (!result.success) {
+                setErrors(result.errors);
+                setSaving(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            router.push('/items');
+        } catch (err) {
+            setErrors(['حدث خطأ أثناء الحفظ.']);
+            setSaving(false);
+        }
+    };
+
+    if (loading) {
+        return (
+            <DashboardLayout>
+                <div className="flex items-center justify-center min-h-[400px]">
+                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+                </div>
+            </DashboardLayout>
+        );
+    }
+
+    return (
+        <DashboardLayout>
+            <div className="max-w-4xl mx-auto space-y-6 animate-fade-in" dir="rtl">
+                {/* Header */}
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h1 className="text-3xl font-bold text-white flex items-center gap-3">
+                            <Icons.Edit className="w-8 h-8 text-primary" />
+                            تعديل الصنف
+                        </h1>
+                        <p className="text-gray-400 mt-1">تحديث معلومات المنتج في المخزون</p>
+                    </div>
+                    <button
+                        onClick={() => router.back()}
+                        className="p-2 hover:bg-white/5 rounded-full text-gray-400 hover:text-white transition-colors"
+                    >
+                        <Icons.X className="w-6 h-6" />
+                    </button>
+                </div>
+
+                {/* Error Alerts */}
+                {errors.length > 0 && (
+                    <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 space-y-2">
+                        <div className="flex items-center gap-2 text-red-500 font-bold mb-1">
+                            <Icons.X className="w-5 h-5" />
+                            توجد أخطاء في البيانات:
+                        </div>
+                        <ul className="list-disc list-inside text-sm text-red-400/90 mr-4">
+                            {errors.map((error, idx) => (
+                                <li key={idx}>{error}</li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    {/* Main Info Section */}
+                    <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
+                        <h2 className="text-xl font-bold text-white border-b border-white/5 pb-4">المعلومات الأساسية</h2>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium text-gray-400 mr-1">اسم الصنف *</label>
+                                <input
+                                    type="text"
+                                    name="name"
+                                    value={formData.name}
+                                    onChange={handleChange}
+                                    placeholder="مثال: لابتوب Dell XPS"
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                                    required
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium text-gray-400 mr-1">الباركود (SKU) *</label>
+                                <input
+                                    type="text"
+                                    name="sku"
+                                    value={formData.sku}
+                                    onChange={handleChange}
+                                    placeholder="SKU-001"
+                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono"
+                                    required
+                                />
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium text-gray-400 mr-1">الفئة *</label>
+                                <div className="relative group">
+                                    <input
+                                        list="categories-list"
+                                        name="categoryName"
+                                        value={categoryName}
+                                        onChange={(e) => setCategoryName(e.target.value)}
+                                        placeholder="اختر أو اكتب فئة جديدة"
+                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                                        required
+                                    />
+                                    <datalist id="categories-list">
+                                        {existingCategories.map(cat => (
+                                            <option key={cat.id} value={cat.name} />
+                                        ))}
+                                    </datalist>
+                                </div>
+                            </div>
+
+                            <div className="space-y-2">
+                                <label className="text-sm font-medium text-gray-400 mr-1">وحدة القياس *</label>
+                                <select
+                                    name="unit"
+                                    value={formData.unit}
+                                    onChange={handleChange}
+                                    className="w-full bg-gray-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all appearance-none"
+                                    required
+                                >
+                                    <option value="pcs">قطعة</option>
+                                    <option value="kg">كيلوجرام</option>
+                                    <option value="meter">متر</option>
+                                    <option value="box">صندوق</option>
+                                    <option value="liter">لتر</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div className="space-y-2">
+                            <label className="text-sm font-medium text-gray-400 mr-1">وصف الصنف</label>
+                            <textarea
+                                name="description"
+                                value={formData.description || ''}
+                                onChange={handleChange}
+                                rows="3"
+                                placeholder="وصف مختصر للمنتج..."
+                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all resize-none"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Pricing & Stock Section */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
+                            <h2 className="text-xl font-bold text-white border-b border-white/5 pb-4 flex items-center gap-2">
+                                <Icons.CreditCard className="w-5 h-5 text-green-400" />
+                                الأسعار (EGP)
+                            </h2>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium text-gray-400 mr-1">سعر التكلفة</label>
+                                    <input
+                                        type="number"
+                                        name="costPrice"
+                                        value={formData.costPrice}
+                                        onChange={handleChange}
+                                        min="0"
+                                        step="0.01"
+                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-green-500/50 outline-none transition-all font-mono"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium text-gray-400 mr-1">سعر البيع</label>
+                                    <input
+                                        type="number"
+                                        name="sellPrice"
+                                        value={formData.sellPrice}
+                                        onChange={handleChange}
+                                        min="0"
+                                        step="0.01"
+                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-green-500/50 outline-none transition-all font-mono"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
+                            <h2 className="text-xl font-bold text-white border-b border-white/5 pb-4 flex items-center gap-2">
+                                <Icons.Package className="w-5 h-5 text-blue-400" />
+                                المخزون
+                            </h2>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium text-gray-400 mr-1">الكمية الحالية</label>
+                                    <input
+                                        type="number"
+                                        name="quantity"
+                                        value={formData.quantity}
+                                        onChange={handleChange}
+                                        min="0"
+                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-blue-500/50 outline-none transition-all font-mono"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className="text-sm font-medium text-gray-400 mr-1">حد إعادة الطلب</label>
+                                    <input
+                                        type="number"
+                                        name="minQuantity"
+                                        value={formData.minQuantity}
+                                        onChange={handleChange}
+                                        min="0"
+                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-blue-500/50 outline-none transition-all font-mono"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Status Toggle */}
+                    <div className="glass-panel p-6 rounded-2xl border border-white/10 flex items-center justify-between">
+                        <div>
+                            <h3 className="text-lg font-bold text-white">حالة الصنف</h3>
+                            <p className="text-sm text-gray-400">تحويل حالة الصنف بين نشط وغير نشط</p>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer">
+                            <input
+                                type="checkbox"
+                                name="isActive"
+                                className="sr-only peer"
+                                checked={formData.isActive}
+                                onChange={handleChange}
+                            />
+                            <div className="w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg"></div>
+                        </label>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex gap-4 pt-4">
+                        <button
+                            type="submit"
+                            disabled={saving}
+                            className="flex-1 bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-xl transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2 group disabled:opacity-50"
+                        >
+                            {saving ? (
+                                <div className="w-6 h-6 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                            ) : (
+                                <>
+                                    <Icons.Check className="w-6 h-6 transition-transform group-hover:scale-110" />
+                                    حفظ التغييرات
+                                </>
+                            )}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => router.push('/items')}
+                            className="px-8 bg-white/5 hover:bg-white/10 text-white font-bold py-4 rounded-xl transition-all border border-white/10"
+                        >
+                            إلغاء
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </DashboardLayout>
+    );
+}

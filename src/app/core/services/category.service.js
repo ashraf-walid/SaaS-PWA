@@ -1,0 +1,72 @@
+// src/app/core/services/category.service.js
+
+import { initDB } from "../../utils/db";
+import CategorySchema from "../schemas/category.schema";
+
+const STORE_NAME = "categories";
+
+// Add new category
+export async function addCategory(rawCategory) {
+    try {
+        const now = Date.now();
+        const category = {
+            ...CategorySchema,
+            ...rawCategory,
+            id: crypto.randomUUID(),
+            createdAt: now,
+            updatedAt: now,
+        };
+
+        const db = await initDB();
+        await db.put(STORE_NAME, category);
+
+        return { success: true, data: category };
+    } catch (error) {
+        console.error("Add Category Error:", error);
+        return { success: false, errors: ["Unexpected error while adding category"] };
+    }
+}
+
+// Get all categories
+export async function getCategories() {
+    const db = await initDB();
+    return db.getAll(STORE_NAME);
+}
+
+// Get category by ID
+export async function getCategoryById(id) {
+    const db = await initDB();
+    return db.get(STORE_NAME, id);
+}
+
+// Update category
+export async function updateCategory(id, updates) {
+    const db = await initDB();
+    const category = await db.get(STORE_NAME, id);
+
+    if (!category) {
+        return { success: false, errors: ["Category not found"] };
+    }
+
+    const updatedCategory = {
+        ...category,
+        ...updates,
+        updatedAt: Date.now(),
+    };
+
+    await db.put(STORE_NAME, updatedCategory);
+    return { success: true, data: updatedCategory };
+}
+
+// Get or Create category by name (useful for simple string categorization)
+export async function getOrCreateCategoryByName(name) {
+    if (!name || name.trim() === "") return null;
+
+    const all = await getCategories();
+    const existing = all.find(c => c.name.toLowerCase() === name.trim().toLowerCase());
+
+    if (existing) return existing;
+
+    const result = await addCategory({ name: name.trim() });
+    return result.success ? result.data : null;
+}

@@ -1,67 +1,34 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import DashboardLayout from '@/app/components/DashboardLayout';
 import Icons from '@/components/Icons';
 import Link from 'next/link';
+import { getItems, toggleItemStatus } from '@/app/core/services/item.service';
+import { getCategories } from '@/app/core/services/category.service';
+import { useRouter } from 'next/navigation';
 
 export default function ItemsPage() {
+    const router = useRouter();
     const [searchQuery, setSearchQuery] = useState('');
     const [filterStatus, setFilterStatus] = useState('all'); // all, active, inactive, outOfStock
     const [filterCategory, setFilterCategory] = useState('all');
     const [sortBy, setSortBy] = useState('name'); // name, quantity, price
+    const [items, setItems] = useState([]);
+    const [categoriesData, setCategoriesData] = useState([]);
 
-    // Mock data - will be replaced with IndexedDB data later
-    const mockItems = [
-        {
-            id: 1,
-            name: 'لابتوب HP',
-            sku: 'LAP-001',
-            category: 'إلكترونيات',
-            quantity: 15,
-            minQuantity: 5,
-            sellPrice: 12000,
-            costPrice: 10000,
-            isActive: true,
-            unit: 'قطعة'
-        },
-        {
-            id: 2,
-            name: 'ماوس لاسلكي',
-            sku: 'MOU-002',
-            category: 'إكسسوارات',
-            quantity: 3,
-            minQuantity: 10,
-            sellPrice: 150,
-            costPrice: 100,
-            isActive: true,
-            unit: 'قطعة'
-        },
-        {
-            id: 3,
-            name: 'كيبورد ميكانيكي',
-            sku: 'KEY-003',
-            category: 'إكسسوارات',
-            quantity: 0,
-            minQuantity: 5,
-            sellPrice: 800,
-            costPrice: 600,
-            isActive: true,
-            unit: 'قطعة'
-        },
-        {
-            id: 4,
-            name: 'شاشة سامسونج 27 بوصة',
-            sku: 'MON-004',
-            category: 'إلكترونيات',
-            quantity: 8,
-            minQuantity: 3,
-            sellPrice: 3500,
-            costPrice: 3000,
-            isActive: false,
-            unit: 'قطعة'
-        },
-    ];
+    useEffect(() => {
+        const loadData = async () => {
+            const [itemsData, catsData] = await Promise.all([
+                getItems(),
+                getCategories()
+            ]);
+            setItems(itemsData);
+            setCategoriesData(catsData);
+        };
+
+        loadData();
+    }, []);
 
     // Get stock status
     const getStockStatus = (item) => {
@@ -74,8 +41,24 @@ export default function ItemsPage() {
         return { status: 'inStock', icon: '🟢', text: 'متوفر', color: 'text-green-400', bgColor: 'bg-green-500/10' };
     };
 
+    const handleToggleStatus = async (itemId) => {
+        const result = await toggleItemStatus(itemId);
+
+        if (!result.success) {
+            console.error(result.error);
+            return;
+        }
+
+        // Refresh UI state
+        setItems(prev =>
+            prev.map(item =>
+                item.id === itemId ? result.data : item
+            )
+        );
+    };
+
     // Filter and sort items
-    const filteredItems = mockItems
+    const filteredItems = items
         .filter(item => {
             // Search filter
             const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -88,7 +71,7 @@ export default function ItemsPage() {
             if (filterStatus === 'outOfStock') matchesStatus = item.quantity === 0;
 
             // Category filter
-            const matchesCategory = filterCategory === 'all' || item.category === filterCategory;
+            const matchesCategory = filterCategory === 'all' || item.categoryId === filterCategory;
 
             return matchesSearch && matchesStatus && matchesCategory;
         })
@@ -99,7 +82,16 @@ export default function ItemsPage() {
             return 0;
         });
 
-    const categories = ['all', ...new Set(mockItems.map(item => item.category))];
+    // Use real category data for filter
+    const categories = [
+        { id: 'all', name: 'جميع الفئات' },
+        ...categoriesData
+    ];
+
+    const getCategoryName = (id) => {
+        const cat = categoriesData.find(c => c.id === id);
+        return cat ? cat.name : 'بدون فئة';
+    };
 
     return (
         <DashboardLayout>
@@ -113,7 +105,7 @@ export default function ItemsPage() {
                         <div>
                             <h1 className="text-3xl font-bold text-white">الأصناف</h1>
                             <p className="text-sm text-gray-400">
-                                إجمالي الأصناف: <span className="text-primary font-bold">{mockItems.length}</span>
+                                إجمالي الأصناف: <span className="text-primary font-bold">{items.length}</span>
                             </p>
                         </div>
                     </div>
@@ -168,8 +160,8 @@ export default function ItemsPage() {
                                 className="w-full bg-black/30 border border-white/10 rounded-lg px-4 py-2.5 text-white focus:outline-none focus:border-primary/50 transition-colors"
                             >
                                 {categories.map(cat => (
-                                    <option key={cat} value={cat}>
-                                        {cat === 'all' ? 'جميع الفئات' : cat}
+                                    <option key={cat.id} value={cat.id}>
+                                        {cat.name}
                                     </option>
                                 ))}
                             </select>
@@ -183,8 +175,8 @@ export default function ItemsPage() {
                             <button
                                 onClick={() => setSortBy('name')}
                                 className={`px-3 py-1.5 rounded-lg text-sm transition-all ${sortBy === 'name'
-                                        ? 'bg-primary/20 text-primary border border-primary/30'
-                                        : 'bg-white/5 text-gray-400 hover:text-white'
+                                    ? 'bg-primary/20 text-primary border border-primary/30'
+                                    : 'bg-white/5 text-gray-400 hover:text-white'
                                     }`}
                             >
                                 الاسم
@@ -192,8 +184,8 @@ export default function ItemsPage() {
                             <button
                                 onClick={() => setSortBy('quantity')}
                                 className={`px-3 py-1.5 rounded-lg text-sm transition-all ${sortBy === 'quantity'
-                                        ? 'bg-primary/20 text-primary border border-primary/30'
-                                        : 'bg-white/5 text-gray-400 hover:text-white'
+                                    ? 'bg-primary/20 text-primary border border-primary/30'
+                                    : 'bg-white/5 text-gray-400 hover:text-white'
                                     }`}
                             >
                                 الكمية
@@ -201,8 +193,8 @@ export default function ItemsPage() {
                             <button
                                 onClick={() => setSortBy('price')}
                                 className={`px-3 py-1.5 rounded-lg text-sm transition-all ${sortBy === 'price'
-                                        ? 'bg-primary/20 text-primary border border-primary/30'
-                                        : 'bg-white/5 text-gray-400 hover:text-white'
+                                    ? 'bg-primary/20 text-primary border border-primary/30'
+                                    : 'bg-white/5 text-gray-400 hover:text-white'
                                     }`}
                             >
                                 السعر
@@ -252,7 +244,7 @@ export default function ItemsPage() {
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-4 text-gray-300 font-mono text-sm">{item.sku}</td>
-                                                <td className="px-6 py-4 text-gray-300">{item.category}</td>
+                                                <td className="px-6 py-4 text-gray-300">{getCategoryName(item.categoryId)}</td>
                                                 <td className="px-6 py-4">
                                                     <span className={`font-bold ${stockStatus.color}`}>
                                                         {item.quantity} {item.unit}
@@ -286,12 +278,14 @@ export default function ItemsPage() {
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center justify-center gap-2">
                                                         <button
+                                                            onClick={() => router.push(`/items/${item.id}/edit`)}
                                                             className="p-2 hover:bg-blue-500/10 text-blue-400 rounded-lg transition-colors"
                                                             title="تعديل"
                                                         >
                                                             <Icons.Edit className="w-4 h-4" />
                                                         </button>
                                                         <button
+                                                            onClick={() => handleToggleStatus(item.id)}
                                                             className="p-2 hover:bg-red-500/10 text-red-400 rounded-lg transition-colors"
                                                             title={item.isActive ? 'تعطيل' : 'تفعيل'}
                                                         >
@@ -320,7 +314,7 @@ export default function ItemsPage() {
                             <span className="text-2xl">🟢</span>
                         </div>
                         <p className="text-3xl font-bold text-green-400">
-                            {mockItems.filter(i => getStockStatus(i).status === 'inStock').length}
+                            {items.filter(i => getStockStatus(i).status === 'inStock').length}
                         </p>
                     </div>
 
@@ -330,7 +324,7 @@ export default function ItemsPage() {
                             <span className="text-2xl">🟡</span>
                         </div>
                         <p className="text-3xl font-bold text-yellow-400">
-                            {mockItems.filter(i => getStockStatus(i).status === 'lowStock').length}
+                            {items.filter(i => getStockStatus(i).status === 'lowStock').length}
                         </p>
                     </div>
 
@@ -340,7 +334,7 @@ export default function ItemsPage() {
                             <span className="text-2xl">🔴</span>
                         </div>
                         <p className="text-3xl font-bold text-red-400">
-                            {mockItems.filter(i => getStockStatus(i).status === 'outOfStock').length}
+                            {items.filter(i => getStockStatus(i).status === 'outOfStock').length}
                         </p>
                     </div>
                 </div>

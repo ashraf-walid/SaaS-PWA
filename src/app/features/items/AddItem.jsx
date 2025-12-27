@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Icons from '@/components/Icons';
 import { addItem } from "@/app/core/services/item.service";
+import { getCategories, getOrCreateCategoryByName } from "@/app/core/services/category.service";
+import { useEffect } from 'react';
 
 export default function AddItem() {
   const router = useRouter();
@@ -20,6 +22,15 @@ export default function AddItem() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState([]);
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    const loadCategories = async () => {
+      const data = await getCategories();
+      setCategories(data);
+    };
+    loadCategories();
+  }, []);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -35,11 +46,19 @@ export default function AddItem() {
     setIsSubmitting(true); // Show loading state
 
     try {
+      // ✅ Handle Category (Get ID for the name)
+      const categoryObj = await getOrCreateCategoryByName(formData.category);
+      if (!categoryObj) {
+        setErrors(['فئة الصنف غير صالحة.']);
+        setIsSubmitting(false);
+        return;
+      }
+
       // ✅ Transform form data to proper types
       const itemData = {
         name: formData.name.trim(),
         sku: formData.sku.trim(),
-        categoryId: formData.category, // Map to categoryId
+        categoryId: categoryObj.id, // Save the ID
         costPrice: parseFloat(formData.costPrice) || 0,
         sellPrice: parseFloat(formData.sellPrice) || 0,
         quantity: parseInt(formData.quantity, 10) || 0,
@@ -172,17 +191,22 @@ export default function AddItem() {
 
             <div>
               <label className="label-text">الفئة</label>
-              <select
-                name="category"
-                value={formData.category}
-                onChange={handleChange}
-                className="input-field"
-                required
-              >
-                <option value="1">test Electronics</option>
-                <option value="2">test Clothing</option>
-                <option value="3">test Home & Garden</option>
-              </select>
+              <div className="relative">
+                <input
+                  list="categories-list"
+                  name="category"
+                  value={formData.category}
+                  onChange={handleChange}
+                  placeholder="اختر أو اكتب فئة جديدة"
+                  className="input-field"
+                  required
+                />
+                <datalist id="categories-list">
+                  {categories.map(cat => (
+                    <option key={cat.id} value={cat.name} />
+                  ))}
+                </datalist>
+              </div>
             </div>
           </div>
         </div>

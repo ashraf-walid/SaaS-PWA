@@ -1,0 +1,281 @@
+// src/app/customers/[id]/edit/page.jsx
+
+'use client';
+
+import { useEffect, useState, use } from 'react';
+import { useRouter } from 'next/navigation';
+import Icons from '@/components/Icons';
+import { getCustomerById, updateCustomer } from "@/app/core/services/customer.service";
+import DashboardLayout from '@/app/components/DashboardLayout';
+
+export default function EditCustomerPage({ params }) {
+    const router = useRouter();
+    const { id: customerId } = use(params);
+
+    const [formData, setFormData] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [isSaving, setIsSaving] = useState(false);
+    const [errors, setErrors] = useState([]);
+
+    useEffect(() => {
+        const loadCustomer = async () => {
+            setLoading(true);
+            try {
+                const customer = await getCustomerById(customerId);
+                if (!customer) {
+                    router.replace('/customers');
+                    return;
+                }
+                setFormData(customer);
+            } catch (err) {
+                console.error("Load Error:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        loadCustomer();
+    }, [customerId, router]);
+
+    const handleChange = (e) => {
+        const { name, value, type, checked } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: type === 'checkbox' ? checked : value
+        }));
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setErrors([]);
+        setIsSaving(true);
+
+        try {
+            const dataToUpdate = {
+                ...formData,
+                name: formData.name.trim(),
+                phone: formData.phone.trim(),
+                email: formData.email.trim(),
+                address: formData.address.trim(),
+                openingBalance: parseFloat(formData.openingBalance) || 0,
+            };
+
+            const result = await updateCustomer(customerId, dataToUpdate);
+
+            if (!result.success) {
+                setErrors(result.errors);
+                setIsSaving(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            // Success
+            router.push('/customers');
+        } catch (error) {
+            console.error('Update error:', error);
+            setErrors(['حدث خطأ أثناء حفظ البيانات.']);
+            setIsSaving(false);
+        }
+    };
+
+    if (loading) {
+        return (
+            <DashboardLayout>
+                <div className="flex items-center justify-center min-h-[400px]">
+                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+                </div>
+            </DashboardLayout>
+        );
+    }
+
+    if (!formData) return null;
+
+    return (
+        <DashboardLayout>
+            <div className="max-w-4xl mx-auto" dir="rtl">
+                {/* Header */}
+                <div className="mb-6 flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center">
+                            <Icons.Edit className="text-primary w-6 h-6" />
+                        </div>
+                        <div>
+                            <h1 className="text-3xl font-bold text-white">تعديل بيانات العميل</h1>
+                            <p className="text-gray-400 mt-1">تحديث معلومات التواصل والحساب المالي للعميل</p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Error Display */}
+                {errors.length > 0 && (
+                    <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 mb-6">
+                        <div className="flex items-start gap-3">
+                            <span className="text-2xl">⚠️</span>
+                            <div className="flex-1">
+                                <h3 className="font-bold text-red-400 mb-2">يوجد أخطاء في البيانات</h3>
+                                <ul className="list-disc list-inside space-y-1">
+                                    {errors.map((error, index) => (
+                                        <li key={index} className="text-sm text-red-300">{error}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    {/* Basic Information */}
+                    <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
+                        <h2 className="text-xl font-bold text-white flex items-center gap-2 border-b border-white/5 pb-4">
+                            <Icons.User className="text-primary w-5 h-5" />
+                            المعلومات الأساسية
+                        </h2>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div className="md:col-span-2">
+                                <label className="label-text">اسم العميل *</label>
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        name="name"
+                                        value={formData.name}
+                                        onChange={handleChange}
+                                        className="input-field pr-10"
+                                        required
+                                    />
+                                    <Icons.User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="label-text">رقم الهاتف</label>
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        name="phone"
+                                        value={formData.phone}
+                                        onChange={handleChange}
+                                        placeholder="01xxxxxxxxx"
+                                        className="input-field"
+                                    />
+                                    <Icons.Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 size-4" />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="label-text">البريد الإلكتروني</label>
+                                <div className="relative">
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        placeholder="client@example.com"
+                                        className="input-field text-left"
+                                        dir="ltr"
+                                    />
+                                    <Icons.Email className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 size-4" />
+                                </div>
+                            </div>
+
+                            <div className="md:col-span-2">
+                                <label className="label-text">العنوان</label>
+                                <textarea
+                                    name="address"
+                                    value={formData.address}
+                                    onChange={handleChange}
+                                    placeholder="أدخل عنوان العميل بالتفصيل..."
+                                    className="input-field min-h-[100px] py-3 resize-none"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Financial Info */}
+                    <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
+                        <h2 className="text-xl font-bold text-white flex items-center gap-2 border-b border-white/5 pb-4">
+                            <Icons.Wallet className="text-primary w-5 h-5" />
+                            الرصيد الافتتاحي
+                        </h2>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label className="label-text">قيمة الرصيد</label>
+                                <div className="relative">
+                                    <input
+                                        type="number"
+                                        name="openingBalance"
+                                        value={formData.openingBalance}
+                                        onChange={handleChange}
+                                        placeholder="0.00"
+                                        step="0.01"
+                                        min="0"
+                                        className="input-field pl-16 text-left font-mono"
+                                        dir="ltr"
+                                    />
+                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">EGP</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="label-text">نوع الرصيد</label>
+                                <select
+                                    name="balanceType"
+                                    value={formData.balanceType}
+                                    onChange={handleChange}
+                                    className="input-field font-bold"
+                                >
+                                    <option value="DEBIT" className="bg-gray-900 text-red-400">دين عليه (مدين)</option>
+                                    <option value="CREDIT" className="bg-gray-900 text-green-400">رصيد له (دائن)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Status Toggle */}
+                    <div className="glass-panel p-6 rounded-2xl border border-white/10 flex items-center justify-between">
+                        <div>
+                            <h3 className="text-lg font-bold text-white">حالة العميل</h3>
+                            <p className="text-sm text-gray-400">تعطيل العميل يمنع ظهوره في العمليات الحالية</p>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer">
+                            <input
+                                type="checkbox"
+                                name="isActive"
+                                checked={formData.isActive}
+                                onChange={handleChange}
+                                className="sr-only peer"
+                            />
+                            <div className="w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg"></div>
+                        </label>
+                    </div>
+
+                    {/* Actions */}
+                    <div className="flex items-center gap-4 pt-4">
+                        <button
+                            type="submit"
+                            disabled={isSaving}
+                            className="flex-1 py-4 bg-primary hover:bg-primary/90 text-white rounded-xl font-bold transition-all shadow-lg shadow-primary/25 flex items-center justify-center gap-2 disabled:opacity-50 group"
+                        >
+                            {isSaving ? (
+                                <Icons.RefreshCw className="w-6 h-6 animate-spin" />
+                            ) : (
+                                <>
+                                    <Icons.Check className="w-6 h-6 group-hover:scale-110 transition-transform" />
+                                    حفظ التعديلات
+                                </>
+                            )}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => router.push('/customers')}
+                            className="px-8 py-4 rounded-xl bg-white/5 text-gray-300 hover:text-white hover:bg-white/10 transition-all font-bold border border-white/5"
+                        >
+                            إلغاء
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </DashboardLayout>
+    );
+}
