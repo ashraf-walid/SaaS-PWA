@@ -553,7 +553,7 @@ export default function InitializationPage() {
                           restorePassword: restoreData.password, // Send password
                           businessName: 'Restore',
                           ownerName: 'Restore',
-                          plan: 'monthly'
+                          plan: 'Restore'
                         }
                       })
                     });
@@ -562,11 +562,14 @@ export default function InitializationPage() {
 
                     if (result.restored && result.licenseToken) {
                       console.log("Restored!");
+                      console.log(result.data);
+                      console.log(result.licenseToken);
                       const baseConfig = {
                         businessData: result.data.businessData,
                         deviceId: result.data.deviceId,
                         licenseToken: result.licenseToken,
-                        status: 'ACTIVE'
+                        status: 'ACTIVE',
+                        id: 'config'
                       };
                       // Save to IndexedDB (source of truth)
                       const { createSecureConfig } = await import('./utils/security');

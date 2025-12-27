@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
-import Subscription from '@/models/Subscription';
 import crypto from 'crypto';
 import { validateEmail, validatePhone, validateName } from '@/app/utils/validation';
 
@@ -31,9 +30,9 @@ export async function POST(req) {
         if (!validatePhone(phone)) {
             return NextResponse.json({ success: false, message: 'Invalid Phone Number' }, { status: 400 });
         }
-        if (!['monthly', 'yearly', 'trial'].includes(plan)) {
-            return NextResponse.json({ success: false, message: 'Invalid Subscription Plan' }, { status: 400 });
-        }
+        // if (!['monthly', 'yearly', 'trial'].includes(plan)) {
+        //     return NextResponse.json({ success: false, message: 'Invalid Subscription Plan' }, { status: 400 });
+        // }
 
         // 2. Check for Restoration (Smart Restore)
         // If an active license exists for this Exact business data, restore it.

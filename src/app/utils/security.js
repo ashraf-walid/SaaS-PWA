@@ -57,7 +57,8 @@ export async function verifyChecksum(config) {
 
     // Re-calculate hash
     const calculatedHash = await generateChecksum(cleanConfig);
-
+    console.log("calculatedHash: ", calculatedHash);
+    console.log("_s: ", _s);
     return calculatedHash === _s;
 }
 
@@ -101,6 +102,7 @@ export function verifyLicenseLogic(config) {
  */
 export async function createSecureConfig(data) {
     const checksum = await generateChecksum(data);
+    console.log("Checksum: " + checksum);
     return { ...data, _s: checksum };
 }
 

@@ -25,6 +25,7 @@ export default function Dashboard() {
                 // 2. Load primary data from IndexedDB (source of truth)
                 const { getConfig } = await import('../utils/db');
                 const dbData = await getConfig();
+                console.log("await getConfig(): ", dbData);
 
                 if (!dbData || !dbData.deviceId) {
                     console.error('No valid data in IndexedDB');
