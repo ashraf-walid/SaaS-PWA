@@ -26,9 +26,14 @@ const STORE_NAME = 'app-config';
  */
 
 export const initDB = async () => {
-    return openDB(DB_NAME, 8, {
+    return openDB(DB_NAME, 9, {
         upgrade(db, oldVersion, newVersion, transaction) {
-            // ... existing stores logic ...
+            // ... (rest of stores)
+            if (!db.objectStoreNames.contains('stock_movements')) {
+                const movementStore = db.createObjectStore('stock_movements', { keyPath: 'id' });
+                movementStore.createIndex('itemId', 'itemId', { unique: false });
+                movementStore.createIndex('createdAt', 'createdAt', { unique: false });
+            }
             if (!db.objectStoreNames.contains(STORE_NAME)) {
                 db.createObjectStore(STORE_NAME, { keyPath: 'id' });
             }

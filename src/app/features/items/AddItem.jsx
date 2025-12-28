@@ -68,11 +68,13 @@ export default function AddItem() {
       const itemData = {
         name: formData.name.trim(),
         sku: formData.sku.trim(),
+        description: formData.description?.trim() || "",
         categoryId: categoryObj.id, // Save the ID
+        locationId: formData.locationId,
         costPrice: parseFloat(formData.costPrice) || 0,
         sellPrice: parseFloat(formData.sellPrice) || 0,
-        quantity: parseInt(formData.quantity, 10) || 0,
-        minQuantity: parseInt(formData.minQuantity, 10) || 0,
+        quantity: parseFloat(formData.quantity) || 0,
+        minQuantity: parseFloat(formData.minQuantity) || 0,
         unit: formData.unit,
         isActive: formData.isActive
       };
@@ -179,7 +181,7 @@ export default function AddItem() {
                   value={formData.name}
                   onChange={handleChange}
                   placeholder=""
-                  className="input-field pr-10"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pr-10"
                   required
                 />
                 <Icons.Package className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
@@ -194,13 +196,13 @@ export default function AddItem() {
                 value={formData.sku}
                 onChange={handleChange}
                 placeholder=""
-                className="input-field"
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono"
               // required
               />
             </div>
 
-            <div>
-              <label className="label-text">الفئة</label>
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-400 mr-1">الفئة *</label>
               <div className="relative">
                 <input
                   list="categories-list"
@@ -208,7 +210,7 @@ export default function AddItem() {
                   value={formData.category}
                   onChange={handleChange}
                   placeholder="اختر أو اكتب فئة جديدة"
-                  className="input-field"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
                   required
                 />
                 <datalist id="categories-list">
@@ -217,6 +219,18 @@ export default function AddItem() {
                   ))}
                 </datalist>
               </div>
+            </div>
+
+            <div className="md:col-span-2 space-y-2">
+              <label className="text-sm font-medium text-gray-400 mr-1">وصف الصنف</label>
+              <textarea
+                name="description"
+                value={formData.description || ''}
+                onChange={handleChange}
+                rows="3"
+                placeholder="وصف مختصر للمنتج..."
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all resize-none"
+              />
             </div>
           </div>
         </div>
@@ -240,7 +254,7 @@ export default function AddItem() {
                   placeholder="0.00"
                   step="1"
                   min="0"
-                  className="input-field pl-16"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pl-16 pr-4 font-mono"
                   required
                 />
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">EGP</span>
@@ -258,7 +272,7 @@ export default function AddItem() {
                   placeholder="0.00"
                   step="1"
                   min="0"
-                  className="input-field pl-16"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pl-16 pr-4 font-mono"
                   required
                 />
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">EGP</span>
@@ -281,7 +295,7 @@ export default function AddItem() {
                 name="locationId"
                 value={formData.locationId}
                 onChange={handleChange}
-                className="input-field"
+                className="w-full bg-gray-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none transition-all"
                 required
               >
                 {locations.map(loc => (
@@ -301,7 +315,7 @@ export default function AddItem() {
                 onChange={handleChange}
                 placeholder="0"
                 min="0"
-                className="input-field"
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono"
                 required
               />
             </div>
@@ -315,7 +329,7 @@ export default function AddItem() {
                 onChange={handleChange}
                 placeholder="0"
                 min="0"
-                className="input-field"
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono"
                 required
               />
             </div>
@@ -326,7 +340,7 @@ export default function AddItem() {
                 name="unit"
                 value={formData.unit}
                 onChange={handleChange}
-                className="input-field"
+                className="w-full bg-gray-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none transition-all"
                 required
               >
                 <option value="pcs">قطعة</option>

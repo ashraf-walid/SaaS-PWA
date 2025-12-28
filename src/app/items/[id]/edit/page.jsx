@@ -3,6 +3,7 @@
 import { useEffect, useState, use } from 'react';
 import { updateItem, getItemById, getItems } from '@/app/core/services/item.service';
 import { getCategories, getOrCreateCategoryByName } from '@/app/core/services/category.service';
+import { getLocations } from '@/app/core/services/location.service';
 import { useRouter } from 'next/navigation';
 import DashboardLayout from '@/app/components/DashboardLayout';
 import Icons from '@/components/Icons';
@@ -14,6 +15,8 @@ export default function EditItemPage({ params }) {
     const [formData, setFormData] = useState(null);
     const [categoryName, setCategoryName] = useState('');
     const [existingCategories, setExistingCategories] = useState([]);
+    const [locations, setLocations] = useState([]);
+    const [selectedLocationId, setSelectedLocationId] = useState('');
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [errors, setErrors] = useState([]);
@@ -22,9 +25,10 @@ export default function EditItemPage({ params }) {
         const loadData = async () => {
             setLoading(true);
             try {
-                const [targetItem, allCats] = await Promise.all([
+                const [targetItem, allCats, allLocs] = await Promise.all([
                     getItemById(itemId),
-                    getCategories()
+                    getCategories(),
+                    getLocations()
                 ]);
 
                 if (!targetItem) {
@@ -32,8 +36,23 @@ export default function EditItemPage({ params }) {
                     return;
                 }
 
-                setFormData(targetItem);
                 setExistingCategories(allCats);
+                setLocations(allLocs);
+
+                // Find default location or first available stock location
+                const initialLocId = targetItem.stocks?.[0]?.locationId || allLocs[0]?.id || 'default';
+                setSelectedLocationId(initialLocId);
+
+                // Prepare form data with stock from the selected location
+                const currentStock = targetItem.stocks?.find(s => s.locationId === initialLocId) || {};
+
+                setFormData({
+                    ...targetItem,
+                    quantity: currentStock.quantity || 0,
+                    costPrice: currentStock.costPrice || 0,
+                    sellPrice: currentStock.sellPrice || 0,
+                    minQuantity: currentStock.minQuantity || 0
+                });
 
                 // Find and set initial category name
                 const currentCat = allCats.find(c => c.id === targetItem.categoryId);
@@ -48,6 +67,33 @@ export default function EditItemPage({ params }) {
 
         loadData();
     }, [itemId, router]);
+
+    // Handle location change: reload stock for specific location
+    useEffect(() => {
+        if (!formData || !selectedLocationId) return;
+
+        const loadStockForLoc = async () => {
+            const freshItemData = await getItemById(itemId, selectedLocationId);
+            if (freshItemData && freshItemData.stock) {
+                setFormData(prev => ({
+                    ...prev,
+                    quantity: freshItemData.stock.quantity,
+                    costPrice: freshItemData.stock.costPrice,
+                    sellPrice: freshItemData.stock.sellPrice,
+                    minQuantity: freshItemData.stock.minQuantity
+                }));
+            } else {
+                setFormData(prev => ({
+                    ...prev,
+                    quantity: 0,
+                    costPrice: 0,
+                    sellPrice: 0,
+                    minQuantity: 0
+                }));
+            }
+        };
+        loadStockForLoc();
+    }, [selectedLocationId]);
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -81,7 +127,8 @@ export default function EditItemPage({ params }) {
 
             const result = await updateItem(itemId, {
                 ...formData,
-                categoryId: categoryObj.id
+                categoryId: categoryObj.id,
+                locationId: selectedLocationId
             });
 
             if (!result.success) {
@@ -268,28 +315,44 @@ export default function EditItemPage({ params }) {
                                 المخزون
                             </h2>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-4">
                                 <div className="space-y-2">
-                                    <label className="text-sm font-medium text-gray-400 mr-1">الكمية الحالية</label>
-                                    <input
-                                        type="number"
-                                        name="quantity"
-                                        value={formData.quantity}
-                                        onChange={handleChange}
-                                        min="0"
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-blue-500/50 outline-none transition-all font-mono"
-                                    />
+                                    <label className="text-sm font-medium text-gray-400 mr-1">مكان التخزين (الموقع)</label>
+                                    <select
+                                        value={selectedLocationId}
+                                        onChange={(e) => setSelectedLocationId(e.target.value)}
+                                        className="w-full bg-gray-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none appearance-none"
+                                        required
+                                    >
+                                        {locations.map(loc => (
+                                            <option key={loc.id} value={loc.id}>{loc.name}</option>
+                                        ))}
+                                    </select>
                                 </div>
-                                <div className="space-y-2">
-                                    <label className="text-sm font-medium text-gray-400 mr-1">حد إعادة الطلب</label>
-                                    <input
-                                        type="number"
-                                        name="minQuantity"
-                                        value={formData.minQuantity}
-                                        onChange={handleChange}
-                                        min="0"
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-blue-500/50 outline-none transition-all font-mono"
-                                    />
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-medium text-gray-400 mr-1">الكمية الحالية</label>
+                                        <input
+                                            type="number"
+                                            name="quantity"
+                                            value={formData.quantity}
+                                            onChange={handleChange}
+                                            min="0"
+                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-blue-500/50 outline-none transition-all font-mono"
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label className="text-sm font-medium text-gray-400 mr-1">حد إعادة الطلب</label>
+                                        <input
+                                            type="number"
+                                            name="minQuantity"
+                                            value={formData.minQuantity}
+                                            onChange={handleChange}
+                                            min="0"
+                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-blue-500/50 outline-none transition-all font-mono"
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </div>

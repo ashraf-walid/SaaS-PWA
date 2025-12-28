@@ -10,6 +10,11 @@ export default function Dashboard() {
     const [loading, setLoading] = useState(true);
     const [config, setConfig] = useState(null);
     const [isOnline, setIsOnline] = useState(true);
+    const [stats, setStats] = useState({
+        itemsCount: 0,
+        todaySalesCount: 0,
+        cashBalance: 0
+    });
 
     useEffect(() => {
         const verify = async () => {
@@ -25,7 +30,7 @@ export default function Dashboard() {
                 // 2. Load primary data from IndexedDB (source of truth)
                 const { getConfig } = await import('../utils/db');
                 const dbData = await getConfig();
-                console.log("await getConfig(): ", dbData);
+                // console.log("await getConfig(): ", dbData);
 
                 if (!dbData || !dbData.deviceId) {
                     console.error('No valid data in IndexedDB');
@@ -48,6 +53,31 @@ export default function Dashboard() {
                 // 4. Set verified data from IndexedDB
                 setConfig(dbData);
                 setVerified(true);
+
+                // 5. Fetch Stats for Dashboard
+                const { getItems } = await import('../core/services/item.service');
+                const { getSales } = await import('../core/services/sale.service');
+                const { getTreasuryBalance } = await import('../core/services/treasury.service');
+
+                const items = await getItems(false);
+                const sales = await getSales();
+                const cashBalance = await getTreasuryBalance();
+
+                const todayBegin = new Date();
+                todayBegin.setHours(0, 0, 0, 0);
+                const todayEnd = new Date();
+                todayEnd.setHours(23, 59, 59, 999);
+
+                const todaySales = sales.filter(s => {
+                    const saleDate = new Date(s.createdAt);
+                    return saleDate >= todayBegin && saleDate <= todayEnd;
+                });
+
+                setStats({
+                    itemsCount: items.length,
+                    todaySalesCount: todaySales.length,
+                    cashBalance: cashBalance
+                });
             } catch (e) {
                 console.error('Dashboard verification error', e);
                 localStorage.removeItem('app_session');
@@ -93,7 +123,7 @@ export default function Dashboard() {
 
                 {/* ③ Main View */}
                 <main className="flex-1 p-6">
-                    <MainView licenseStatus={licenseStatus} />
+                    <MainView licenseStatus={licenseStatus} stats={stats} />
                 </main>
             </div>
 
@@ -185,7 +215,9 @@ export function SideMenu({ licenseStatus }) {
         { icon: Icons.Receipt, label: 'المبيعات', href: '/dashboard/sales', locked: isLocked },
         { icon: Icons.ShoppingCart, label: 'المشتريات', href: '/dashboard/purchases', locked: isLocked },
         { icon: Icons.Package, label: 'الأصناف', href: '/items', locked: isLocked },
+        { icon: Icons.Truck, label: 'تحويل مخزني', href: '/inventory/transfer', locked: isLocked },
         { divider: true },
+        { icon: Icons.MapPin, label: 'المخازن', href: '/locations', locked: isLocked },
         { icon: Icons.Users, label: 'العملاء', href: '/customers', locked: isLocked },
         { icon: Icons.Factory, label: 'الموردين', href: '/suppliers', locked: isLocked },
         { divider: true },
@@ -244,7 +276,7 @@ export function SideMenu({ licenseStatus }) {
 }
 
 // ③ Main View Component
-function MainView({ licenseStatus }) {
+function MainView({ licenseStatus, stats }) {
     return (
         <div className="space-y-6">
             {/* Quick Actions */}
@@ -270,6 +302,12 @@ function MainView({ licenseStatus }) {
                         disabled={licenseStatus !== 'ACTIVE'}
                     />
                     <QuickActionCard
+                        icon="🚛"
+                        title="تحويل مخزني"
+                        href="/inventory/transfer"
+                        disabled={licenseStatus !== 'ACTIVE'}
+                    />
+                    <QuickActionCard
                         icon="👤"
                         title="عميل جديد"
                         href="/customers/add"
@@ -284,17 +322,17 @@ function MainView({ licenseStatus }) {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <StatCard
                         label="عدد الأصناف"
-                        value={licenseStatus === 'ACTIVE' ? '0' : '---'}
+                        value={licenseStatus === 'ACTIVE' ? stats.itemsCount.toLocaleString() : '---'}
                         icon="📦"
                     />
                     <StatCard
                         label="فواتير اليوم"
-                        value={licenseStatus === 'ACTIVE' ? '0' : '---'}
+                        value={licenseStatus === 'ACTIVE' ? stats.todaySalesCount.toLocaleString() : '---'}
                         icon="🧾"
                     />
                     <StatCard
                         label="حالة الخزينة"
-                        value={licenseStatus === 'ACTIVE' ? '0 EGP' : '---'}
+                        value={licenseStatus === 'ACTIVE' ? `${stats.cashBalance.toLocaleString()} EGP` : '---'}
                         icon="💰"
                     />
                 </div>

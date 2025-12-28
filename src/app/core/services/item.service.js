@@ -17,6 +17,13 @@ export async function addItem(rawItem) {
     const db = await initDB();
     const now = Date.now();
 
+    // 0. Check for duplicate name
+    const allItems = await db.getAll(STORE_ITEMS);
+    const isDuplicate = allItems.some(item => !item.isDeleted && item.name.trim().toLowerCase() === rawItem.name.trim().toLowerCase());
+    if (isDuplicate) {
+      return { success: false, errors: ["اسم الصنف موجود بالفعل"] };
+    }
+
     // 1. Prepare descriptive item
     const item = {
       ...ItemSchema,
@@ -46,7 +53,7 @@ export async function addItem(rawItem) {
       locationId: locationId,
       quantity: parseFloat(rawItem.quantity) || 0,
       minQuantity: parseFloat(rawItem.minQuantity) || 0,
-       // Move prices to stock as they are "current price" (non-descriptive)
+      // Move prices to stock as they are "current price" (non-descriptive)
       costPrice: parseFloat(rawItem.costPrice) || 0,
       sellPrice: parseFloat(rawItem.sellPrice) || 0,
       lastUpdated: now
@@ -59,9 +66,22 @@ export async function addItem(rawItem) {
     }
 
     // 5. Atomic Save
-    const tx = db.transaction([STORE_ITEMS, STORE_STOCKS], 'readwrite');
+    const tx = db.transaction([STORE_ITEMS, STORE_STOCKS, "stock_movements"], 'readwrite');
     await tx.objectStore(STORE_ITEMS).add(item);
     await tx.objectStore(STORE_STOCKS).add(stock);
+
+    // 6. Record Initial Movement
+    if (stock.quantity > 0) {
+      const { recordMovement } = await import("./stock.service");
+      await recordMovement(tx, {
+        itemId: item.id,
+        toLocationId: locationId,
+        quantity: stock.quantity,
+        type: 'INITIAL',
+        description: `رصيد أول مدة`
+      });
+    }
+
     await tx.done;
 
     return { success: true, data: { ...item, stock } };
@@ -82,15 +102,15 @@ export async function getItems(includeStock = true) {
   if (!includeStock) return activeItems;
 
   const stocks = await db.getAll(STORE_STOCKS);
-  
+
   // Aggregate stock for each item (sum of all locations)
   return activeItems.map(item => {
     const itemStocks = stocks.filter(s => s.itemId === item.id);
     const totalQuantity = itemStocks.reduce((sum, s) => sum + (parseFloat(s.quantity) || 0), 0);
-    
+
     // For display, we might pick the primary location's price or just the first one found
     const firstStock = itemStocks[0] || {};
-    
+
     return {
       ...item,
       quantity: totalQuantity, // Aggregate
@@ -130,42 +150,51 @@ export async function toggleItemStatus(itemId) {
 }
 
 export async function updateItem(itemId, updates) {
-    const db = await initDB();
-    const item = await db.get(STORE_ITEMS, itemId);
-    if (!item) return { success: false, errors: ["Item not found"] };
+  const db = await initDB();
+  const item = await db.get(STORE_ITEMS, itemId);
+  if (!item) return { success: false, errors: ["Item not found"] };
 
-    const updatedItem = {
-        ...item,
-        name: updates.name !== undefined ? updates.name : item.name,
-        sku: updates.sku !== undefined ? updates.sku : item.sku,
-        categoryId: updates.categoryId !== undefined ? updates.categoryId : item.categoryId,
-        unit: updates.unit !== undefined ? updates.unit : item.unit,
-        description: updates.description !== undefined ? updates.description : item.description,
-        updatedAt: Date.now()
-    };
+  // Check for duplicate name if name is being changed
+  if (updates.name && updates.name.trim().toLowerCase() !== item.name.toLowerCase()) {
+    const allItems = await db.getAll(STORE_ITEMS);
+    const isDuplicate = allItems.some(i => !i.isDeleted && i.id !== itemId && i.name.trim().toLowerCase() === updates.name.trim().toLowerCase());
+    if (isDuplicate) {
+      return { success: false, errors: ["اسم الصنف موجود بالفعل"] };
+    }
+  }
 
-    const validation = validateItem(updatedItem);
-    if (!validation.isValid) return { success: false, errors: validation.errors };
+  const updatedItem = {
+    ...item,
+    name: updates.name !== undefined ? updates.name : item.name,
+    sku: updates.sku !== undefined ? updates.sku : item.sku,
+    categoryId: updates.categoryId !== undefined ? updates.categoryId : item.categoryId,
+    unit: updates.unit !== undefined ? updates.unit : item.unit,
+    description: updates.description !== undefined ? updates.description : item.description,
+    updatedAt: Date.now()
+  };
 
-    await db.put(STORE_ITEMS, updatedItem);
+  const validation = validateItem(updatedItem);
+  if (!validation.isValid) return { success: false, errors: validation.errors };
 
-    // If stock updates are provided for a specific location
-    if (updates.locationId && (updates.quantity !== undefined || updates.costPrice !== undefined || updates.sellPrice !== undefined)) {
-        const stockId = `${itemId}_${updates.locationId}`;
-        let stock = await db.get(STORE_STOCKS, stockId);
-        
-        if (!stock) {
-            stock = { ...StockSchema, id: stockId, itemId, locationId: updates.locationId };
-        }
-        
-        if (updates.quantity !== undefined) stock.quantity = parseFloat(updates.quantity);
-        if (updates.costPrice !== undefined) stock.costPrice = parseFloat(updates.costPrice);
-        if (updates.sellPrice !== undefined) stock.sellPrice = parseFloat(updates.sellPrice);
-        if (updates.minQuantity !== undefined) stock.minQuantity = parseFloat(updates.minQuantity);
-        
-        stock.lastUpdated = Date.now();
-        await db.put(STORE_STOCKS, stock);
+  await db.put(STORE_ITEMS, updatedItem);
+
+  // If stock updates are provided for a specific location
+  if (updates.locationId && (updates.quantity !== undefined || updates.costPrice !== undefined || updates.sellPrice !== undefined)) {
+    const stockId = `${itemId}_${updates.locationId}`;
+    let stock = await db.get(STORE_STOCKS, stockId);
+
+    if (!stock) {
+      stock = { ...StockSchema, id: stockId, itemId, locationId: updates.locationId };
     }
 
-    return { success: true, data: updatedItem };
+    if (updates.quantity !== undefined) stock.quantity = parseFloat(updates.quantity);
+    if (updates.costPrice !== undefined) stock.costPrice = parseFloat(updates.costPrice);
+    if (updates.sellPrice !== undefined) stock.sellPrice = parseFloat(updates.sellPrice);
+    if (updates.minQuantity !== undefined) stock.minQuantity = parseFloat(updates.minQuantity);
+
+    stock.lastUpdated = Date.now();
+    await db.put(STORE_STOCKS, stock);
+  }
+
+  return { success: true, data: updatedItem };
 }

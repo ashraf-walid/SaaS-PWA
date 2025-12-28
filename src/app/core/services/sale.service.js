@@ -8,6 +8,7 @@ const STORE_SALES = "sales";
 const STORE_CUSTOMERS = "customers";
 const STORE_TREASURY = "treasury";
 const STORE_STOCKS = "stocks";
+const STORE_MOVEMENTS = "stock_movements";
 
 /**
  * Add a new sale transaction (Atomic)
@@ -21,7 +22,7 @@ export async function addSale(rawSale) {
         // 1. Calculations & Sanity Check
         const grandTotal = parseFloat(rawSale.grandTotal) || 0;
         const paidAmount = parseFloat(rawSale.paidAmount) || 0;
-        
+
         let remainingAmount = 0;
         let changeDue = 0;
         let status = "OPEN";
@@ -63,7 +64,7 @@ export async function addSale(rawSale) {
         }
 
         // 4. Execution (Atomic Transaction)
-        const tx = db.transaction([STORE_SALES, STORE_CUSTOMERS, STORE_TREASURY, STORE_STOCKS, "app-config"], 'readwrite');
+        const tx = db.transaction([STORE_SALES, STORE_CUSTOMERS, STORE_TREASURY, STORE_STOCKS, STORE_MOVEMENTS, "app-config"], 'readwrite');
 
         // A. Store the Invoice
         await tx.objectStore(STORE_SALES).add(sale);
@@ -73,13 +74,27 @@ export async function addSale(rawSale) {
         for (const sItem of sale.items) {
             const stockId = `${sItem.itemId}_${locationId}`;
             const stock = await stockStore.get(stockId);
-            if (stock) {
-                const currentQty = parseFloat(stock.quantity) || 0;
-                const saleQty = parseFloat(sItem.quantity) || 0;
-                stock.quantity = Math.max(0, currentQty - saleQty);
-                stock.lastUpdated = now;
-                await stockStore.put(stock);
+            const saleQty = parseFloat(sItem.quantity) || 0;
+            const currentQty = stock ? (parseFloat(stock.quantity) || 0) : 0;
+
+            if (currentQty < saleQty) {
+                throw new Error(`الكمية غير كافية في هذا المخزن للصنف ${sItem.name || sItem.itemId}`);
             }
+
+            stock.quantity = currentQty - saleQty;
+            stock.lastUpdated = now;
+            await stockStore.put(stock);
+
+            // Record Movement
+            const { recordMovement } = await import("./stock.service");
+            await recordMovement(tx, {
+                itemId: sItem.itemId,
+                fromLocationId: locationId,
+                quantity: saleQty,
+                type: 'SALE',
+                referenceId: sale.id,
+                description: `بيع فاتورة رقم ${sale.invoiceNumber}`
+            });
         }
 
         // C. Update Customer Balance (If not CASH customer)
@@ -98,7 +113,7 @@ export async function addSale(rawSale) {
         if (paidAmount > 0) {
             const actualCashIncrease = paidAmount - changeDue; // If they paid 100 on 80, only 80 goes to treasury
             const cashAmount = Math.min(paidAmount, grandTotal); // Or simply paidAmount - changeDue
-            
+
             const treasuryStore = tx.objectStore(STORE_TREASURY);
             await treasuryStore.add({
                 type: 'INCOME',
@@ -108,7 +123,7 @@ export async function addSale(rawSale) {
                 description: `بيع فاتورة رقم ${sale.invoiceNumber}`,
                 createdAt: now
             });
-            
+
             // Note: We don't have a global balance record in a store yet, 
             // but we log the entry. We can calculate total later or add a 'config' balance update.
             const configStore = tx.objectStore('app-config');

@@ -240,7 +240,9 @@ export default function ItemsPage() {
                                                         <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
                                                             <Icons.Package className="text-primary w-5 h-5" />
                                                         </div>
-                                                        <span className="font-medium text-white">{item.name}</span>
+                                                        <Link href={`/items/${item.id}`} className="hover:underline">
+                                                            <span className="font-medium text-white">{item.name}</span>
+                                                        </Link>
                                                     </div>
                                                 </td>
                                                 <td className="px-6 py-4 text-gray-300 font-mono text-sm">{item.sku}</td>
@@ -256,7 +258,7 @@ export default function ItemsPage() {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg ${stockStatus.bgColor}`}>
-                                                        <span className="text-lg">{stockStatus.icon}</span>
+                                                        <span className="text-xs">{stockStatus.icon}</span>
                                                         <span className={`text-sm font-medium ${stockStatus.color}`}>
                                                             {stockStatus.text}
                                                         </span>
@@ -308,31 +310,22 @@ export default function ItemsPage() {
 
                 {/* Summary Stats */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="bg-gradient-to-br from-green-500/10 to-green-500/5 border border-green-500/20 rounded-xl p-5">
-                        <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm text-gray-400">متوفر</span>
-                            <span className="text-2xl">🟢</span>
-                        </div>
+                    <div className="bg-gradient-to-br from-green-500/10 to-green-500/5 border border-green-500/20 rounded-xl p-5 flex justify-between items-center">
+                        <span className="text-sm text-gray-400">متوفر</span>
                         <p className="text-3xl font-bold text-green-400">
                             {items.filter(i => getStockStatus(i).status === 'inStock').length}
                         </p>
                     </div>
 
-                    <div className="bg-gradient-to-br from-yellow-500/10 to-yellow-500/5 border border-yellow-500/20 rounded-xl p-5">
-                        <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm text-gray-400">قريب من النفاد</span>
-                            <span className="text-2xl">🟡</span>
-                        </div>
+                    <div className="bg-gradient-to-br from-yellow-500/10 to-yellow-500/5 border border-yellow-500/20 rounded-xl p-5 flex justify-between items-center">
+                        <span className="text-sm text-gray-400">قريب من النفاد</span>
                         <p className="text-3xl font-bold text-yellow-400">
                             {items.filter(i => getStockStatus(i).status === 'lowStock').length}
                         </p>
                     </div>
 
-                    <div className="bg-gradient-to-br from-red-500/10 to-red-500/5 border border-red-500/20 rounded-xl p-5">
-                        <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm text-gray-400">نفاد المخزون</span>
-                            <span className="text-2xl">🔴</span>
-                        </div>
+                    <div className="bg-gradient-to-br from-red-500/10 to-red-500/5 border border-red-500/20 rounded-xl p-5 flex justify-between items-center">
+                        <span className="text-sm text-gray-400">نفاد المخزون</span>
                         <p className="text-3xl font-bold text-red-400">
                             {items.filter(i => getStockStatus(i).status === 'outOfStock').length}
                         </p>

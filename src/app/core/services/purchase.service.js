@@ -7,6 +7,9 @@ import { validatePurchase } from "../validators/purchase.validator";
 const STORE_PURCHASES = "purchases";
 const STORE_SUPPLIERS = "suppliers";
 const STORE_STOCKS = "stocks";
+const STORE_TREASURY = "treasury";
+const STORE_MOVEMENTS = "stock_movements";
+const STORE_ITEMS = "items";
 
 /**
  * Add a new purchase transaction
@@ -51,7 +54,7 @@ export async function addPurchase(rawPurchase) {
         }
 
         // 4. Execute Transaction
-        const tx = db.transaction([STORE_PURCHASES, STORE_SUPPLIERS, STORE_STOCKS, "items"], 'readwrite');
+        const tx = db.transaction([STORE_PURCHASES, STORE_SUPPLIERS, STORE_STOCKS, STORE_ITEMS, STORE_TREASURY, STORE_MOVEMENTS, "app-config"], 'readwrite');
 
         // A. Save Purchase Invoice
         await tx.objectStore(STORE_PURCHASES).add(purchase);
@@ -59,32 +62,43 @@ export async function addPurchase(rawPurchase) {
         // B. Update Inventory for each item in the specific location
         const stockStore = tx.objectStore(STORE_STOCKS);
         const itemStore = tx.objectStore("items");
-        
+
         for (const pItem of purchase.items) {
             const stockId = `${pItem.itemId}_${locationId}`;
             let stock = await stockStore.get(stockId);
 
             if (!stock) {
-                 // Get unit conversion or metadata if needed from item, but here we just create stock
-                 const item = await itemStore.get(pItem.itemId);
-                 stock = {
-                     id: stockId,
-                     itemId: pItem.itemId,
-                     locationId: locationId,
-                     quantity: 0,
-                     costPrice: 0,
-                     sellPrice: item ? item.sellPrice || 0 : 0
-                 };
+                // Get unit conversion or metadata if needed from item, but here we just create stock
+                const item = await itemStore.get(pItem.itemId);
+                stock = {
+                    id: stockId,
+                    itemId: pItem.itemId,
+                    locationId: locationId,
+                    quantity: 0,
+                    costPrice: 0,
+                    sellPrice: item ? item.sellPrice || 0 : 0
+                };
             }
 
             const currentQty = parseFloat(stock.quantity) || 0;
             const newQty = parseFloat(pItem.quantity) || 0;
-            
+
             stock.quantity = currentQty + newQty;
             stock.costPrice = parseFloat(pItem.purchasePrice) || 0;
             stock.lastUpdated = now;
-            
+
             await stockStore.put(stock);
+
+            // Record Movement
+            const { recordMovement } = await import("./stock.service");
+            await recordMovement(tx, {
+                itemId: pItem.itemId,
+                toLocationId: locationId,
+                quantity: newQty,
+                type: 'PURCHASE',
+                referenceId: purchase.id,
+                description: `شراء فاتورة رقم ${purchase.invoiceNumber}`
+            });
         }
 
         // C. Update Supplier Balance
@@ -95,6 +109,27 @@ export async function addPurchase(rawPurchase) {
                 supplier.currentBalance = (supplier.currentBalance || 0) + remainingAmount;
                 supplier.updatedAt = now;
                 await supplierStore.put(supplier);
+            }
+        }
+
+        // D. Update Treasury (Cash Decrease)
+        if (paidAmount > 0) {
+            const treasuryStore = tx.objectStore(STORE_TREASURY);
+            await treasuryStore.add({
+                type: 'EXPENSE',
+                category: 'PURCHASE',
+                purchaseId: purchase.id,
+                amount: paidAmount,
+                description: `شراء فاتورة رقم ${purchase.invoiceNumber}`,
+                createdAt: now
+            });
+
+            const configStore = tx.objectStore('app-config');
+            const config = await configStore.get('config');
+            if (config) {
+                const currentCash = parseFloat(config.cashBalance) || 0;
+                config.cashBalance = currentCash - paidAmount;
+                await configStore.put(config);
             }
         }
 

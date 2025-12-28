@@ -3,42 +3,70 @@
 import { initDB } from "../../utils/db";
 import LocationSchema from "../schemas/location.schema";
 
-const STORE_NAME = "locations";
+const STORE_LOCATIONS = "locations";
+const STORE_CONFIG = "app-config";
 
 export async function getLocations() {
     const db = await initDB();
-    const locations = await db.getAll(STORE_NAME);
-    
-    // Ensure at least one default location exists
-    if (locations.length === 0) {
-        const defaultLocation = {
+    const locations = await db.getAll(STORE_LOCATIONS);
+    return locations.filter(l => l.isActive);
+}
+
+export async function getAllLocations() {
+    const db = await initDB();
+    return db.getAll(STORE_LOCATIONS);
+}
+
+export async function addLocation(rawLocation) {
+    try {
+        const db = await initDB();
+        const now = Date.now();
+        const location = {
             ...LocationSchema,
-            id: 'default',
-            name: 'المحل الرئيسي',
-            type: 'STORE',
-            createdAt: Date.now()
+            ...rawLocation,
+            id: crypto.randomUUID(),
+            createdAt: now,
+            updatedAt: now
         };
-        await db.add(STORE_NAME, defaultLocation);
-        return [defaultLocation];
+
+        await db.add(STORE_LOCATIONS, location);
+        return { success: true, data: location };
+    } catch (error) {
+        console.error("Add Location Error:", error);
+        return { success: false, errors: ["فشل إضافة المخزن"] };
     }
-    
-    return locations;
 }
 
-export async function addLocation(location) {
-    const db = await initDB();
-    const newLocation = {
-        ...LocationSchema,
-        ...location,
-        id: crypto.randomUUID(),
-        createdAt: Date.now(),
-        updatedAt: Date.now()
-    };
-    await db.add(STORE_NAME, newLocation);
-    return { success: true, data: newLocation };
+export async function updateLocation(id, updates) {
+    try {
+        const db = await initDB();
+        const location = await db.get(STORE_LOCATIONS, id);
+        if (!location) return { success: false, errors: ["المخزن غير موجود"] };
+
+        const updated = {
+            ...location,
+            ...updates,
+            updatedAt: Date.now()
+        };
+
+        await db.put(STORE_LOCATIONS, updated);
+        return { success: true, data: updated };
+    } catch (error) {
+        console.error("Update Location Error:", error);
+        return { success: false, errors: ["فشل تحديث المخزن"] };
+    }
 }
 
-export async function getLocationById(id) {
-    const db = await initDB();
-    return db.get(STORE_NAME, id);
+export async function setDefaultLocation(locationId) {
+    try {
+        const db = await initDB();
+        const config = await db.get(STORE_CONFIG, 'config');
+        if (config) {
+            config.defaultLocationId = locationId;
+            await db.put(STORE_CONFIG, config);
+        }
+        return { success: true };
+    } catch (error) {
+        return { success: false, errors: ["فشل تعيين المخزن الافتراضي"] };
+    }
 }
