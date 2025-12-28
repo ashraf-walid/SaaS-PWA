@@ -182,8 +182,8 @@ export function SideMenu({ licenseStatus }) {
     const menuItems = [
         { icon: Icons.Home, label: 'الرئيسية', href: '/dashboard', locked: false },
         { divider: true },
-        { icon: Icons.Receipt, label: 'المبيعات', href: '/sales', locked: isLocked },
-        { icon: Icons.ShoppingCart, label: 'المشتريات', href: '/purchases', locked: isLocked },
+        { icon: Icons.Receipt, label: 'المبيعات', href: '/dashboard/sales', locked: isLocked },
+        { icon: Icons.ShoppingCart, label: 'المشتريات', href: '/dashboard/purchases', locked: isLocked },
         { icon: Icons.Package, label: 'الأصناف', href: '/items', locked: isLocked },
         { divider: true },
         { icon: Icons.Users, label: 'العملاء', href: '/customers', locked: isLocked },
@@ -254,13 +254,13 @@ function MainView({ licenseStatus }) {
                     <QuickActionCard
                         icon="🧾"
                         title="فاتورة مبيعات"
-                        href="/sales/add"
+                        href="/dashboard/sales/new"
                         disabled={licenseStatus !== 'ACTIVE'}
                     />
                     <QuickActionCard
                         icon="🛒"
                         title="فاتورة مشتريات"
-                        href="/purchases/add"
+                        href="/dashboard/purchases/new"
                         disabled={licenseStatus !== 'ACTIVE'}
                     />
                     <QuickActionCard

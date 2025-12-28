@@ -1,103 +1,171 @@
+// src/app/core/services/item.service.js
+
 import { initDB } from "../../utils/db";
 import { validateItem } from "../validators/item.validator";
+import { validateStock } from "../validators/stock.validator";
 import ItemSchema from "../schemas/item.schema";
+import StockSchema from "../schemas/stock.schema";
 
-// DB constants
-const STORE_NAME = "items";
+const STORE_ITEMS = "items";
+const STORE_STOCKS = "stocks";
 
-// Add new item
+/**
+ * Add new item and its initial stock at a location
+ */
 export async function addItem(rawItem) {
   try {
-    // 1. Prepare item based on schema
+    const db = await initDB();
     const now = Date.now();
 
+    // 1. Prepare descriptive item
     const item = {
       ...ItemSchema,
-      ...rawItem,
-      id: crypto.randomUUID(), // Generate local UUID
+      id: crypto.randomUUID(),
+      name: rawItem.name,
+      sku: rawItem.sku,
+      categoryId: rawItem.categoryId,
+      unit: rawItem.unit,
+      description: rawItem.description || "",
       createdAt: now,
-      updatedAt: now,
-      isDeleted: false,
+      updatedAt: now
     };
 
-    // 2. Validate item
-    const validation = validateItem(item);
-    if (!validation.isValid) {
-      return {
-        success: false,
-        errors: validation.errors,
-      };
+    // 2. Validate Item
+    const itemValidation = validateItem(item);
+    if (!itemValidation.isValid) {
+      return { success: false, errors: itemValidation.errors };
     }
 
-    // 3. Save to IndexedDB
-    const db = await initDB();
-    await db.put(STORE_NAME, item);
-
-    // 4. Return success result
-    return {
-      success: true,
-      data: item,
+    // 3. Prepare initial stock (at specific location)
+    const locationId = rawItem.locationId || 'default';
+    const stockId = `${item.id}_${locationId}`;
+    const stock = {
+      ...StockSchema,
+      id: stockId,
+      itemId: item.id,
+      locationId: locationId,
+      quantity: parseFloat(rawItem.quantity) || 0,
+      minQuantity: parseFloat(rawItem.minQuantity) || 0,
+       // Move prices to stock as they are "current price" (non-descriptive)
+      costPrice: parseFloat(rawItem.costPrice) || 0,
+      sellPrice: parseFloat(rawItem.sellPrice) || 0,
+      lastUpdated: now
     };
+
+    // 4. Validate Stock
+    const stockValidation = validateStock(stock);
+    if (!stockValidation.isValid) {
+      return { success: false, errors: stockValidation.errors };
+    }
+
+    // 5. Atomic Save
+    const tx = db.transaction([STORE_ITEMS, STORE_STOCKS], 'readwrite');
+    await tx.objectStore(STORE_ITEMS).add(item);
+    await tx.objectStore(STORE_STOCKS).add(stock);
+    await tx.done;
+
+    return { success: true, data: { ...item, stock } };
   } catch (error) {
     console.error("Add Item Error:", error);
-
-    return {
-      success: false,
-      errors: ["Unexpected error while adding item"],
-    };
+    return { success: false, errors: ["حدث خطأ أثناء إضافة الصنف"] };
   }
 }
 
-// Read all items
-export async function getItems() {
+/**
+ * Read all items with aggregated stock quantity (optional)
+ */
+export async function getItems(includeStock = true) {
   const db = await initDB();
-  const items = await db.getAll(STORE_NAME);
+  const items = await db.getAll(STORE_ITEMS);
+  const activeItems = items.filter(i => !i.isDeleted);
 
-  // Exclude soft-deleted items
-  return items.filter(item => !item.isDeleted);
+  if (!includeStock) return activeItems;
+
+  const stocks = await db.getAll(STORE_STOCKS);
+  
+  // Aggregate stock for each item (sum of all locations)
+  return activeItems.map(item => {
+    const itemStocks = stocks.filter(s => s.itemId === item.id);
+    const totalQuantity = itemStocks.reduce((sum, s) => sum + (parseFloat(s.quantity) || 0), 0);
+    
+    // For display, we might pick the primary location's price or just the first one found
+    const firstStock = itemStocks[0] || {};
+    
+    return {
+      ...item,
+      quantity: totalQuantity, // Aggregate
+      costPrice: firstStock.costPrice || 0,
+      sellPrice: firstStock.sellPrice || 0,
+      minQuantity: firstStock.minQuantity || 0
+    };
+  });
+}
+
+export async function getItemById(itemId, locationId = null) {
+  const db = await initDB();
+  const item = await db.get(STORE_ITEMS, itemId);
+  if (!item) return null;
+
+  if (locationId) {
+    const stockId = `${itemId}_${locationId}`;
+    const stock = await db.get(STORE_STOCKS, stockId);
+    return { ...item, stock };
+  }
+
+  // Get all stocks if no specific location requested
+  const allStocks = await db.getAll(STORE_STOCKS);
+  const itemStocks = allStocks.filter(s => s.itemId === itemId);
+  return { ...item, stocks: itemStocks };
 }
 
 export async function toggleItemStatus(itemId) {
   const db = await initDB();
-  const item = await db.get(STORE_NAME, itemId);
-
-  if (!item) {
-    return { success: false, error: "Item not found" };
-  }
+  const item = await db.get(STORE_ITEMS, itemId);
+  if (!item) return { success: false, error: "Item not found" };
 
   item.isActive = !item.isActive;
   item.updatedAt = Date.now();
-
-  await db.put(STORE_NAME, item);
-
+  await db.put(STORE_ITEMS, item);
   return { success: true, data: item };
 }
 
 export async function updateItem(itemId, updates) {
-  const db = await initDB();
-  const item = await db.get(STORE_NAME, itemId);
+    const db = await initDB();
+    const item = await db.get(STORE_ITEMS, itemId);
+    if (!item) return { success: false, errors: ["Item not found"] };
 
-  if (!item) {
-    return { success: false, errors: ["Item not found"] };
-  }
+    const updatedItem = {
+        ...item,
+        name: updates.name !== undefined ? updates.name : item.name,
+        sku: updates.sku !== undefined ? updates.sku : item.sku,
+        categoryId: updates.categoryId !== undefined ? updates.categoryId : item.categoryId,
+        unit: updates.unit !== undefined ? updates.unit : item.unit,
+        description: updates.description !== undefined ? updates.description : item.description,
+        updatedAt: Date.now()
+    };
 
-  const updatedItem = {
-    ...item,
-    ...updates,
-    updatedAt: Date.now(),
-  };
+    const validation = validateItem(updatedItem);
+    if (!validation.isValid) return { success: false, errors: validation.errors };
 
-  const validation = validateItem(updatedItem);
-  if (!validation.isValid) {
-    return { success: false, errors: validation.errors };
-  }
+    await db.put(STORE_ITEMS, updatedItem);
 
-  await db.put(STORE_NAME, updatedItem);
+    // If stock updates are provided for a specific location
+    if (updates.locationId && (updates.quantity !== undefined || updates.costPrice !== undefined || updates.sellPrice !== undefined)) {
+        const stockId = `${itemId}_${updates.locationId}`;
+        let stock = await db.get(STORE_STOCKS, stockId);
+        
+        if (!stock) {
+            stock = { ...StockSchema, id: stockId, itemId, locationId: updates.locationId };
+        }
+        
+        if (updates.quantity !== undefined) stock.quantity = parseFloat(updates.quantity);
+        if (updates.costPrice !== undefined) stock.costPrice = parseFloat(updates.costPrice);
+        if (updates.sellPrice !== undefined) stock.sellPrice = parseFloat(updates.sellPrice);
+        if (updates.minQuantity !== undefined) stock.minQuantity = parseFloat(updates.minQuantity);
+        
+        stock.lastUpdated = Date.now();
+        await db.put(STORE_STOCKS, stock);
+    }
 
-  return { success: true, data: updatedItem };
-}
-
-export async function getItemById(itemId) {
-  const db = await initDB();
-  return db.get(STORE_NAME, itemId);
+    return { success: true, data: updatedItem };
 }

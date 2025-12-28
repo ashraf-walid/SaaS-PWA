@@ -2,6 +2,7 @@
 const PurchaseSchema = {
   id: "",
   supplierId: "",
+  locationId: "default", // Target location for the items
   invoiceNumber: "",
   invoiceDate: 0,
 

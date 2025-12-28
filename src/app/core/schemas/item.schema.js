@@ -6,22 +6,13 @@ const ItemSchema = {
   name: "",
   description: "",
   categoryId: "",
-
-  costPrice: 0,
-  sellPrice: 0,
-  currency: "EGP",
-
-  quantity: 0,
-  minQuantity: 0,
   unit: "pcs",
-
+  
   isActive: true,
   isDeleted: false,
 
   createdAt: 0,
-  updatedAt: 0,
-  createdBy: "",
-  updatedBy: ""
+  updatedAt: 0
 };
 
 export default ItemSchema;

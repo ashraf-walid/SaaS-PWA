@@ -243,7 +243,7 @@ export default function EditItemPage({ params }) {
                                         value={formData.costPrice}
                                         onChange={handleChange}
                                         min="0"
-                                        step="0.01"
+                                        step="1"
                                         className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-green-500/50 outline-none transition-all font-mono"
                                     />
                                 </div>
@@ -255,7 +255,7 @@ export default function EditItemPage({ params }) {
                                         value={formData.sellPrice}
                                         onChange={handleChange}
                                         min="0"
-                                        step="0.01"
+                                        step="1"
                                         className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-green-500/50 outline-none transition-all font-mono"
                                     />
                                 </div>

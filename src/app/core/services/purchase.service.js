@@ -5,8 +5,8 @@ import PurchaseSchema from "../schemas/purchase.schema";
 import { validatePurchase } from "../validators/purchase.validator";
 
 const STORE_PURCHASES = "purchases";
-const STORE_ITEMS = "items";
 const STORE_SUPPLIERS = "suppliers";
+const STORE_STOCKS = "stocks";
 
 /**
  * Add a new purchase transaction
@@ -42,6 +42,8 @@ export async function addPurchase(rawPurchase) {
             updatedAt: now
         };
 
+        const locationId = purchase.locationId || 'default';
+
         // 3. Validate
         const validation = await validatePurchase(purchase);
         if (!validation.isValid) {
@@ -49,21 +51,40 @@ export async function addPurchase(rawPurchase) {
         }
 
         // 4. Execute Transaction
-        const tx = db.transaction([STORE_PURCHASES, STORE_ITEMS, STORE_SUPPLIERS], 'readwrite');
+        const tx = db.transaction([STORE_PURCHASES, STORE_SUPPLIERS, STORE_STOCKS, "items"], 'readwrite');
 
         // A. Save Purchase Invoice
         await tx.objectStore(STORE_PURCHASES).add(purchase);
 
-        // B. Update Inventory for each item
-        const itemStore = tx.objectStore(STORE_ITEMS);
+        // B. Update Inventory for each item in the specific location
+        const stockStore = tx.objectStore(STORE_STOCKS);
+        const itemStore = tx.objectStore("items");
+        
         for (const pItem of purchase.items) {
-            const item = await itemStore.get(pItem.itemId);
-            if (item) {
-                item.quantity = (item.quantity || 0) + pItem.quantity;
-                item.costPrice = pItem.purchasePrice; // Update to last purchase price
-                item.updatedAt = now;
-                await itemStore.put(item);
+            const stockId = `${pItem.itemId}_${locationId}`;
+            let stock = await stockStore.get(stockId);
+
+            if (!stock) {
+                 // Get unit conversion or metadata if needed from item, but here we just create stock
+                 const item = await itemStore.get(pItem.itemId);
+                 stock = {
+                     id: stockId,
+                     itemId: pItem.itemId,
+                     locationId: locationId,
+                     quantity: 0,
+                     costPrice: 0,
+                     sellPrice: item ? item.sellPrice || 0 : 0
+                 };
             }
+
+            const currentQty = parseFloat(stock.quantity) || 0;
+            const newQty = parseFloat(pItem.quantity) || 0;
+            
+            stock.quantity = currentQty + newQty;
+            stock.costPrice = parseFloat(pItem.purchasePrice) || 0;
+            stock.lastUpdated = now;
+            
+            await stockStore.put(stock);
         }
 
         // C. Update Supplier Balance

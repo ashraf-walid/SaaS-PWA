@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Icons from '@/components/Icons';
 import { addItem } from "@/app/core/services/item.service";
 import { getCategories, getOrCreateCategoryByName } from "@/app/core/services/category.service";
+import { getLocations } from "@/app/core/services/location.service";
 import { useEffect } from 'react';
 
 export default function AddItem() {
@@ -13,6 +14,7 @@ export default function AddItem() {
     name: '',
     sku: '',
     category: '',
+    locationId: 'default',
     costPrice: '',
     sellPrice: '',
     quantity: '',
@@ -23,13 +25,21 @@ export default function AddItem() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [locations, setLocations] = useState([]);
 
   useEffect(() => {
-    const loadCategories = async () => {
-      const data = await getCategories();
-      setCategories(data);
+    const loadInitialData = async () => {
+      const [cats, locs] = await Promise.all([
+        getCategories(),
+        getLocations()
+      ]);
+      setCategories(cats);
+      setLocations(locs);
+      if (locs.length > 0) {
+        setFormData(prev => ({ ...prev, locationId: locs[0].id }));
+      }
     };
-    loadCategories();
+    loadInitialData();
   }, []);
 
   const handleChange = (e) => {
@@ -185,7 +195,7 @@ export default function AddItem() {
                 onChange={handleChange}
                 placeholder=""
                 className="input-field"
-                required
+              // required
               />
             </div>
 
@@ -228,7 +238,7 @@ export default function AddItem() {
                   value={formData.costPrice}
                   onChange={handleChange}
                   placeholder="0.00"
-                  step="0.01"
+                  step="1"
                   min="0"
                   className="input-field pl-16"
                   required
@@ -246,7 +256,7 @@ export default function AddItem() {
                   value={formData.sellPrice}
                   onChange={handleChange}
                   placeholder="0.00"
-                  step="0.01"
+                  step="1"
                   min="0"
                   className="input-field pl-16"
                   required
@@ -263,6 +273,23 @@ export default function AddItem() {
             <span className="w-1 h-6 bg-primary rounded-full"></span>
             المخزون
           </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-5">
+            <div>
+              <label className="label-text">مكان التخزين (الموقع)</label>
+              <select
+                name="locationId"
+                value={formData.locationId}
+                onChange={handleChange}
+                className="input-field"
+                required
+              >
+                {locations.map(loc => (
+                  <option key={loc.id} value={loc.id}>{loc.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             <div>
