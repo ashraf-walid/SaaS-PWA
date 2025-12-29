@@ -44,17 +44,27 @@ export async function addTransaction(transaction) {
         const db = await initDB();
         const now = Date.now();
 
+        const amount = parseFloat(transaction.amount) || 0;
         const newTx = {
             ...transaction,
-            amount: parseFloat(transaction.amount) || 0,
+            amount: amount,
             createdAt: now
         };
 
-        await db.add(STORE_TREASURY, newTx);
+        const tx = db.transaction([STORE_TREASURY, 'app-config'], 'readwrite');
+        await tx.objectStore(STORE_TREASURY).add(newTx);
 
-        // Optional: Also update the cached balance in config for faster access 
-        // but since we want "correct from transactions", we won't strictly rely on it.
+        // Update cached balance in config
+        const configStore = tx.objectStore('app-config');
+        const config = await configStore.get('config');
+        if (config) {
+            const currentBalance = parseFloat(config.cashBalance) || 0;
+            const change = transaction.type === 'INCOME' ? amount : -amount;
+            config.cashBalance = currentBalance + change;
+            await configStore.put(config);
+        }
 
+        await tx.done;
         return { success: true, data: newTx };
     } catch (error) {
         console.error("Error adding transaction:", error);

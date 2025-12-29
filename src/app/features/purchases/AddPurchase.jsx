@@ -3,7 +3,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Icons from '@/components/Icons';
 import { addPurchase } from "@/app/core/services/purchase.service";
 import { getSuppliers } from "@/app/core/services/supplier.service";
@@ -12,6 +12,8 @@ import { getLocations } from "@/app/core/services/location.service";
 
 export default function AddPurchase() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const preSelectedSupplierId = searchParams.get('supplierId');
   const [suppliers, setSuppliers] = useState([]);
   const [availableItems, setAvailableItems] = useState([]);
   const [locations, setLocations] = useState([]);
@@ -39,12 +41,30 @@ export default function AddPurchase() {
           getItems(false), // Get descriptive items
           getLocations()
         ]);
-        setSuppliers(suppliersData.filter(s => s.isActive));
+
+        const activeSuppliers = suppliersData.filter(s => s.isActive);
+        setSuppliers(activeSuppliers);
         setAvailableItems(itemsData.filter(i => i.isActive));
         setLocations(locationsData);
+
+        let initialLocId = 'default';
         if (locationsData.length > 0) {
-          setFormData(prev => ({ ...prev, locationId: locationsData[0].id }));
+          initialLocId = locationsData[0].id;
         }
+
+        // Handle pre-selected supplier
+        let initialSupplierId = '';
+        if (preSelectedSupplierId) {
+          const matched = activeSuppliers.find(s => s.id === preSelectedSupplierId);
+          if (matched) initialSupplierId = matched.id;
+        }
+
+        setFormData(prev => ({
+          ...prev,
+          locationId: initialLocId,
+          supplierId: initialSupplierId
+        }));
+
       } catch (error) {
         console.error("Fetch Error:", error);
         setErrors(["حدث خطأ أثناء تحميل البيانات الأساسية"]);
@@ -53,7 +73,7 @@ export default function AddPurchase() {
       }
     };
     fetchData();
-  }, []);
+  }, [preSelectedSupplierId]);
 
   // Totals Calculation
   const totals = useMemo(() => {

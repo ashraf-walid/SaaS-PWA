@@ -3,7 +3,7 @@
 'use client';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Icons from '@/components/Icons';
 import { addSale } from "@/app/core/services/sale.service";
 import { getCustomers } from "@/app/core/services/customer.service";
@@ -13,6 +13,9 @@ import { getStock } from "@/app/core/services/stock.service";
 
 export default function AddSale() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const preSelectedCustomerId = searchParams.get('customerId');
+
   const [customers, setCustomers] = useState([]);
   const [availableItems, setAvailableItems] = useState([]);
   const [locations, setLocations] = useState([]);
@@ -42,11 +45,30 @@ export default function AddSale() {
           getLocations()
         ]);
 
-        setCustomers(customersData.filter(c => c.isActive));
+        const activeCustomers = customersData.filter(c => c.isActive);
+        setCustomers(activeCustomers);
         setLocations(locationsData);
 
         const locId = locationsData.length > 0 ? locationsData[0].id : 'default';
-        setFormData(prev => ({ ...prev, locationId: locId }));
+
+        // Handle pre-selected customer from query param
+        let initialCustomerId = 'CASH';
+        let initialCustomerName = 'عميل نقدي';
+
+        if (preSelectedCustomerId) {
+          const matched = activeCustomers.find(c => c.id === preSelectedCustomerId);
+          if (matched) {
+            initialCustomerId = matched.id;
+            initialCustomerName = matched.name;
+          }
+        }
+
+        setFormData(prev => ({
+          ...prev,
+          locationId: locId,
+          customerId: initialCustomerId,
+          customerName: initialCustomerName
+        }));
 
         // Now fetch stock for these items at the default/first location
         const itemsWithStock = await Promise.all(itemsData.map(async item => {
@@ -68,7 +90,7 @@ export default function AddSale() {
       }
     };
     fetchData();
-  }, []);
+  }, [preSelectedCustomerId]);
 
   // Update item stock if location changes
   useEffect(() => {

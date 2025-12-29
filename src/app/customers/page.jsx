@@ -225,15 +225,15 @@ export default function CustomersPage() {
                                         return (
                                             <tr key={customer.id} className="hover:bg-white/5 transition-colors group">
                                                 <td className="px-6 py-4">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                                                    <Link href={`/customers/${customer.id}`} className="flex items-center gap-3 group/link">
+                                                        <div className="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center group-hover/link:bg-primary/20 transition-colors">
                                                             <span className="text-primary font-bold">{customer.name.charAt(0)}</span>
                                                         </div>
                                                         <div>
-                                                            <p className="font-bold text-white group-hover:text-primary transition-colors">{customer.name}</p>
+                                                            <p className="font-bold text-white group-hover/link:text-primary transition-colors underline-offset-4 decoration-primary/30 group-hover/link:underline">{customer.name}</p>
                                                             <p className="text-xs text-gray-500 truncate max-w-[200px]">{customer.address || 'لا يوجد عنوان'}</p>
                                                         </div>
-                                                    </div>
+                                                    </Link>
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="space-y-1">
@@ -272,6 +272,13 @@ export default function CustomersPage() {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                        <Link
+                                                            href={`/customers/${customer.id}`}
+                                                            className="p-2 hover:bg-white/10 text-white rounded-lg transition-colors border border-transparent hover:border-white/10"
+                                                            title="سجل التعاملات"
+                                                        >
+                                                            <Icons.Receipt className="w-4 h-4" />
+                                                        </Link>
                                                         <button
                                                             onClick={() => router.push(`/customers/${customer.id}/edit`)}
                                                             className="p-2 hover:bg-white/10 text-white rounded-lg transition-colors border border-transparent hover:border-white/10"

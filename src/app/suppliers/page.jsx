@@ -152,13 +152,13 @@ export default function SuppliersPage() {
                                         return (
                                             <tr key={s.id} className="hover:bg-white/5 transition-colors group">
                                                 <td className="px-6 py-4">
-                                                    <div className="flex items-center gap-3">
-                                                        <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary font-bold">{s.name.charAt(0)}</div>
+                                                    <Link href={`/suppliers/${s.id}`} className="flex items-center gap-3 group/link">
+                                                        <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary font-bold group-hover/link:bg-primary/20 transition-colors">{s.name.charAt(0)}</div>
                                                         <div>
-                                                            <p className="font-bold text-white group-hover:text-primary transition-colors">{s.name}</p>
+                                                            <p className="font-bold text-white group-hover/link:text-primary transition-colors underline-offset-4 decoration-primary/30 group-hover/link:underline">{s.name}</p>
                                                             <p className="text-xs text-blue-400">{s.companyName || 'فردي'}</p>
                                                         </div>
-                                                    </div>
+                                                    </Link>
                                                 </td>
                                                 <td className="px-6 py-4 text-sm text-gray-300">
                                                     <p className="flex items-center gap-2"><Icons.Phone className="w-3 h-3" />{s.phone || '---'}</p>
@@ -178,6 +178,13 @@ export default function SuppliersPage() {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                        <Link
+                                                            href={`/suppliers/${s.id}`}
+                                                            className="p-2 hover:bg-white/10 text-white rounded-lg transition-colors border border-transparent hover:border-white/10"
+                                                            title="كشف حساب المورد"
+                                                        >
+                                                            <Icons.Receipt className="w-4 h-4" />
+                                                        </Link>
                                                         <button onClick={() => router.push(`/suppliers/${s.id}/edit`)} className="p-2 hover:bg-white/10 text-white rounded-lg"><Icons.Edit className="w-4 h-4" /></button>
                                                         <button onClick={() => handleToggleStatus(s.id)} className={`p-2 rounded-lg ${s.isActive ? 'text-red-400 hover:bg-red-500/10' : 'text-green-400 hover:bg-green-500/10'}`}>
                                                             {s.isActive ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}

@@ -80,7 +80,9 @@ export default function SalesPage() {
                 {sales.map((sale) => (
                   <tr key={sale.id} className="group hover:bg-white/[0.02] transition-colors">
                     <td className="px-8 py-6">
-                      <span className="font-mono text-sm font-black text-white group-hover:text-primary transition-colors">{sale.invoiceNumber}</span>
+                      <Link href={`/dashboard/sales/${sale.id}`}>
+                        <span className="font-mono text-sm font-black text-white group-hover:text-primary transition-colors">{sale.invoiceNumber}</span>
+                      </Link>
                     </td>
                     <td className="px-8 py-6 text-gray-500 font-medium text-sm">
                       {new Date(sale.createdAt).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -101,15 +103,18 @@ export default function SalesPage() {
                     </td>
                     <td className="px-8 py-6 text-center">
                       <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest ${sale.status === 'PAID' ? 'bg-green-500/10 text-green-400' :
-                          sale.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-400' : 'bg-red-500/10 text-red-400'
+                        sale.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-400' : 'bg-red-500/10 text-red-400'
                         }`}>
                         {sale.status === 'PAID' ? 'مكتمل' : sale.status === 'PARTIAL' ? 'جزئي' : 'مفتوح'}
                       </span>
                     </td>
                     <td className="px-8 py-6 text-left">
-                      <button className="w-10 h-10 rounded-xl bg-white/5 hover:bg-primary/20 text-gray-500 hover:text-primary transition-all flex items-center justify-center">
+                      <Link
+                        href={`/dashboard/sales/${sale.id}`}
+                        className="w-10 h-10 rounded-xl bg-white/5 hover:bg-primary/20 text-gray-500 hover:text-primary transition-all flex items-center justify-center inline-flex"
+                      >
                         <Icons.Eye className="w-5 h-5" />
-                      </button>
+                      </Link>
                     </td>
                   </tr>
                 ))}

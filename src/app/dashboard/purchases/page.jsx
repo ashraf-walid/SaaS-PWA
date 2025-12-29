@@ -78,7 +78,11 @@ export default function PurchasesPage() {
               <tbody className="divide-y divide-white/5">
                 {purchases.map((purchase) => (
                   <tr key={purchase.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="px-6 py-4 font-mono text-sm text-white">{purchase.invoiceNumber}</td>
+                    <td className="px-6 py-4 font-mono text-sm">
+                      <Link href={`/dashboard/purchases/${purchase.id}`} className="text-white hover:text-primary transition-colors font-black">
+                        {purchase.invoiceNumber}
+                      </Link>
+                    </td>
                     <td className="px-6 py-4 text-gray-400 text-sm">
                       {new Date(purchase.invoiceDate).toLocaleDateString('ar-EG')}
                     </td>
@@ -93,15 +97,18 @@ export default function PurchasesPage() {
                     </td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase ${purchase.status === 'PAID' ? 'bg-green-500/20 text-green-400' :
-                          purchase.status === 'PARTIAL' ? 'bg-orange-500/20 text-orange-400' : 'bg-red-500/20 text-red-400'
+                        purchase.status === 'PARTIAL' ? 'bg-orange-500/20 text-orange-400' : 'bg-red-500/20 text-red-400'
                         }`}>
                         {purchase.status === 'PAID' ? 'مدفوع' : purchase.status === 'PARTIAL' ? 'جزئي' : 'مفتوح'}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-left">
-                      <button className="text-gray-500 hover:text-white transition-colors">
+                      <Link
+                        href={`/dashboard/purchases/${purchase.id}`}
+                        className="w-10 h-10 rounded-xl bg-white/5 hover:bg-primary/20 text-gray-500 hover:text-primary transition-all flex items-center justify-center inline-flex"
+                      >
                         <Icons.Eye className="w-5 h-5" />
-                      </button>
+                      </Link>
                     </td>
                   </tr>
                 ))}
