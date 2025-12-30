@@ -26,7 +26,7 @@ const STORE_NAME = 'app-config';
  */
 
 export const initDB = async () => {
-    return openDB(DB_NAME, 10, {
+    return openDB(DB_NAME, 11, {
         upgrade(db, oldVersion, newVersion, transaction) {
             // ... (rest of stores)
             if (!db.objectStoreNames.contains('stock_movements')) {
@@ -81,6 +81,11 @@ export const initDB = async () => {
             }
             if (!db.objectStoreNames.contains('expense_categories')) {
                 db.createObjectStore('expense_categories', { keyPath: 'id' });
+            }
+
+            // Version 11: Sales Returns
+            if (!db.objectStoreNames.contains('sale_returns')) {
+                db.createObjectStore('sale_returns', { keyPath: 'id' });
             }
         },
     });

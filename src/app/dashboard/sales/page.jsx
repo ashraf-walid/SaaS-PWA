@@ -34,13 +34,22 @@ export default function SalesPage() {
             <h1 className="text-4xl font-black text-white mb-2">سجل المبيعات</h1>
             <p className="text-gray-400">متابعة كافة حركات البيع والتحصيل النقدي والآجل</p>
           </div>
-          <Link
-            href="/dashboard/sales/new"
-            className="flex items-center gap-3 px-8 py-4 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black transition-all shadow-xl shadow-primary/20 scale-100 active:scale-95"
-          >
-            <Icons.Plus className="w-6 h-6" />
-            إنشاء فاتورة بيع
-          </Link>
+          <div className="flex gap-4">
+            <Link
+              href="/dashboard/sales/return"
+              className="flex items-center gap-3 px-8 py-4 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded-2xl font-black transition-all border border-red-500/20 active:scale-95"
+            >
+              <Icons.CornerUpLeft className="w-6 h-6" />
+              مرتجع مبيعات
+            </Link>
+            <Link
+              href="/dashboard/sales/new"
+              className="flex items-center gap-3 px-8 py-4 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black transition-all shadow-xl shadow-primary/20 scale-100 active:scale-95"
+            >
+              <Icons.Plus className="w-6 h-6" />
+              إنشاء فاتورة بيع
+            </Link>
+          </div>
         </div>
 
         {isLoading ? (

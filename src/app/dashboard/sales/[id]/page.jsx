@@ -65,6 +65,13 @@ export default function SaleDetailsPage({ params }) {
                     </button>
                     <div className="flex gap-4">
                         <button
+                            onClick={() => router.push(`/dashboard/sales/return?saleId=${sale.id}`)}
+                            className="px-6 py-2.5 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded-xl font-bold border border-red-500/10 flex items-center gap-2 transition-all"
+                        >
+                            <Icons.CornerUpLeft className="w-5 h-5" />
+                            مرتجع مبيعات
+                        </button>
+                        <button
                             onClick={() => window.print()}
                             className="px-6 py-2.5 bg-white/5 hover:bg-white/10 text-white rounded-xl font-bold border border-white/10 flex items-center gap-2 transition-all"
                         >

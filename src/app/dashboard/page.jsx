@@ -213,6 +213,7 @@ export function SideMenu({ licenseStatus }) {
         { icon: Icons.Home, label: 'الرئيسية', href: '/dashboard', locked: false },
         { divider: true },
         { icon: Icons.Receipt, label: 'المبيعات', href: '/dashboard/sales', locked: isLocked },
+        { icon: Icons.CornerUpLeft, label: 'مرتجع مبيعات', href: '/dashboard/sales/return', locked: isLocked },
         { icon: Icons.ShoppingCart, label: 'المشتريات', href: '/dashboard/purchases', locked: isLocked },
         { icon: Icons.Package, label: 'الأصناف', href: '/items', locked: isLocked },
         { icon: Icons.Truck, label: 'تحويل مخزني', href: '/inventory/transfer', locked: isLocked },
@@ -290,6 +291,13 @@ function MainView({ licenseStatus, stats }) {
                         disabled={licenseStatus !== 'ACTIVE'}
                     />
                     <QuickActionCard
+                        icon="↩️"
+                        title="مرتجع مبيعات"
+                        href="/dashboard/sales/return"
+                        disabled={licenseStatus !== 'ACTIVE'}
+                        variant="red"
+                    />
+                    <QuickActionCard
                         icon="🛒"
                         title="فاتورة مشتريات"
                         href="/dashboard/purchases/new"
@@ -359,7 +367,7 @@ function MainView({ licenseStatus, stats }) {
 }
 
 // Quick Action Card
-function QuickActionCard({ icon, title, disabled, href = '#' }) {
+function QuickActionCard({ icon, title, disabled, href = '#', variant = 'primary' }) {
     if (disabled) {
         return (
             <div
@@ -371,9 +379,14 @@ function QuickActionCard({ icon, title, disabled, href = '#' }) {
         );
     }
 
+    const styles = {
+        primary: "bg-gradient-to-br from-primary/20 to-primary/5 border-primary/30 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/20",
+        red: "bg-gradient-to-br from-red-500/20 to-red-500/5 border-red-500/30 hover:border-red-500/50 hover:shadow-lg hover:shadow-red-500/20"
+    };
+
     return (
         <Link href={href} className="block">
-            <div className="p-6 rounded-xl border transition-all text-right bg-gradient-to-br from-primary/20 to-primary/5 border-primary/30 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/20 text-white cursor-pointer">
+            <div className={`p-6 rounded-xl border transition-all text-right text-white cursor-pointer ${styles[variant] || styles.primary}`}>
                 <div className="text-4xl mb-3">{icon}</div>
                 <h3 className="font-bold text-lg">{title}</h3>
             </div>
