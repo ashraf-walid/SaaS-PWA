@@ -9,6 +9,7 @@ import { addPurchase } from "@/app/core/services/purchase.service";
 import { getSuppliers } from "@/app/core/services/supplier.service";
 import { getItems } from "@/app/core/services/item.service";
 import { getLocations } from "@/app/core/services/location.service";
+import ItemSearchSelect from '@/app/components/ItemSearchSelect';
 
 export default function AddPurchase() {
   const router = useRouter();
@@ -195,7 +196,7 @@ export default function AddPurchase() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto pb-20" dir="rtl">
+    <div className="max-w-7xl mx-auto pb-20" dir="rtl">
       {/* Header */}
       <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
@@ -277,15 +278,12 @@ export default function AddPurchase() {
                 className="input-field appearance-none pr-12 focus:ring-primary/40 text-lg py-4"
                 required
               >
-                <option value="">--- اختر المورد ---</option>
+                <option value="">اختر المورد</option>
                 {suppliers.map(s => (
                   <option key={s.id} value={s.id} className="bg-gray-900">{s.companyName || s.name}</option>
                 ))}
               </select>
-              <Icons.User className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-primary transition-colors" />
-              <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
-              </div>
+              <Icons.User className="absolute left-4 top-4 text-gray-500 group-focus-within:text-primary transition-colors" />
             </div>
           </div>
 
@@ -319,18 +317,14 @@ export default function AddPurchase() {
                 </thead>
                 <tbody className="divide-y divide-white/5">
                   {formData.items.map((item, index) => (
-                    <tr key={index} className="group hover:bg-white/[0.02] transition-colors">
+                    <tr key={index} className="group hover:bg-white/2 transition-colors">
                       <td className="px-6 py-4">
-                        <select
+                        <ItemSearchSelect
+                          items={availableItems}
                           value={item.itemId}
-                          onChange={(e) => handleItemChange(index, 'itemId', e.target.value)}
-                          className="w-full bg-transparent border-none text-white focus:outline-none text-base cursor-pointer"
-                        >
-                          <option value="" className="bg-gray-900">اختر...</option>
-                          {availableItems.map(ai => (
-                            <option key={ai.id} value={ai.id} className="bg-gray-900">{ai.name}</option>
-                          ))}
-                        </select>
+                          onSelect={(val) => handleItemChange(index, 'itemId', val)}
+                          placeholder="ابحث عن صنف..."
+                        />
                       </td>
                       <td className="px-4 py-4">
                         <input

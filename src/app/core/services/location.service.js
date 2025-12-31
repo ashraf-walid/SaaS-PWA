@@ -70,3 +70,60 @@ export async function setDefaultLocation(locationId) {
         return { success: false, errors: ["فشل تعيين المخزن الافتراضي"] };
     }
 }
+
+export async function getDefaultLocationId() {
+    try {
+        const db = await initDB();
+        const config = await db.get(STORE_CONFIG, 'config');
+        return config?.defaultLocationId || null;
+    } catch (error) {
+        return null;
+    }
+}
+
+export async function deleteLocation(id) {
+    try {
+        const db = await initDB();
+
+        // 1. Check Stocks (using Index)
+        const locationStocks = await db.getAllFromIndex('stocks', 'locationId', id);
+        if (locationStocks.length > 0) {
+            const hasQuantity = locationStocks.some(s => (parseFloat(s.quantity) || 0) > 0);
+            if (hasQuantity) {
+                return { success: false, errors: ["لا يمكن حذف المخزن لوجود بضاعة متوفرة به حالياً. قم بتحويل البضاعة أولاً."] };
+            }
+            return { success: false, errors: ["لا يمكن حذف المخزن لأنه مرتبط بأصناف في قاعدة البيانات. يمكنك تعطيله بدلاً من الحذف."] };
+        }
+
+        // 2. Check Movements (using Index)
+        const fromCount = await db.countFromIndex('stock_movements', 'fromLocationId', id);
+        const toCount = await db.countFromIndex('stock_movements', 'toLocationId', id);
+
+        if (fromCount > 0 || toCount > 0) {
+            return { success: false, errors: ["لا يمكن حذف المخزن لوجود سجل حركات مخزنية قديمة مرتبطة به."] };
+        }
+
+        // 3. Check Sales & Purchases (using Index)
+        const salesCount = await db.countFromIndex('sales', 'locationId', id);
+        if (salesCount > 0) {
+            return { success: false, errors: ["لا يمكن حذف المخزن لوجود فواتير مبيعات مسجلة عليه."] };
+        }
+
+        const purchasesCount = await db.countFromIndex('purchases', 'locationId', id);
+        if (purchasesCount > 0) {
+            return { success: false, errors: ["لا يمكن حذف المخزن لوجود فواتير مشتريات مسجلة عليه."] };
+        }
+
+        // 4. Final safety check: Is it the default location?
+        const config = await db.get(STORE_CONFIG, 'config');
+        if (config?.defaultLocationId === id) {
+            return { success: false, errors: ["لا يمكن حذف المخزن الافتراضي للنظام. قم بتعيين مخزن آخر كافتراضي أولاً."] };
+        }
+
+        await db.delete(STORE_LOCATIONS, id);
+        return { success: true };
+    } catch (error) {
+        console.error("Delete Location Error:", error);
+        return { success: false, errors: ["حدث خطأ غير متوقع أثناء محاولة حذف المخزن"] };
+    }
+}

@@ -73,7 +73,7 @@ export async function addExpense(expenseData) {
             updatedAt: now
         };
 
-        const tx = db.transaction([STORE_EXPENSES, STORE_TREASURY, 'app-config'], 'readwrite');
+        const tx = db.transaction([STORE_EXPENSES, STORE_TREASURY], 'readwrite');
 
         // 1. Add Expense Record
         await tx.objectStore(STORE_EXPENSES).add(expense);
@@ -88,15 +88,6 @@ export async function addExpense(expenseData) {
             description: `مصروفات: ${expense.categoryName} - ${expense.note || ''}`,
             createdAt: now
         });
-
-        // 3. Update cached balance in app-config
-        const configStore = tx.objectStore('app-config');
-        const config = await configStore.get('config');
-        if (config) {
-            const currentCash = parseFloat(config.cashBalance) || 0;
-            config.cashBalance = currentCash - expense.amount;
-            await configStore.put(config);
-        }
 
         await tx.done;
         return { success: true, data: expense };

@@ -14,6 +14,11 @@ export default function ExpensesPage() {
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isCatModalOpen, setIsCatModalOpen] = useState(false);
 
+    // Date Navigation State
+    const [viewMode, setViewMode] = useState('all'); // 'daily' or 'all'
+    const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+    const [minDate, setMinDate] = useState('');
+
     // Forms
     const [formData, setFormData] = useState({
         categoryId: '',
@@ -34,6 +39,14 @@ export default function ExpensesPage() {
             ]);
             setExpenses(expData);
             setCategories(catData);
+
+            // Find earliest expense date
+            if (expData.length > 0) {
+                const earliest = Math.min(...expData.map(e => new Date(e.date).getTime()));
+                setMinDate(new Date(earliest).toISOString().split('T')[0]);
+            } else {
+                setMinDate(new Date().toISOString().split('T')[0]);
+            }
         } catch (err) {
             console.error("Expenses Load Error:", err);
         } finally {
@@ -45,14 +58,27 @@ export default function ExpensesPage() {
         loadData();
     }, []);
 
-    const totals = useMemo(() => {
+    // Filter logic: Date (if daily) AND Category
+    const displayExpenses = useMemo(() => {
+        return expenses.filter(exp => {
+            const matchesCategory = filterCategory === 'all' || exp.categoryId === filterCategory;
+
+            if (viewMode === 'all') return matchesCategory;
+
+            const expDay = new Date(exp.date).toISOString().split('T')[0];
+            const matchesDate = expDay === selectedDate;
+            return matchesCategory && matchesDate;
+        });
+    }, [expenses, viewMode, selectedDate, filterCategory]);
+
+    const stats = useMemo(() => {
+        const total = displayExpenses.reduce((sum, exp) => sum + (parseFloat(exp.amount) || 0), 0);
+        return { total };
+    }, [displayExpenses]);
+
+    const globalTotal = useMemo(() => {
         return expenses.reduce((sum, exp) => sum + (parseFloat(exp.amount) || 0), 0);
     }, [expenses]);
-
-    const filteredExpenses = expenses.filter(exp => {
-        if (filterCategory === 'all') return true;
-        return exp.categoryId === filterCategory;
-    });
 
     const handleAddExpense = async (e) => {
         e.preventDefault();
@@ -69,6 +95,18 @@ export default function ExpensesPage() {
             setFormData({ categoryId: '', categoryName: '', amount: '', date: new Date().toISOString().split('T')[0], note: '' });
             loadData();
         }
+    };
+
+    const navigateDate = (days) => {
+        const current = new Date(selectedDate);
+        current.setDate(current.getDate() + days);
+        const newDate = current.toISOString().split('T')[0];
+
+        const today = new Date().toISOString().split('T')[0];
+        if (newDate > today || (minDate && newDate < minDate)) return;
+
+        setSelectedDate(newDate);
+        setViewMode('daily'); // Switching to daily mode on navigation
     };
 
     const handleAddCategory = async (e) => {
@@ -95,41 +133,97 @@ export default function ExpensesPage() {
         <DashboardLayout>
             <div className="space-y-6 animate-fade-in" dir="rtl">
                 {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div className="flex items-center gap-4">
                         <div className="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center">
                             <Icons.Receipt className="text-red-500 w-6 h-6" />
                         </div>
                         <div>
                             <h1 className="text-3xl font-bold text-white tracking-tight">المصروفات</h1>
-                            <p className="text-sm text-gray-400">إدارة وتسجيل المصروفات النثرية والتشغيلية</p>
+                            <p className="text-sm text-gray-400">إدارة وتتبع النفقات التشغيلية</p>
                         </div>
                     </div>
-                    <div className="flex gap-3">
-                        <button
-                            onClick={() => setIsCatModalOpen(true)}
-                            className="px-4 py-3 bg-white/5 hover:bg-white/10 text-white rounded-lg font-bold border border-white/10 transition-all flex items-center gap-2"
-                        >
-                            تعديل التصنيفات
-                        </button>
-                        <button
-                            onClick={() => setIsAddModalOpen(true)}
-                            className="px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-lg font-bold transition-all shadow-lg shadow-red-600/25 flex items-center gap-2"
-                        >
-                            <Icons.Plus className="w-5 h-5" />
-                            تسجيل مصروف جديد
-                        </button>
+
+                    <div className="flex flex-wrap items-center gap-4">
+                        {/* View Mode & Date Navigator */}
+                        <div className="flex items-center bg-white/5 p-1 rounded-2xl border border-white/10 shadow-xl">
+                            <button
+                                onClick={() => setViewMode('all')}
+                                className={`px-4 py-2 rounded-xl text-xs font-black transition-all ${viewMode === 'all' ? 'bg-primary text-white shadow-lg' : 'text-gray-500 hover:text-gray-300'}`}
+                            >
+                                عرض الكل
+                            </button>
+                            <button
+                                onClick={() => setViewMode('daily')}
+                                className={`px-4 py-2 rounded-xl text-xs font-black transition-all ${viewMode === 'daily' ? 'bg-primary text-white shadow-lg' : 'text-gray-500 hover:text-gray-300'}`}
+                            >
+                                عرض يومي
+                            </button>
+
+                            {viewMode === 'daily' && (
+                                <div className="flex items-center border-r border-white/10 mr-1 pr-1">
+                                    <button
+                                        onClick={() => navigateDate(-1)}
+                                        disabled={selectedDate === minDate}
+                                        className="p-2 hover:bg-white/10 rounded-lg transition-all disabled:opacity-20 text-primary"
+                                    >
+                                        <Icons.ArrowRight className="w-4 h-4" />
+                                    </button>
+                                    <input
+                                        type="date"
+                                        value={selectedDate}
+                                        min={minDate}
+                                        max={new Date().toISOString().split('T')[0]}
+                                        onChange={(e) => setSelectedDate(e.target.value)}
+                                        className="bg-transparent text-white font-bold text-[10px] text-center outline-none cursor-pointer w-24"
+                                    />
+                                    <button
+                                        onClick={() => navigateDate(1)}
+                                        disabled={selectedDate === new Date().toISOString().split('T')[0]}
+                                        className="p-2 hover:bg-white/10 rounded-lg transition-all disabled:opacity-20 text-primary"
+                                    >
+                                        <Icons.ArrowLeft className="w-4 h-4" />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="flex gap-3">
+                            <button
+                                onClick={() => setIsCatModalOpen(true)}
+                                className="px-5 py-3.5 bg-white/5 hover:bg-white/10 text-white rounded-2xl font-black border border-white/10 transition-all flex items-center gap-2 text-sm"
+                            >
+                                <Icons.Settings className="w-4 h-4 text-gray-400" />
+                                الأصناف
+                            </button>
+                            <button
+                                onClick={() => setIsAddModalOpen(true)}
+                                className="px-6 py-3.5 bg-red-600 hover:bg-red-700 text-white rounded-2xl font-black transition-all shadow-lg shadow-red-600/25 flex items-center gap-2 text-sm"
+                            >
+                                <Icons.Plus className="w-5 h-5" />
+                                مصروف جديد
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                {/* Summary Card */}
+                {/* Summary Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                    <div className="md:col-span-1 glass-panel p-6 rounded-2xl border border-white/10 bg-gradient-to-br from-red-500/10 to-transparent">
-                        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">إجمالي المصروفات</p>
-                        <h2 className="text-3xl font-black text-red-500 font-mono">{totals.toLocaleString()} <span className="text-sm font-normal text-gray-500">EGP</span></h2>
+                    <div className={`glass-panel p-6 rounded-2xl border flex flex-col justify-between overflow-hidden relative group transition-all ${viewMode === 'all' ? 'border-red-500/30 bg-red-500/5' : 'border-white/10'}`}>
+                        <div className="relative z-10">
+                            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">إجمالي المصروفات (عام)</p>
+                            <h2 className={`text-3xl font-black font-mono ${viewMode === 'all' ? 'text-red-500' : 'text-white'}`}>{globalTotal.toLocaleString()} <span className="text-sm font-normal text-gray-500">EGP</span></h2>
+                        </div>
                     </div>
 
-                    <div className="md:col-span-3 glass-panel p-6 rounded-2xl border border-white/10 flex items-center gap-6 overflow-x-auto">
+                    <div className={`glass-panel p-6 rounded-2xl border flex flex-col justify-between overflow-hidden relative group transition-all ${viewMode === 'daily' ? 'border-red-500/30 bg-red-500/5' : 'border-white/10'}`}>
+                        <div className="relative z-10">
+                            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">مصروفات {viewMode === 'daily' ? 'اليوم المحدد' : 'المعروضة'}</p>
+                            <h2 className="text-3xl font-black text-white font-mono">{stats.total.toLocaleString()} <span className="text-sm font-normal text-gray-500">EGP</span></h2>
+                        </div>
+                    </div>
+
+                    <div className="md:col-span-2 glass-panel p-6 rounded-2xl border border-white/10 flex items-center gap-6 overflow-x-auto">
                         <div className="shrink-0 text-xs font-bold text-gray-400 uppercase tracking-widest border-l border-white/10 pl-4">حسب التصنيف:</div>
                         <div className="flex gap-3">
                             <button
@@ -139,7 +233,7 @@ export default function ExpensesPage() {
                                 الكل
                             </button>
                             {categories.map(cat => {
-                                const catTotal = expenses.filter(e => e.categoryId === cat.id).reduce((s, e) => s + e.amount, 0);
+                                const catTotal = displayExpenses.filter(e => e.categoryId === cat.id).reduce((s, e) => s + e.amount, 0);
                                 if (catTotal === 0 && filterCategory !== cat.id) return null;
                                 return (
                                     <button
@@ -171,10 +265,10 @@ export default function ExpensesPage() {
                             <tbody className="divide-y divide-white/5">
                                 {loading ? (
                                     <tr><td colSpan="5" className="px-6 py-20 text-center"><Icons.RefreshCw className="w-8 h-8 animate-spin text-primary/40 mx-auto" /></td></tr>
-                                ) : filteredExpenses.length === 0 ? (
+                                ) : displayExpenses.length === 0 ? (
                                     <tr><td colSpan="5" className="px-6 py-20 text-center text-gray-500">لا توجد مصروفات مسجلة</td></tr>
                                 ) : (
-                                    filteredExpenses.map((exp) => (
+                                    displayExpenses.map((exp) => (
                                         <tr key={exp.id} className="hover:bg-white/[0.02] transition-colors group">
                                             <td className="px-6 py-4">
                                                 <span className="text-sm text-gray-300 font-mono">{new Date(exp.date).toLocaleDateString('ar-EG')}</span>

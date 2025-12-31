@@ -253,8 +253,9 @@ export default function EditItemPage({ params }) {
                                 >
                                     <option value="pcs">قطعة</option>
                                     <option value="kg">كيلوجرام</option>
+                                    <option value="carton">كرتونة</option>
                                     <option value="meter">متر</option>
-                                    <option value="box">صندوق</option>
+                                    <option value="can">علبة</option>
                                     <option value="liter">لتر</option>
                                 </select>
                             </div>

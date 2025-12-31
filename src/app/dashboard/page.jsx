@@ -215,6 +215,7 @@ export function SideMenu({ licenseStatus }) {
         { icon: Icons.Receipt, label: 'المبيعات', href: '/dashboard/sales', locked: isLocked },
         { icon: Icons.CornerUpLeft, label: 'مرتجع مبيعات', href: '/dashboard/sales/return', locked: isLocked },
         { icon: Icons.ShoppingCart, label: 'المشتريات', href: '/dashboard/purchases', locked: isLocked },
+        { icon: Icons.CornerUpRight, label: 'مرتجع مشتريات', href: '/dashboard/purchases/return', locked: isLocked },
         { icon: Icons.Package, label: 'الأصناف', href: '/items', locked: isLocked },
         { icon: Icons.Truck, label: 'تحويل مخزني', href: '/inventory/transfer', locked: isLocked },
         { divider: true },
@@ -225,18 +226,17 @@ export function SideMenu({ licenseStatus }) {
         { icon: Icons.Wallet, label: 'الخزينة', href: '/treasury', locked: isLocked },
         { icon: Icons.Receipt, label: 'المصروفات', href: '/expenses', locked: isLocked },
         { divider: true },
-        { icon: Icons.Settings, label: 'الإعدادات', href: '/settings', locked: false },
+        { icon: Icons.Settings, label: 'الإعدادات', locked: false },
     ];
 
     const handleNavigation = (href) => {
-        router.push(href);
+        if (href) {
+            router.push(href);
+        }
     };
 
     const isActive = (href) => {
-        if (href === '/dashboard') {
-            return pathname === '/dashboard';
-        }
-        return pathname?.startsWith(href);
+        return pathname === href;
     };
 
     return (
@@ -304,6 +304,39 @@ function MainView({ licenseStatus, stats }) {
                         disabled={licenseStatus !== 'ACTIVE'}
                     />
                     <QuickActionCard
+                        icon="🔙"
+                        title="مرتجع مشتريات"
+                        href="/dashboard/purchases/return"
+                        disabled={licenseStatus !== 'ACTIVE'}
+                        variant="amber"
+                    />
+                    <QuickActionCard
+                        icon="💵"
+                        title="تسجيل تحصيل"
+                        href="/dashboard/sales/collection"
+                        disabled={licenseStatus !== 'ACTIVE'}
+                        variant="green"
+                    />
+                    <QuickActionCard
+                        icon="💸"
+                        title="تسجيل سداد"
+                        href="/dashboard/purchases/payment"
+                        disabled={licenseStatus !== 'ACTIVE'}
+                        variant="red"
+                    />
+                    <QuickActionCard
+                        icon="👤"
+                        title="عميل جديد"
+                        href="/customers/add"
+                        disabled={licenseStatus !== 'ACTIVE'}
+                    />
+                    <QuickActionCard
+                        icon="🏗️"
+                        title="مورد جديد"
+                        href="/suppliers/add"
+                        disabled={licenseStatus !== 'ACTIVE'}
+                    />
+                    <QuickActionCard
                         icon="📦"
                         title="إضافة صنف"
                         href="/items/add"
@@ -313,12 +346,6 @@ function MainView({ licenseStatus, stats }) {
                         icon="🚛"
                         title="تحويل مخزني"
                         href="/inventory/transfer"
-                        disabled={licenseStatus !== 'ACTIVE'}
-                    />
-                    <QuickActionCard
-                        icon="👤"
-                        title="عميل جديد"
-                        href="/customers/add"
                         disabled={licenseStatus !== 'ACTIVE'}
                     />
                 </div>
@@ -381,7 +408,9 @@ function QuickActionCard({ icon, title, disabled, href = '#', variant = 'primary
 
     const styles = {
         primary: "bg-gradient-to-br from-primary/20 to-primary/5 border-primary/30 hover:border-primary/50 hover:shadow-lg hover:shadow-primary/20",
-        red: "bg-gradient-to-br from-red-500/20 to-red-500/5 border-red-500/30 hover:border-red-500/50 hover:shadow-lg hover:shadow-red-500/20"
+        red: "bg-gradient-to-br from-red-500/20 to-red-500/5 border-red-500/30 hover:border-red-500/50 hover:shadow-lg hover:shadow-red-500/20",
+        amber: "bg-gradient-to-br from-amber-500/20 to-amber-500/5 border-amber-500/30 hover:border-amber-500/50 hover:shadow-lg hover:shadow-amber-500/20",
+        green: "bg-gradient-to-br from-green-500/20 to-green-500/5 border-green-500/30 hover:border-green-500/50 hover:shadow-lg hover:shadow-green-500/20"
     };
 
     return (

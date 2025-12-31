@@ -11,6 +11,8 @@ export default function TreasuryPage() {
     const [loading, setLoading] = useState(true);
     const [filterType, setFilterType] = useState('all');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
+    const [minDate, setMinDate] = useState('');
 
     // Manual Transaction Form
     const [formData, setFormData] = useState({
@@ -25,6 +27,14 @@ export default function TreasuryPage() {
         try {
             const data = await getTreasuryTransactions();
             setTransactions(data);
+
+            // Find earliest transaction date
+            if (data.length > 0) {
+                const earliest = Math.min(...data.map(tx => tx.createdAt));
+                setMinDate(new Date(earliest).toISOString().split('T')[0]);
+            } else {
+                setMinDate(new Date().toISOString().split('T')[0]);
+            }
         } catch (err) {
             console.error("Treasury Load Error:", err);
         } finally {
@@ -36,19 +46,31 @@ export default function TreasuryPage() {
         loadData();
     }, []);
 
-    const totals = useMemo(() => {
-        return transactions.reduce((acc, tx) => {
+    // Filtered by Date AND Type
+    const dailyTransactions = useMemo(() => {
+        return transactions.filter(tx => {
+            const txDay = new Date(tx.createdAt).toISOString().split('T')[0];
+            const matchesDate = txDay === selectedDate;
+            const matchesType = filterType === 'all' || tx.type === filterType;
+            return matchesDate && matchesType;
+        });
+    }, [transactions, selectedDate, filterType]);
+
+    const dailyTotals = useMemo(() => {
+        return dailyTransactions.reduce((acc, tx) => {
             const amt = parseFloat(tx.amount) || 0;
             if (tx.type === 'INCOME') acc.income += amt;
             else if (tx.type === 'EXPENSE') acc.expense += amt;
             return acc;
         }, { income: 0, expense: 0 });
-    }, [transactions]);
+    }, [dailyTransactions]);
 
-    const filteredTransactions = transactions.filter(tx => {
-        if (filterType === 'all') return true;
-        return tx.type === filterType;
-    });
+    const globalBalance = useMemo(() => {
+        return transactions.reduce((acc, tx) => {
+            const amt = parseFloat(tx.amount) || 0;
+            return tx.type === 'INCOME' ? acc + amt : acc - amt;
+        }, 0);
+    }, [transactions]);
 
     const handleAddTransaction = async (e) => {
         e.preventDefault();
@@ -68,45 +90,98 @@ export default function TreasuryPage() {
         }
     };
 
+    const navigateDate = (days) => {
+        const current = new Date(selectedDate);
+        current.setDate(current.getDate() + days);
+        const newDate = current.toISOString().split('T')[0];
+
+        // Don't go beyond today or before minDate
+        const today = new Date().toISOString().split('T')[0];
+        if (newDate > today || (minDate && newDate < minDate)) return;
+
+        setSelectedDate(newDate);
+    };
+
     return (
         <DashboardLayout>
             <div className="space-y-6 animate-fade-in" dir="rtl">
                 {/* Header Section */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <div className="flex items-center gap-4">
                         <div className="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center">
                             <Icons.Wallet className="text-primary w-6 h-6" />
                         </div>
                         <div>
                             <h1 className="text-3xl font-bold text-white tracking-tight">سجل حركة الخزينة</h1>
-                            <p className="text-sm text-gray-400">تتبع المدفوعات والمقبوضات المالية والسيولة النقدية</p>
+                            <p className="text-sm text-gray-400">تتبع المدفوعات والمقبوضات اليومية</p>
                         </div>
                     </div>
+
+                    {/* Date Navigator */}
+                    <div className="flex items-center bg-white/5 p-2 rounded-2xl border border-white/10 shadow-xl backdrop-blur-md">
+                        <button
+                            onClick={() => navigateDate(-1)}
+                            disabled={selectedDate === minDate}
+                            className="p-3 hover:bg-white/10 rounded-xl transition-all disabled:opacity-20 disabled:cursor-not-allowed text-primary"
+                        >
+                            <Icons.ArrowRight className="w-5 h-5" />
+                        </button>
+
+                        <div className="px-6 flex flex-col items-center min-w-[160px]">
+                            <input
+                                type="date"
+                                value={selectedDate}
+                                min={minDate}
+                                max={new Date().toISOString().split('T')[0]}
+                                onChange={(e) => setSelectedDate(e.target.value)}
+                                className="bg-transparent text-white font-bold text-center outline-none cursor-pointer"
+                            />
+                            <span className="text-[10px] text-gray-500 uppercase font-black mt-1">
+                                {selectedDate === new Date().toISOString().split('T')[0] ? 'اليوم' : 'تاريخ المبيعات'}
+                            </span>
+                        </div>
+
+                        <button
+                            onClick={() => navigateDate(1)}
+                            disabled={selectedDate === new Date().toISOString().split('T')[0]}
+                            className="p-3 hover:bg-white/10 rounded-xl transition-all disabled:opacity-20 disabled:cursor-not-allowed text-primary"
+                        >
+                            <Icons.ArrowLeft className="w-5 h-5" />
+                        </button>
+                    </div>
+
                     <button
                         onClick={() => setIsAddModalOpen(true)}
-                        className="px-6 py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-all shadow-lg shadow-primary/25 flex items-center gap-2"
+                        className="px-6 py-4 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black transition-all shadow-lg shadow-primary/25 flex items-center gap-2"
                     >
-                        <Icons.Plus className="w-5 h-5" />
+                        <Icons.Plus className="w-6 h-6" />
                         إجراء حركة يدوية
                     </button>
                 </div>
 
                 {/* Statistics Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 flex flex-col justify-between overflow-hidden relative group">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div className="glass-panel p-6 rounded-2xl border border-primary/20 bg-primary/5 flex flex-col justify-between overflow-hidden relative group">
                         <div className="relative z-10">
-                            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">الرصيد الحالي (السيولة)</p>
-                            <h2 className="text-3xl font-black text-white font-mono">{(totals.income - totals.expense).toLocaleString()} <span className="text-sm font-normal text-gray-500">EGP</span></h2>
+                            <p className="text-xs font-bold text-primary uppercase tracking-widest mb-1">إجمالي السيولة (الآن)</p>
+                            <h2 className="text-3xl font-black text-white font-mono">{globalBalance.toLocaleString()} <span className="text-sm font-normal text-gray-500">EGP</span></h2>
                         </div>
-                        <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <div className="absolute -right-4 -bottom-4 opacity-10 group-hover:opacity-20 transition-opacity">
                             <Icons.Wallet className="w-24 h-24" />
                         </div>
                     </div>
 
                     <div className="glass-panel p-6 rounded-2xl border border-white/10 flex flex-col justify-between overflow-hidden relative group">
                         <div className="relative z-10">
-                            <p className="text-xs font-bold text-green-400 uppercase tracking-widest mb-1">إجمالي المقبوضات (+)</p>
-                            <h2 className="text-3xl font-black text-green-400 font-mono">{totals.income.toLocaleString()} <span className="text-sm font-normal text-gray-500">EGP</span></h2>
+                            <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">صافي حركة اليوم</p>
+                            <h2 className="text-3xl font-black text-white font-mono">{(dailyTotals.income - dailyTotals.expense).toLocaleString()} <span className="text-sm font-normal text-gray-500">EGP</span></h2>
+                        </div>
+                    </div>
+
+                    <div className="glass-panel p-6 rounded-2xl border border-white/10 flex flex-col justify-between overflow-hidden relative group">
+                        <div className="relative z-10">
+                            <p className="text-xs font-bold text-green-400 uppercase tracking-widest mb-1">مقبوضات اليوم (+)</p>
+                            <h2 className="text-3xl font-black text-green-400 font-mono">{dailyTotals.income.toLocaleString()} <span className="text-sm font-normal text-gray-500">EGP</span></h2>
                         </div>
                         <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity">
                             <Icons.TrendingUp className="w-24 h-24 text-green-500" />
@@ -115,8 +190,8 @@ export default function TreasuryPage() {
 
                     <div className="glass-panel p-6 rounded-2xl border border-white/10 flex flex-col justify-between overflow-hidden relative group">
                         <div className="relative z-10">
-                            <p className="text-xs font-bold text-red-400 uppercase tracking-widest mb-1">إجمالي المدفوعات (-)</p>
-                            <h2 className="text-3xl font-black text-red-500 font-mono">{totals.expense.toLocaleString()} <span className="text-sm font-normal text-gray-500">EGP</span></h2>
+                            <p className="text-xs font-bold text-red-400 uppercase tracking-widest mb-1">مدفوعات اليوم (-)</p>
+                            <h2 className="text-3xl font-black text-red-500 font-mono">{dailyTotals.expense.toLocaleString()} <span className="text-sm font-normal text-gray-500">EGP</span></h2>
                         </div>
                         <div className="absolute -right-4 -bottom-4 opacity-5 group-hover:opacity-10 transition-opacity">
                             <Icons.TrendingDown className="w-24 h-24 text-red-500" />
@@ -127,15 +202,15 @@ export default function TreasuryPage() {
                 {/* Filters & Table */}
                 <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden shadow-2xl backdrop-blur-md">
                     <div className="p-4 border-b border-white/10 flex items-center justify-between bg-black/20">
-                        <h3 className="font-bold text-gray-300">أحدث الحركات</h3>
+                        <h3 className="font-bold text-gray-300">حركات يوم {new Date(selectedDate).toLocaleDateString('ar-EG')}</h3>
                         <div className="flex gap-2">
                             {['all', 'INCOME', 'EXPENSE'].map(type => (
                                 <button
                                     key={type}
                                     onClick={() => setFilterType(type)}
                                     className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filterType === type
-                                            ? 'bg-primary text-white shadow-md'
-                                            : 'bg-white/5 text-gray-400 hover:bg-white/10'
+                                        ? 'bg-primary text-white shadow-md'
+                                        : 'bg-white/5 text-gray-400 hover:bg-white/10'
                                         }`}
                                 >
                                     {type === 'all' ? 'الكل' : type === 'INCOME' ? 'مقبوضات' : 'مدفوعات'}
@@ -163,16 +238,16 @@ export default function TreasuryPage() {
                                             <span className="text-gray-500 text-sm">جاري تحميل المعاملات...</span>
                                         </td>
                                     </tr>
-                                ) : filteredTransactions.length === 0 ? (
+                                ) : dailyTransactions.length === 0 ? (
                                     <tr>
                                         <td colSpan="5" className="px-6 py-20 text-center">
                                             <div className="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4 grayscale">💰</div>
-                                            <p className="text-gray-500">لا توجد حركات مالية مسجلة بهذا الفلتر</p>
+                                            <p className="text-gray-500">لا توجد حركات مالية مسجلة لهذا اليوم</p>
                                         </td>
                                     </tr>
                                 ) : (
-                                    filteredTransactions.map((tx) => (
-                                        <tr key={tx.id} className="hover:bg-white/[0.02] transition-colors group">
+                                    dailyTransactions.map((tx) => (
+                                        <tr key={tx.id} className="hover:bg-white/2 transition-colors group">
                                             <td className="px-6 py-4">
                                                 <div className="flex items-center gap-2">
                                                     <div className={`w-2 h-2 rounded-full ${tx.type === 'INCOME' ? 'bg-green-400' : 'bg-red-400 shadow-[0_0_8px_rgba(248,113,113,0.4)]'}`}></div>
@@ -216,7 +291,7 @@ export default function TreasuryPage() {
             {/* Add Transaction Modal */}
             {isAddModalOpen && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200" dir="rtl">
-                    <div className="bg-gray-900 border border-white/10 rounded-[2rem] w-full max-w-md p-8 shadow-2xl relative">
+                    <div className="bg-gray-900 border border-white/10 rounded-4xl w-full max-w-md p-8 shadow-2xl relative">
                         <button
                             onClick={() => setIsAddModalOpen(false)}
                             className="absolute top-6 left-6 text-gray-500 hover:text-white transition-colors"

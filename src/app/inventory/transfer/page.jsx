@@ -6,6 +6,7 @@ import Icons from '@/components/Icons';
 import { getLocations } from '@/app/core/services/location.service';
 import { getItems } from '@/app/core/services/item.service';
 import { transferStock, getItemStock } from '@/app/core/services/stock.service';
+import ItemSearchSelect from '@/app/components/ItemSearchSelect';
 
 export default function TransferPage() {
     const [locations, setLocations] = useState([]);
@@ -87,17 +88,12 @@ export default function TransferPage() {
                             <div className="space-y-4">
                                 <div>
                                     <label className="block text-sm text-gray-400 mb-2">الصنف المراد تحويله</label>
-                                    <select
+                                    <ItemSearchSelect
+                                        items={items}
                                         value={transferData.itemId}
-                                        onChange={e => setTransferData({ ...transferData, itemId: e.target.value })}
-                                        className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none appearance-none"
-                                        required
-                                    >
-                                        <option value="">اختر الصنف...</option>
-                                        {items.map(item => (
-                                            <option key={item.id} value={item.id}>{item.name} ({item.sku})</option>
-                                        ))}
-                                    </select>
+                                        onSelect={(id) => setTransferData({ ...transferData, itemId: id })}
+                                        required={true}
+                                    />
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-4">

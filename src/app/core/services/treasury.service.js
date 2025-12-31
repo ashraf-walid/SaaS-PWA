@@ -51,18 +51,8 @@ export async function addTransaction(transaction) {
             createdAt: now
         };
 
-        const tx = db.transaction([STORE_TREASURY, 'app-config'], 'readwrite');
+        const tx = db.transaction([STORE_TREASURY], 'readwrite');
         await tx.objectStore(STORE_TREASURY).add(newTx);
-
-        // Update cached balance in config
-        const configStore = tx.objectStore('app-config');
-        const config = await configStore.get('config');
-        if (config) {
-            const currentBalance = parseFloat(config.cashBalance) || 0;
-            const change = transaction.type === 'INCOME' ? amount : -amount;
-            config.cashBalance = currentBalance + change;
-            await configStore.put(config);
-        }
 
         await tx.done;
         return { success: true, data: newTx };

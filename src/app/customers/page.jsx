@@ -273,6 +273,13 @@ export default function CustomersPage() {
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                         <Link
+                                                            href={`/dashboard/customers/${customer.id}/payment`}
+                                                            className="p-2 hover:bg-green-500/10 text-green-400 rounded-lg transition-colors border border-transparent hover:border-green-500/20"
+                                                            title="تسجيل تحصيل"
+                                                        >
+                                                            <Icons.Banknote className="w-4 h-4" />
+                                                        </Link>
+                                                        <Link
                                                             href={`/customers/${customer.id}`}
                                                             className="p-2 hover:bg-white/10 text-white rounded-lg transition-colors border border-transparent hover:border-white/10"
                                                             title="سجل التعاملات"

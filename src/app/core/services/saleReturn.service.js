@@ -35,9 +35,12 @@ export async function addSaleReturn(rawReturn) {
 
         const locationId = saleReturn.locationId || 'default';
 
+        // Pre-import stock service
+        const { recordMovement } = await import("./stock.service");
+
         // Execution (Atomic Transaction)
         const tx = db.transaction(
-            [STORE_RETURNS, STORE_SALES, STORE_CUSTOMERS, STORE_TREASURY, STORE_STOCKS, STORE_MOVEMENTS, "app-config"], 
+            [STORE_RETURNS, STORE_SALES, STORE_CUSTOMERS, STORE_TREASURY, STORE_STOCKS, STORE_MOVEMENTS],
             'readwrite'
         );
 
@@ -50,7 +53,7 @@ export async function addSaleReturn(rawReturn) {
             const stockId = `${rItem.itemId}_${locationId}`;
             const stock = await stockStore.get(stockId);
             const returnQty = parseFloat(rItem.quantity) || 0;
-            
+
             if (stock) {
                 stock.quantity = (parseFloat(stock.quantity) || 0) + returnQty;
                 stock.lastUpdated = now;
@@ -67,7 +70,6 @@ export async function addSaleReturn(rawReturn) {
             }
 
             // Record Movement
-            const { recordMovement } = await import("./stock.service");
             await recordMovement(tx, {
                 itemId: rItem.itemId,
                 fromLocationId: locationId,
@@ -102,14 +104,6 @@ export async function addSaleReturn(rawReturn) {
                 description: `مرتجع مبيعات فاتورة رقم ${saleReturn.returnNumber}`,
                 createdAt: now
             });
-
-            const configStore = tx.objectStore('app-config');
-            const config = await configStore.get('config');
-            if (config) {
-                const currentCash = parseFloat(config.cashBalance) || 0;
-                config.cashBalance = currentCash - refundedAmount;
-                await configStore.put(config);
-            }
         }
 
         await tx.done;
@@ -128,4 +122,10 @@ export async function getSaleReturns() {
 export async function getSaleReturnById(id) {
     const db = await initDB();
     return db.get(STORE_RETURNS, id);
+}
+
+export async function getSaleReturnsBySaleId(saleId) {
+    const db = await initDB();
+    const allReturns = await db.getAll(STORE_RETURNS);
+    return allReturns.filter(r => r.saleId === saleId);
 }

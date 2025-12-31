@@ -83,6 +83,30 @@ export async function transferStock({ itemId, fromLocationId, toLocationId, quan
 }
 
 /**
+ * Get specific stock record for an item at a location
+ */
+export async function getStock(itemId, locationId) {
+    const db = await initDB();
+    const stockId = `${itemId}_${locationId}`;
+    const stock = await db.get(STORE_STOCKS, stockId);
+
+    if (stock) return stock;
+
+    // Default if not exists
+    const item = await db.get(STORE_ITEMS, itemId);
+    return {
+        ...StockSchema,
+        id: stockId,
+        itemId,
+        locationId,
+        quantity: 0,
+        costPrice: item?.costPrice || 0,
+        sellPrice: item?.sellPrice || 0,
+        lastUpdated: Date.now()
+    };
+}
+
+/**
  * Get item stock availability across all locations
  */
 export async function getItemStock(itemId) {
@@ -111,4 +135,27 @@ export async function getStockMovements(itemId = null) {
         return db.getAllFromIndex(STORE_MOVEMENTS, 'itemId', itemId);
     }
     return db.getAll(STORE_MOVEMENTS);
+}
+
+/**
+ * Get all stocks for a specific location
+ */
+export async function getLocationStock(locationId) {
+    const db = await initDB();
+    const allStocks = await db.getAll(STORE_STOCKS);
+    const locationStocks = allStocks.filter(s => s.locationId === locationId);
+
+    // Get all items to join with stock data
+    const items = await db.getAll(STORE_ITEMS);
+
+    return locationStocks.map(stock => {
+        const item = items.find(i => i.id === stock.itemId);
+        return {
+            ...stock,
+            itemName: item ? item.name : "صنف محذوف",
+            itemSku: item ? item.sku : "---",
+            itemUnit: item ? item.unit : "",
+            itemCategoryId: item ? item.categoryId : null
+        };
+    });
 }

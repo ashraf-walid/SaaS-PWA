@@ -5,12 +5,13 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Icons from '@/components/Icons';
-import { addSaleReturn } from "@/app/core/services/saleReturn.service";
+import { addSaleReturn, getSaleReturnsBySaleId } from "@/app/core/services/saleReturn.service";
 import { getSaleById, getSales } from "@/app/core/services/sale.service";
 import { getCustomers } from "@/app/core/services/customer.service";
 import { getItems } from "@/app/core/services/item.service";
 import { getLocations } from "@/app/core/services/location.service";
 import { getStock } from "@/app/core/services/stock.service";
+import DashboardLayout from '@/app/components/DashboardLayout';
 
 export default function SaleReturn() {
   const router = useRouter();
@@ -86,29 +87,59 @@ export default function SaleReturn() {
 
   const loadSale = async (saleId) => {
     try {
-      const sale = await getSaleById(saleId);
+      const [sale, previousReturns] = await Promise.all([
+        getSaleById(saleId),
+        getSaleReturnsBySaleId(saleId)
+      ]);
+
       if (sale) {
+        // Calculate previously returned quantities per item
+        const returnedMap = {};
+        previousReturns.forEach(ret => {
+          ret.items.forEach(item => {
+            returnedMap[item.itemId] = (returnedMap[item.itemId] || 0) + (parseFloat(item.quantity) || 0);
+          });
+        });
+
+        // Map items with updated available quantity
+        const returnableItems = sale.items.map(item => {
+          const alreadyReturned = returnedMap[item.itemId] || 0;
+          const remainingQty = Math.max(0, item.quantity - alreadyReturned);
+
+          return {
+            ...item,
+            maxReturnQty: remainingQty,
+            maxReturnPrice: item.unitPrice,
+            quantity: remainingQty > 0 ? (remainingQty < 1 ? remainingQty : 1) : 0,
+            originalQuantity: item.quantity,
+            alreadyReturned
+          };
+        }).filter(item => item.maxReturnQty > 0);
+
+        if (returnableItems.length === 0) {
+          setErrors(["تم إرجاع جميع أصناف هذه الفاتورة بالكامل مسبقاً."]);
+          setFormData(prev => ({ ...prev, saleId: '', items: [] }));
+          return;
+        }
+
         setFormData(prev => ({
           ...prev,
           saleId: sale.id,
           customerId: sale.customerId,
           customerName: sale.customerName,
           locationId: sale.locationId,
-          items: sale.items.map(item => ({
-            ...item,
-            maxReturnQty: item.quantity,
-            quantity: item.quantity // default to return all, user can adjust
-          })),
-          discount: sale.discount,
-          tax: sale.tax,
-          refundedAmount: sale.paidAmount,
+          items: returnableItems,
+          discount: 0,
+          tax: 0,
+          refundedAmount: 0,
           notes: `مرتجع للفاتورة رقم ${sale.invoiceNumber}`
         }));
       } else {
         setErrors(["الفاتورة غير موجودة"]);
       }
     } catch (e) {
-      setErrors(["خطأ في تحميل بيانات الفاتورة"]);
+      console.error(e);
+      setErrors(["خطأ في تحميل بيانات الفاتورة وسجل المرتجعات"]);
     }
   };
 
@@ -143,8 +174,25 @@ export default function SaleReturn() {
         item.itemId = value;
         item.name = selected.name;
         item.unitPrice = selected.sellPrice || 0;
-        item.maxReturnQty = 999999; // If not linked to a sale, no limit or logical limit
+        item.maxReturnQty = 999999;
+        item.maxReturnPrice = 999999; // No limit for manual items
       }
+    } else if (field === 'quantity') {
+      // Clamp quantity to maxReturnQty
+      let val = parseFloat(value);
+      if (val < 0) val = 0;
+      if (item.maxReturnQty && val > item.maxReturnQty) {
+        val = item.maxReturnQty;
+      }
+      item[field] = isNaN(parseFloat(value)) ? value : val; // Allow empty string while typing, but enforce max on valid numbers
+    } else if (field === 'unitPrice') {
+      // Clamp price to maxReturnPrice
+      let val = parseFloat(value);
+      if (val < 0) val = 0;
+      if (item.maxReturnPrice && val > item.maxReturnPrice) {
+        val = item.maxReturnPrice;
+      }
+      item[field] = isNaN(parseFloat(value)) ? value : val;
     } else {
       item[field] = value;
     }
@@ -176,9 +224,14 @@ export default function SaleReturn() {
     e.preventDefault();
     setErrors([]);
 
+    if (!formData.saleId) {
+      setErrors(["يجب ربط المرتجع بفاتورة مبيعات أصلية. يرجى البحث عن الفاتورة أولاً."]);
+      return;
+    }
+
     const validItems = formData.items.filter(item => item.itemId && parseFloat(item.quantity) > 0);
     if (validItems.length === 0) {
-      setErrors(["يرجى إضافة صنف واحد على الأقل"]);
+      setErrors(["يرجى تحديد كمية مستردة لصنف واحد على الأقل"]);
       return;
     }
 
@@ -216,298 +269,286 @@ export default function SaleReturn() {
   };
 
   if (isLoading) return (
-    <div className="flex flex-col items-center justify-center min-h-[400px] text-gray-400">
-      <Icons.RefreshCw className="w-10 h-10 animate-spin mb-4 text-primary" />
-      <p>تحميل البيانات...</p>
-    </div>
+    <DashboardLayout>
+      <div className="flex flex-col items-center justify-center min-h-[400px] text-gray-400">
+        <Icons.RefreshCw className="w-10 h-10 animate-spin mb-4 text-primary" />
+        <p>تحميل البيانات...</p>
+      </div>
+    </DashboardLayout>
   );
 
   return (
-    <div className="max-w-7xl mx-auto pb-24" dir="rtl">
-      {/* Header Area */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-10">
-        <div className="animate-fade-in">
-          <div className="flex items-center gap-4 mb-3">
-            <div className="w-14 h-14 bg-gradient-to-tr from-red-500 to-orange-600 rounded-2xl flex items-center justify-center shadow-lg shadow-red-500/20 rotate-3 transition-transform">
-              <Icons.CornerUpLeft className="text-white w-8 h-8" />
-            </div>
-            <div>
-              <h1 className="text-4xl font-black text-white tracking-tight">مرتجع مبيعات جديد</h1>
-              <div className="flex items-center gap-2 text-gray-400 mt-1">
-                <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
-                <p className="text-sm">إرجاع بضاعة للمخزن</p>
+    <DashboardLayout>
+      <div className="max-w-7xl mx-auto pb-24" dir="rtl">
+        {/* Header Area */}
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-10">
+          <div className="animate-fade-in">
+            <div className="flex items-center gap-4 mb-3">
+              <div className="w-14 h-14 bg-gradient-to-tr from-red-500 to-orange-600 rounded-2xl flex items-center justify-center shadow-lg shadow-red-500/20 rotate-3 transition-transform">
+                <Icons.CornerUpLeft className="text-white w-8 h-8" />
               </div>
+              <div>
+                <h1 className="text-4xl font-black text-white tracking-tight">مرتجع مبيعات</h1>
+                <div className="flex items-center gap-2 text-gray-400 mt-1">
+                  <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                  <p className="text-sm">يجب البحث عن الفاتورة الأصلية لإتمام العملية</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-4 p-3 bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 shadow-2xl animate-fade-in delay-100">
+            <div className="px-4 border-l border-white/10">
+              <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">الموقع (المخزن)</label>
+              <div className="text-white font-bold text-sm bg-transparent py-1">
+                {locations.find(l => l.id === formData.locationId)?.name || '---'}
+              </div>
+            </div>
+            <div className="px-4 border-l border-white/10">
+              <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">تاريخ المرتجع</label>
+              <input
+                type="date"
+                className="bg-transparent text-white font-mono text-sm outline-none"
+                value={formData.returnDate}
+                onChange={(e) => setFormData(prev => ({ ...prev, returnDate: e.target.value }))}
+              />
+            </div>
+            <div className="px-4">
+              <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">رقم المرتجع</label>
+              <input
+                type="text"
+                className="bg-transparent text-white font-mono text-sm outline-none w-24"
+                value={formData.returnNumber}
+                onChange={(e) => setFormData(prev => ({ ...prev, returnNumber: e.target.value }))}
+              />
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-4 p-3 bg-white/5 backdrop-blur-md rounded-2xl border border-white/10 shadow-2xl animate-fade-in delay-100">
-          <div className="px-4 border-l border-white/10">
-            <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">الموقع (المخزن)</label>
-            <select
-              className="bg-transparent text-white font-bold text-sm outline-none"
-              value={formData.locationId}
-              onChange={(e) => setFormData(prev => ({ ...prev, locationId: e.target.value }))}
-            >
-              {locations.map(loc => (
-                <option key={loc.id} value={loc.id} className="bg-gray-900">{loc.name}</option>
-              ))}
-            </select>
-          </div>
-          <div className="px-4 border-l border-white/10">
-            <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">تاريخ المرتجع</label>
-            <input
-              type="date"
-              className="bg-transparent text-white font-mono text-sm outline-none"
-              value={formData.returnDate}
-              onChange={(e) => setFormData(prev => ({ ...prev, returnDate: e.target.value }))}
-            />
-          </div>
-          <div className="px-4">
-            <label className="block text-[10px] font-bold text-gray-500 uppercase mb-1">رقم المرتجع</label>
+        {/* Invoice Search Bar */}
+        <div className={`glass-panel p-6 mb-8 rounded-2xl border-white/5 flex flex-col md:flex-row items-center gap-4 transition-all duration-500 ${!formData.saleId ? 'scale-105 shadow-2xl border-red-500/30' : ''}`}>
+          <div className="flex-1 w-full relative">
+            <Icons.Search className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
             <input
               type="text"
-              className="bg-transparent text-white font-mono text-sm outline-none w-24"
-              value={formData.returnNumber}
-              onChange={(e) => setFormData(prev => ({ ...prev, returnNumber: e.target.value }))}
+              placeholder="ابحث برقم الفاتورة (مثال: INV-1001)..."
+              className="w-full bg-black/30 border-2 border-white/10 focus:border-red-500/50 rounded-xl py-4 pr-12 pl-4 text-white font-bold outline-none transition-all placeholder-gray-600"
+              value={searchInvoice}
+              onChange={(e) => setSearchInvoice(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleSearchInvoice()}
             />
           </div>
+          <button
+            onClick={handleSearchInvoice}
+            className="w-full md:w-auto px-8 py-4 bg-red-600 hover:bg-red-500 text-white rounded-xl font-bold transition-all shadow-lg shadow-red-600/20 flex items-center justify-center gap-2"
+          >
+            <Icons.Search className="w-5 h-5" />
+            بحث
+          </button>
         </div>
-      </div>
 
-      {/* Invoice Search Bar */}
-      <div className="glass-panel p-4 mb-8 rounded-2xl border-white/5 flex items-center gap-4">
-        <Icons.Search className="text-gray-500" />
-        <input
-          type="text"
-          placeholder="بحث برقم الفاتورة الأصلية لإدراج البيانات تلقائياً..."
-          className="bg-transparent flex-1 outline-none text-white font-bold"
-          value={searchInvoice}
-          onChange={(e) => setSearchInvoice(e.target.value)}
-          onKeyPress={(e) => e.key === 'Enter' && handleSearchInvoice()}
-        />
-        <button
-          onClick={handleSearchInvoice}
-          className="px-6 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition-all"
-        >
-          بحث وإدراج
-        </button>
-      </div>
-
-      {errors.length > 0 && (
-        <div className="mb-8 p-4 bg-red-500/10 border border-red-500/30 rounded-2xl animate-fade-in">
-          {errors.map((err, i) => (
-            <div key={i} className="flex items-center gap-2 text-red-400 text-sm">
-              <span className="text-lg">⚠️</span> {err}
-            </div>
-          ))}
-        </div>
-      )}
-
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        <div className="lg:col-span-3 space-y-6">
-          {/* Customer Info (Read Only if linked to sale, or selectable) */}
-          <div className="glass-panel p-6 rounded-[2rem] border-white/5 relative">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-bold text-white flex items-center gap-3">
-                <Icons.Users className="text-red-500" />
-                العميل
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="md:col-span-2">
-                <select
-                  className="input-field appearance-none pr-12 text-lg h-14"
-                  value={formData.customerId}
-                  onChange={(e) => {
-                    const cust = customers.find(c => c.id === e.target.value);
-                    setFormData(prev => ({
-                      ...prev,
-                      customerId: e.target.value,
-                      customerName: e.target.value === 'CASH' ? 'عميل نقدي' : (cust ? cust.name : '')
-                    }))
-                  }}
-                  disabled={!!formData.saleId}
-                >
-                  <option value="CASH">-- عميل نقدي --</option>
-                  {customers.map(c => (
-                    <option key={c.id} value={c.id} className="bg-gray-900">{c.name} ({c.phone})</option>
-                  ))}
-                </select>
+        {errors.length > 0 && (
+          <div className="mb-8 p-4 bg-red-500/10 border border-red-500/30 rounded-2xl animate-fade-in">
+            {errors.map((err, i) => (
+              <div key={i} className="flex items-center gap-2 text-red-400 text-sm">
+                <span className="text-lg">⚠️</span> {err}
               </div>
-              <div className="bg-white/5 rounded-xl p-4">
-                <span className="text-[10px] text-gray-500 font-bold uppercase mb-1">الاسم</span>
-                <div className="text-white font-bold">{formData.customerName}</div>
-              </div>
-            </div>
+            ))}
           </div>
+        )}
 
-          {/* Items Grid */}
-          <div className="glass-panel rounded-[2rem] border-white/5 overflow-hidden">
-            <div className="p-8 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
-              <h2 className="text-xl font-bold text-white flex items-center gap-3">
-                <Icons.Package className="text-red-500" />
-                الأصناف المرتجعة
-              </h2>
-              {!formData.saleId && (
-                <button
-                  type="button"
-                  onClick={addItemRow}
-                  className="flex items-center gap-2 px-6 py-2.5 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded-xl text-sm font-black transition-all border border-red-500/30"
-                >
-                  <Icons.Plus className="w-5 h-5" />
-                  إضافة يدوي
-                </button>
-              )}
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          <div className="lg:col-span-3 space-y-6">
+            {/* Customer Info (Read Only) */}
+            <div className="glass-panel p-6 rounded-[2rem] border-white/5 relative">
+              <div className="flex items-center justify-between mb-6">
+                <h2 className="text-xl font-bold text-white flex items-center gap-3">
+                  <Icons.Users className="text-red-500" />
+                  بيانات العميل (من الفاتورة)
+                </h2>
+                {!formData.saleId && (
+                  <span className="text-xs text-red-400 bg-red-500/10 px-3 py-1 rounded-full">بانتظار تحديد الفاتورة</span>
+                )}
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="bg-white/5 rounded-xl p-4 border border-white/5">
+                  <span className="text-[10px] text-gray-500 font-bold uppercase mb-1">العميل</span>
+                  <div className="text-white font-bold text-lg">{formData.customerName || '---'}</div>
+                </div>
+                <div className="bg-white/5 rounded-xl p-4 border border-white/5">
+                  <span className="text-[10px] text-gray-500 font-bold uppercase mb-1">رقم الفاتورة الأصلية</span>
+                  <div className="text-white font-bold text-lg font-mono tracking-wider">{formData.saleId ? searchInvoice || 'تم التحديد' : '---'}</div>
+                </div>
+              </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-right border-collapse">
-                <thead className="bg-white/5 text-[10px] font-black uppercase tracking-widest text-gray-500">
-                  <tr>
-                    <th className="px-8 py-4">الصنف</th>
-                    <th className="px-4 py-4 w-28 text-center">الكمية</th>
-                    <th className="px-4 py-4 w-32 text-center">سعر الوحدة</th>
-                    <th className="px-4 py-4 w-32 text-center">الإجمالي</th>
-                    <th className="px-4 py-4 w-20"></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/5">
-                  {formData.items.map((item, index) => (
-                    <tr key={index} className="group hover:bg-white/[0.01] transition-colors">
-                      <td className="px-8 py-5">
-                        <select
-                          className="w-full bg-transparent text-white font-bold outline-none"
-                          value={item.itemId}
-                          onChange={(e) => handleItemChange(index, 'itemId', e.target.value)}
-                          disabled={!!formData.saleId}
-                        >
-                          <option value="" className="bg-gray-900">اختر الصنف...</option>
-                          {availableItems.map(ai => (
-                            <option key={ai.id} value={ai.id} className="bg-gray-900">{ai.name}</option>
-                          ))}
-                        </select>
-                        {item.maxReturnQty && item.maxReturnQty !== 999999 && (
-                          <div className="text-[10px] text-gray-500 mt-1 uppercase font-bold tracking-tighter">
-                            الكمية المباعة بالأصل: {item.maxReturnQty}
-                          </div>
-                        )}
-                      </td>
-                      <td className="px-4 py-5">
-                        <input
-                          type="number"
-                          className="w-full bg-white/5 rounded-lg px-3 py-2 text-center text-white font-mono font-bold focus:ring-1 focus:ring-red-500 outline-none"
-                          value={item.quantity}
-                          onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
-                          max={item.maxReturnQty}
-                          min="0"
-                        />
-                      </td>
-                      <td className="px-4 py-5">
-                        <input
-                          type="number"
-                          className="w-full bg-white/5 rounded-lg px-3 py-2 text-center text-white font-mono font-bold focus:ring-1 focus:ring-red-500 outline-none"
-                          value={item.unitPrice}
-                          onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}
-                        />
-                      </td>
-                      <td className="px-4 py-5 text-center font-mono font-black text-gray-200">
-                        {parseFloat(item.total).toLocaleString()}
-                      </td>
-                      <td className="px-4 py-5 text-center">
-                        {!formData.saleId && (
-                          <button
-                            type="button"
-                            onClick={() => removeItemRow(index)}
-                            className="w-8 h-8 rounded-full flex items-center justify-center text-gray-600 hover:bg-red-500/10 hover:text-red-500 transition-all opacity-0 group-hover:opacity-100"
-                          >
-                            <Icons.X className="w-5 h-5" />
-                          </button>
-                        )}
-                      </td>
+            {/* Items Grid */}
+            <div className="glass-panel rounded-[2rem] border-white/5 overflow-hidden">
+              <div className="p-8 border-b border-white/5 flex items-center justify-between bg-white/[0.02]">
+                <h2 className="text-xl font-bold text-white flex items-center gap-3">
+                  <Icons.Package className="text-red-500" />
+                  الأصناف المرتجعة
+                </h2>
+                {!formData.saleId && (
+                  <button
+                    type="button"
+                    onClick={addItemRow}
+                    className="flex items-center gap-2 px-6 py-2.5 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded-xl text-sm font-black transition-all border border-red-500/30"
+                  >
+                    <Icons.Plus className="w-5 h-5" />
+                    إضافة يدوي
+                  </button>
+                )}
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-right border-collapse">
+                  <thead className="bg-white/5 text-[10px] font-black uppercase tracking-widest text-gray-500">
+                    <tr>
+                      <th className="px-8 py-4">الصنف</th>
+                      <th className="px-4 py-4 w-28 text-center">الكمية</th>
+                      <th className="px-4 py-4 w-32 text-center">سعر الوحدة</th>
+                      <th className="px-4 py-4 w-32 text-center">الإجمالي</th>
+                      <th className="px-4 py-4 w-20"></th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-white/5">
+                    {formData.items.map((item, index) => (
+                      <tr key={index} className="group hover:bg-white/[0.01] transition-colors">
+                        <td className="px-8 py-5">
+                          <select
+                            className="w-full bg-transparent text-white font-bold outline-none"
+                            value={item.itemId}
+                            onChange={(e) => handleItemChange(index, 'itemId', e.target.value)}
+                            disabled={!!formData.saleId}
+                          >
+                            <option value="" className="bg-gray-900">اختر الصنف...</option>
+                            {availableItems.map(ai => (
+                              <option key={ai.id} value={ai.id} className="bg-gray-900">{ai.name}</option>
+                            ))}
+                          </select>
+                          {item.maxReturnQty && item.maxReturnQty !== 999999 && (
+                            <div className="text-[10px] text-gray-500 mt-1 uppercase font-bold tracking-tighter">
+                              الكمية المباعة بالأصل: {item.maxReturnQty}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-4 py-5">
+                          <input
+                            type="number"
+                            className="w-full bg-white/5 rounded-lg px-3 py-2 text-center text-white font-mono font-bold focus:ring-1 focus:ring-red-500 outline-none"
+                            value={item.quantity}
+                            onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
+                            max={item.maxReturnQty}
+                            min="0"
+                          />
+                        </td>
+                        <td className="px-4 py-5">
+                          <input
+                            type="number"
+                            className="w-full bg-white/5 rounded-lg px-3 py-2 text-center text-white font-mono font-bold focus:ring-1 focus:ring-red-500 outline-none"
+                            value={item.unitPrice}
+                            onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}
+                          />
+                        </td>
+                        <td className="px-4 py-5 text-center font-mono font-black text-gray-200">
+                          {parseFloat(item.total).toLocaleString()}
+                        </td>
+                        <td className="px-4 py-5 text-center">
+                          {!formData.saleId && (
+                            <button
+                              type="button"
+                              onClick={() => removeItemRow(index)}
+                              className="w-8 h-8 rounded-full flex items-center justify-center text-gray-600 hover:bg-red-500/10 hover:text-red-500 transition-all opacity-0 group-hover:opacity-100"
+                            >
+                              <Icons.X className="w-5 h-5" />
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="glass-panel p-6 rounded-[2rem] border-white/5">
+              <label className="text-sm font-bold text-gray-500 mr-2 mb-2 block uppercase">ملاحظات المرتجع</label>
+              <textarea
+                className="input-field min-h-[80px] py-4 resize-none"
+                placeholder="اكتب هنا سبب الارتجاع أو أي ملاحظات ثانية..."
+                value={formData.notes}
+                onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+              ></textarea>
             </div>
           </div>
 
-          <div className="glass-panel p-6 rounded-[2rem] border-white/5">
-            <label className="text-sm font-bold text-gray-500 mr-2 mb-2 block uppercase">ملاحظات المرتجع</label>
-            <textarea
-              className="input-field min-h-[80px] py-4 resize-none"
-              placeholder="اكتب هنا سبب الارتجاع أو أي ملاحظات ثانية..."
-              value={formData.notes}
-              onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
-            ></textarea>
-          </div>
-        </div>
-
-        <div className="lg:col-span-1">
-          <div className="sticky top-6 space-y-6">
-            <div className="glass-panel p-8 rounded-[2.5rem] border-red-500/20 bg-gradient-to-b from-red-500/[0.05] to-transparent shadow-2xl relative overflow-hidden">
-              <div className="mb-8 text-center relative">
-                <div className="text-[10px] text-gray-500 font-bold uppercase mb-1 tracking-tighter">إجمالي المرتجع</div>
-                <div className="text-5xl font-black text-white font-mono leading-none tracking-tight">
-                  {stats.grandTotal.toLocaleString()}
+          <div className="lg:col-span-1">
+            <div className="sticky top-6 space-y-6">
+              <div className="glass-panel p-8 rounded-[2.5rem] border-red-500/20 bg-gradient-to-b from-red-500/[0.05] to-transparent shadow-2xl relative overflow-hidden">
+                <div className="mb-8 text-center relative">
+                  <div className="text-[10px] text-gray-500 font-bold uppercase mb-1 tracking-tighter">إجمالي المرتجع</div>
+                  <div className="text-5xl font-black text-white font-mono leading-none tracking-tight">
+                    {stats.grandTotal.toLocaleString()}
+                  </div>
                 </div>
-              </div>
 
-              <div className="space-y-4 mb-10">
-                <div className="flex justify-between items-center text-xs font-bold px-2">
-                  <span className="text-gray-500">المجموع</span>
-                  <span className="text-gray-300 font-mono tracking-wider">{stats.subTotal.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between items-center text-xs font-bold px-2">
-                  <span className="text-gray-500">الخصم المسترد</span>
-                  <input
-                    type="number"
-                    className="bg-white/5 rounded-lg px-3 py-1.5 w-24 text-center text-white font-mono outline-none"
-                    value={formData.discount}
-                    onChange={(e) => setFormData(prev => ({ ...prev, discount: e.target.value }))}
-                  />
-                </div>
-                <div className="h-px bg-white/10 my-4 shadow-sm"></div>
-
-                <div className="space-y-3 pt-2">
-                  <label className="text-sm font-black text-red-500 uppercase tracking-widest text-center block">المبلغ المدفوع (المرتبط بالخزنة)</label>
-                  <div className="relative group">
+                <div className="space-y-4 mb-10">
+                  <div className="flex justify-between items-center text-xs font-bold px-2">
+                    <span className="text-gray-500">المجموع</span>
+                    <span className="text-gray-300 font-mono tracking-wider">{stats.subTotal.toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-xs font-bold px-2">
+                    <span className="text-gray-500">الخصم المسترد</span>
                     <input
                       type="number"
-                      className="w-full bg-white/5 border-2 border-white/10 group-focus-within:border-red-500 group-focus-within:bg-red-500/5 rounded-2xl px-6 py-5 text-3xl font-black text-white text-center font-mono transition-all outline-none"
-                      value={formData.refundedAmount}
-                      onChange={(e) => setFormData(prev => ({ ...prev, refundedAmount: e.target.value }))}
+                      className="bg-white/5 rounded-lg px-3 py-1.5 w-24 text-center text-white font-mono outline-none"
+                      value={formData.discount}
+                      onChange={(e) => setFormData(prev => ({ ...prev, discount: e.target.value }))}
                     />
-                    <Icons.Wallet className="absolute left-4 top-1/2 -translate-y-1/2 text-red-500/30 group-focus-within:text-red-500 transition-colors" />
                   </div>
+                  <div className="h-px bg-white/10 my-4 shadow-sm"></div>
+
+                  <div className="space-y-3 pt-2">
+                    <label className="text-sm font-black text-red-500 uppercase tracking-widest text-center block">المبلغ المدفوع (المرتبط بالخزنة)</label>
+                    <div className="relative group">
+                      <input
+                        type="number"
+                        className="w-full bg-white/5 border-2 border-white/10 group-focus-within:border-red-500 group-focus-within:bg-red-500/5 rounded-2xl px-6 py-5 text-3xl font-black text-white text-center font-mono transition-all outline-none"
+                        value={formData.refundedAmount}
+                        onChange={(e) => setFormData(prev => ({ ...prev, refundedAmount: e.target.value }))}
+                      />
+                      <Icons.Wallet className="absolute left-4 top-1/2 -translate-y-1/2 text-red-500/30 group-focus-within:text-red-500 transition-colors" />
+                    </div>
+                  </div>
+
+                  {stats.remaining > 0 && (
+                    <div className="flex flex-col items-center p-4 bg-blue-500/5 rounded-2xl border border-blue-500/20 animate-fade-in">
+                      <span className="text-[10px] text-blue-500/70 font-black uppercase mb-1">يخصم من مديونية العميل</span>
+                      <span className="text-2xl font-black text-blue-400 font-mono tracking-tighter">{stats.remaining.toLocaleString()}</span>
+                    </div>
+                  )}
                 </div>
 
-                {stats.remaining > 0 && (
-                  <div className="flex flex-col items-center p-4 bg-blue-500/5 rounded-2xl border border-blue-500/20 animate-fade-in">
-                    <span className="text-[10px] text-blue-500/70 font-black uppercase mb-1">يخصم من مديونية العميل</span>
-                    <span className="text-2xl font-black text-blue-400 font-mono tracking-tighter">{stats.remaining.toLocaleString()}</span>
-                  </div>
-                )}
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full bg-red-600 hover:bg-red-500 text-white py-6 rounded-2xl font-black text-xl shadow-2xl shadow-red-500/30 flex items-center justify-center gap-4 transition-all hover:scale-[1.02] active:scale-95 disabled:grayscale disabled:opacity-50"
+                >
+                  {isSubmitting ? (
+                    <Icons.RefreshCw className="w-7 h-7 animate-spin" />
+                  ) : (
+                    <>
+                      <Icons.Check className="w-8 h-8" />
+                      تأكيد المرتجع
+                    </>
+                  )}
+                </button>
               </div>
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="w-full bg-red-600 hover:bg-red-500 text-white py-6 rounded-2xl font-black text-xl shadow-2xl shadow-red-500/30 flex items-center justify-center gap-4 transition-all hover:scale-[1.02] active:scale-95 disabled:grayscale disabled:opacity-50"
-              >
-                {isSubmitting ? (
-                  <Icons.RefreshCw className="w-7 h-7 animate-spin" />
-                ) : (
-                  <>
-                    <Icons.Check className="w-8 h-8" />
-                    تأكيد المرتجع
-                  </>
-                )}
-              </button>
             </div>
           </div>
-        </div>
-      </form>
-    </div>
+        </form>
+      </div>
+    </DashboardLayout>
   );
 }

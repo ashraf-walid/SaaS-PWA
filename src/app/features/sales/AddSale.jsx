@@ -10,6 +10,7 @@ import { getCustomers } from "@/app/core/services/customer.service";
 import { getItems } from "@/app/core/services/item.service";
 import { getLocations } from "@/app/core/services/location.service";
 import { getStock } from "@/app/core/services/stock.service";
+import ItemSearchSelect from '@/app/components/ItemSearchSelect';
 
 export default function AddSale() {
   const router = useRouter();
@@ -297,7 +298,7 @@ export default function AddSale() {
         {/* Left Side: Body */}
         <div className="lg:col-span-3 space-y-6">
           {/* Customer Selection */}
-          <div className="glass-panel p-6 rounded-[2rem] border-white/5 overflow-hidden relative">
+          <div className="glass-panel p-6 rounded-4xl border-white/5 overflow-hidden relative">
             <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 blur-3xl rounded-full -mr-16 -mt-16"></div>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-bold text-white flex items-center gap-3">
@@ -323,12 +324,12 @@ export default function AddSale() {
                     }))
                   }}
                 >
-                  <option value="CASH">-- بيع نقدي مباشر --</option>
+                  <option value="CASH">بيع نقدي مباشر</option>
                   {customers.map(c => (
-                    <option key={c.id} value={c.id} className="bg-gray-900">{c.name} ({c.phone})</option>
+                    <option key={c.id} value={c.id} className="bg-gray-900">{c.name} {c.phone ? `(${c.phone})` : ''}</option>
                   ))}
                 </select>
-                <Icons.Users className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-primary transition-colors" />
+                <Icons.Users className="absolute left-4 top-4 text-gray-500 group-focus-within:text-primary transition-colors" />
               </div>
 
               <div className="bg-primary/5 rounded-xl border border-primary/10 p-4 flex flex-col justify-center">
@@ -375,20 +376,15 @@ export default function AddSale() {
                   {formData.items.map((item, index) => (
                     <tr key={index} className="group hover:bg-white/[0.01] transition-colors">
                       <td className="px-8 py-5">
-                        <select
-                          className="w-full bg-transparent text-white font-bold outline-none cursor-pointer"
+                        <ItemSearchSelect
+                          items={availableItems}
                           value={item.itemId}
-                          onChange={(e) => handleItemChange(index, 'itemId', e.target.value)}
-                        >
-                          <option value="" className="bg-gray-900">اختر الصنف من المخزن...</option>
-                          {availableItems.map(ai => (
-                            <option key={ai.id} value={ai.id} className="bg-gray-900">
-                              {ai.name} (المتوفر: {ai.quantity})
-                            </option>
-                          ))}
-                        </select>
+                          onSelect={(val) => handleItemChange(index, 'itemId', val)}
+                          placeholder="ابحث عن صنف..."
+                        />
                         {item.itemId && (
-                          <div className="text-[10px] text-gray-500 mt-1 uppercase font-bold tracking-tighter">
+                          <div className="text-[10px] text-gray-500 mt-2 uppercase font-bold tracking-tighter flex items-center gap-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-primary/40"></span>
                             أقصى كمية متاحة: {item.maxStock}
                           </div>
                         )}

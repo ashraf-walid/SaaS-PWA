@@ -1,0 +1,177 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import Icons from '@/components/Icons';
+
+export default function ItemSearchSelect({
+    items = [],
+    value = '',
+    onSelect,
+    placeholder = "ابحث بالاسم أو باركود (SKU)...",
+    required = false
+}) {
+    const [isOpen, setIsOpen] = useState(false);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [filteredItems, setFilteredItems] = useState([]);
+    const [coords, setCoords] = useState(null);
+    const containerRef = useRef(null);
+    const inputRef = useRef(null);
+
+    // Get the currently selected item object
+    const selectedItem = items.find(i => i.id === value);
+
+    // Update coordinates
+    const updateCoords = () => {
+        if (containerRef.current) {
+            const rect = containerRef.current.getBoundingClientRect();
+            setCoords({
+                top: rect.bottom,
+                left: rect.left,
+                width: rect.width
+            });
+        }
+    };
+
+    const handleOpen = () => {
+        updateCoords();
+        setIsOpen(true);
+    };
+
+    useEffect(() => {
+        if (isOpen) {
+            window.addEventListener('resize', updateCoords);
+            window.addEventListener('scroll', updateCoords, true);
+        }
+        return () => {
+            window.removeEventListener('resize', updateCoords);
+            window.removeEventListener('scroll', updateCoords, true);
+        };
+    }, [isOpen]);
+
+    // Filter items based on search term
+    useEffect(() => {
+        if (!searchTerm.trim()) {
+            setFilteredItems(items.slice(0, 50));
+            return;
+        }
+
+        const lowerSearch = searchTerm.toLowerCase();
+        const filtered = items.filter(item =>
+            item.name.toLowerCase().includes(lowerSearch) ||
+            (item.sku && item.sku.toLowerCase().includes(lowerSearch))
+        );
+        setFilteredItems(filtered.slice(0, 50));
+    }, [searchTerm, items]);
+
+    // Handle clicking outside to close
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (containerRef.current && !containerRef.current.contains(event.target)) {
+                // Also check if click is within the portal (dropdown)
+                const dropdown = document.getElementById('search-dropdown-portal');
+                if (dropdown && dropdown.contains(event.target)) return;
+
+                setIsOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    const handleSelect = (item) => {
+        onSelect(item.id);
+        setTermFromItem(item);
+        setIsOpen(false);
+    };
+
+    const setTermFromItem = (item) => {
+        setSearchTerm(item ? `${item.name} (${item.sku || 'N/A'})` : '');
+    };
+
+    // Update search term UI if value changes externally
+    useEffect(() => {
+        if (selectedItem) {
+            setSearchTerm(`${selectedItem.name} (${selectedItem.sku || 'N/A'})`);
+        } else if (!value) {
+            setSearchTerm('');
+        }
+    }, [value, selectedItem]);
+
+    const dropdownMenu = isOpen && coords && (
+        <div
+            id="search-dropdown-portal"
+            className="fixed z-9999 bg-gray-900 border border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-[300px] overflow-y-auto backdrop-blur-3xl animate-in fade-in zoom-in-95 duration-200"
+            style={{
+                top: coords.top + 8,
+                left: coords.left,
+                width: coords.width,
+            }}
+        >
+            {filteredItems.length > 0 ? (
+                <div className="p-2 space-y-1">
+                    {filteredItems.map(item => (
+                        <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => handleSelect(item)}
+                            className={`w-full text-right px-4 py-3 rounded-xl transition-all flex items-center justify-between group ${item.id === value ? 'bg-primary/20 text-primary' : 'hover:bg-white/5 text-gray-300'}`}
+                        >
+                            <div className="flex flex-col">
+                                <span className={`font-bold ${item.id === value ? 'text-primary' : 'text-white'}`}>{item.name}</span>
+                                <span className="text-[11px] text-gray-500 font-mono tracking-widest uppercase">{item.sku || 'بدون لوائح'}</span>
+                            </div>
+                            <Icons.CornerDownLeft className={`w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity ${item.id === value ? 'text-primary opacity-100' : 'text-gray-600'}`} />
+                        </button>
+                    ))}
+                </div>
+            ) : (
+                <div className="p-8 text-center bg-gray-900/50">
+                    <Icons.Package className="w-8 h-8 text-gray-700 mx-auto mb-3" />
+                    <p className="text-gray-500 text-sm">لم يتم العثور على نتائج</p>
+                </div>
+            )}
+        </div>
+    );
+
+    return (
+        <div className="relative w-full" ref={containerRef}>
+            <div className="relative group">
+                <div className="absolute inset-y-0 right-0 flex items-center pr-4 pointer-events-none text-gray-500 group-focus-within:text-primary transition-colors">
+                    <Icons.Search className="w-5 h-5" />
+                </div>
+
+                <input
+                    ref={inputRef}
+                    type="text"
+                    className="w-full bg-black/40 border border-white/10 rounded-xl pr-12 pl-10 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-gray-600 font-bold text-sm"
+                    placeholder={placeholder}
+                    value={searchTerm}
+                    onChange={(e) => {
+                        setSearchTerm(e.target.value);
+                        if (!isOpen) handleOpen();
+                        if (!e.target.value) onSelect('');
+                    }}
+                    onFocus={handleOpen}
+                    required={required && !value}
+                />
+
+                {searchTerm && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setSearchTerm('');
+                            onSelect('');
+                            inputRef.current.focus();
+                        }}
+                        className="absolute inset-y-0 left-3 flex items-center text-gray-500 hover:text-red-400 transition-colors"
+                    >
+                        <Icons.X className="w-4 h-4" />
+                    </button>
+                )}
+            </div>
+
+            {isOpen && typeof document !== 'undefined' && createPortal(dropdownMenu, document.body)}
+        </div>
+    );
+}

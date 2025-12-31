@@ -53,8 +53,11 @@ export async function addPurchase(rawPurchase) {
             return { success: false, errors: validation.errors };
         }
 
+        // Pre-import stock service
+        const { recordMovement } = await import("./stock.service");
+
         // 4. Execute Transaction
-        const tx = db.transaction([STORE_PURCHASES, STORE_SUPPLIERS, STORE_STOCKS, STORE_ITEMS, STORE_TREASURY, STORE_MOVEMENTS, "app-config"], 'readwrite');
+        const tx = db.transaction([STORE_PURCHASES, STORE_SUPPLIERS, STORE_STOCKS, STORE_ITEMS, STORE_TREASURY, STORE_MOVEMENTS], 'readwrite');
 
         // A. Save Purchase Invoice
         await tx.objectStore(STORE_PURCHASES).add(purchase);
@@ -90,7 +93,6 @@ export async function addPurchase(rawPurchase) {
             await stockStore.put(stock);
 
             // Record Movement
-            const { recordMovement } = await import("./stock.service");
             await recordMovement(tx, {
                 itemId: pItem.itemId,
                 toLocationId: locationId,
@@ -123,14 +125,6 @@ export async function addPurchase(rawPurchase) {
                 description: `شراء فاتورة رقم ${purchase.invoiceNumber}`,
                 createdAt: now
             });
-
-            const configStore = tx.objectStore('app-config');
-            const config = await configStore.get('config');
-            if (config) {
-                const currentCash = parseFloat(config.cashBalance) || 0;
-                config.cashBalance = currentCash - paidAmount;
-                await configStore.put(config);
-            }
         }
 
         await tx.done;

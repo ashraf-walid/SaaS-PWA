@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, use } from 'react';
+import { useState, useEffect, use, Fragment } from 'react';
 import { useRouter } from 'next/navigation';
 import Icons from '@/components/Icons';
 import DashboardLayout from '@/app/components/DashboardLayout';
@@ -14,6 +14,7 @@ export default function CustomerTransactionsPage({ params }) {
     const [customer, setCustomer] = useState(null);
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [expandedSaleId, setExpandedSaleId] = useState(null);
     const [stats, setStats] = useState({
         totalSales: 0,
         totalPaid: 0,
@@ -81,9 +82,15 @@ export default function CustomerTransactionsPage({ params }) {
             ? { text: `${customer.currentBalance.toLocaleString()} EGP`, color: 'text-red-400', label: 'مدين (عليه)' }
             : { text: `${customer.currentBalance.toLocaleString()} EGP`, color: 'text-green-400', label: 'دائن (له)' };
 
+    const toggleSale = (id) => {
+        setExpandedSaleId(prev => prev === id ? null : id);
+    };
+
     return (
         <DashboardLayout>
             <div className="space-y-6" dir="rtl">
+                {/* ... Header and Info Cards Code Remains ... */}
+
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
@@ -189,44 +196,205 @@ export default function CustomerTransactionsPage({ params }) {
                                             </td>
                                         </tr>
                                     ) : (
-                                        transactions.map((sale) => (
-                                            <tr key={sale.id} className="hover:bg-white/5 transition-colors group">
-                                                <td className="px-6 py-4">
-                                                    <Link href={`/dashboard/sales/${sale.id}`}>
-                                                        <span className="font-mono text-sm font-bold text-white group-hover:text-primary transition-colors">
-                                                            #{sale.invoiceNumber}
-                                                        </span>
-                                                    </Link>
-                                                </td>
-                                                <td className="px-6 py-4 text-sm text-gray-400">
-                                                    {new Date(sale.createdAt).toLocaleDateString('ar-EG')}
-                                                </td>
-                                                <td className="px-6 py-4 text-center font-mono font-bold text-white">
-                                                    {sale.grandTotal.toLocaleString()}
-                                                </td>
-                                                <td className="px-6 py-4 text-center font-mono text-green-400/80">
-                                                    {sale.paidAmount.toLocaleString()}
-                                                </td>
-                                                <td className="px-6 py-4 text-center font-mono text-red-400/80">
-                                                    {sale.remainingAmount.toLocaleString()}
-                                                </td>
-                                                <td className="px-6 py-4 text-center">
-                                                    <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${sale.status === 'PAID' ? 'bg-green-500/10 text-green-400' :
-                                                        sale.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-400' : 'bg-red-500/10 text-red-400'
-                                                        }`}>
-                                                        {sale.status === 'PAID' ? 'مكتمل' : sale.status === 'PARTIAL' ? 'جزئي' : 'مفتوح'}
-                                                    </span>
-                                                </td>
-                                                <td className="px-6 py-4 text-left">
-                                                    <Link
-                                                        href={`/dashboard/sales/${sale.id}`}
-                                                        className="p-2 hover:bg-primary/20 text-gray-500 hover:text-primary rounded-lg transition-all inline-flex"
+                                        transactions.map((sale) => {
+                                            const isExpanded = expandedSaleId === sale.id;
+                                            const hasItems = sale.items && sale.items.length > 0;
+                                            const hasDiscount = sale.discount && sale.discount > 0;
+                                            const hasTax = sale.tax && sale.tax > 0;
+
+                                            return (
+                                                <Fragment key={sale.id}>
+                                                    <tr
+                                                        onClick={() => toggleSale(sale.id)}
+                                                        className={`hover:bg-white/5 transition-all duration-200 cursor-pointer border-l-4 ${isExpanded ? 'bg-white/5 border-primary shadow-lg' : 'border-transparent'
+                                                            }`}
                                                     >
-                                                        <Icons.Eye className="w-5 h-5" />
-                                                    </Link>
-                                                </td>
-                                            </tr>
-                                        ))
+                                                        <td className="px-6 py-4">
+                                                            <span className="font-mono text-sm font-bold text-white">
+                                                                #{sale.invoiceNumber}
+                                                            </span>
+                                                        </td>
+                                                        <td className="px-6 py-4 text-sm text-gray-400">
+                                                            {new Date(sale.createdAt).toLocaleDateString('ar-EG')}
+                                                        </td>
+                                                        <td className="px-6 py-4 text-center font-mono font-bold text-white">
+                                                            {(sale.grandTotal || 0).toLocaleString()}
+                                                        </td>
+                                                        <td className="px-6 py-4 text-center font-mono text-green-400/80">
+                                                            {(sale.paidAmount || 0).toLocaleString()}
+                                                        </td>
+                                                        <td className="px-6 py-4 text-center font-mono text-red-400/80">
+                                                            {(sale.remainingAmount || 0).toLocaleString()}
+                                                        </td>
+                                                        <td className="px-6 py-4 text-center">
+                                                            <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${sale.status === 'PAID' ? 'bg-green-500/10 text-green-400' :
+                                                                sale.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-400' :
+                                                                    'bg-red-500/10 text-red-400'
+                                                                }`}>
+                                                                {sale.status === 'PAID' ? 'مكتمل' : sale.status === 'PARTIAL' ? 'جزئي' : 'مفتوح'}
+                                                            </span>
+                                                        </td>
+                                                        <td className="px-6 py-4 text-left">
+                                                            <Icons.ChevronLeft
+                                                                className={`w-5 h-5 text-gray-500 transition-transform duration-200 ${isExpanded ? '-rotate-90 text-primary' : ''
+                                                                    }`}
+                                                            />
+                                                        </td>
+                                                    </tr>
+
+                                                    {/* Expanded Details Row */}
+                                                    {isExpanded && (
+                                                        <tr className="bg-black/20">
+                                                            <td colSpan="7" className="p-0 overflow-hidden">
+                                                                <div
+                                                                    className="animate-in slide-in-from-top-1 fade-in duration-500 ease-out"
+                                                                    style={{
+                                                                        animation: 'expandHeight 0.4s ease-out, fadeIn 0.3s ease-out'
+                                                                    }}
+                                                                >
+                                                                    <div className="p-6 bg-gradient-to-br from-black/30 to-black/50 border-t border-b border-primary/20 backdrop-blur-sm">
+                                                                        {/* Items Table */}
+                                                                        {hasItems ? (
+                                                                            <div className="space-y-4">
+                                                                                <h4
+                                                                                    className="font-bold text-gray-300 mb-3 flex items-center gap-2 text-base animate-in fade-in slide-in-from-left-2 duration-300"
+                                                                                    style={{ animationDelay: '50ms' }}
+                                                                                >
+                                                                                    <Icons.ShoppingCart className="w-5 h-5 text-primary animate-in zoom-in duration-300" style={{ animationDelay: '100ms' }} />
+                                                                                    أصناف الفاتورة ({sale.items.length})
+                                                                                </h4>
+
+                                                                                <div
+                                                                                    className="bg-black/40 rounded-xl overflow-hidden border border-white/5 shadow-xl animate-in fade-in zoom-in-95 duration-400"
+                                                                                    style={{ animationDelay: '100ms' }}
+                                                                                >
+                                                                                    <table className="w-full">
+                                                                                        <thead className="bg-black/60 border-b border-white/10">
+                                                                                            <tr className="text-xs text-gray-400">
+                                                                                                <th className="px-4 py-3 text-right font-bold">الصنف</th>
+                                                                                                <th className="px-4 py-3 text-center font-bold">الكمية</th>
+                                                                                                <th className="px-4 py-3 text-center font-bold">السعر</th>
+                                                                                                <th className="px-4 py-3 text-right font-bold">الإجمالي</th>
+                                                                                            </tr>
+                                                                                        </thead>
+                                                                                        <tbody className="divide-y divide-white/5">
+                                                                                            {sale.items.map((item, idx) => (
+                                                                                                <tr
+                                                                                                    key={idx}
+                                                                                                    className="hover:bg-white/5 transition-all duration-200 animate-in fade-in slide-in-from-right-1"
+                                                                                                    style={{ animationDelay: `${150 + idx * 50}ms` }}
+                                                                                                >
+                                                                                                    <td className="px-4 py-3 text-white font-medium">{item.name || 'صنف غير معروف'}</td>
+                                                                                                    <td className="px-4 py-3 text-center">
+                                                                                                        <span className="font-mono text-gray-300 bg-white/5 px-2 py-1 rounded transition-colors hover:bg-white/10">
+                                                                                                            {item.quantity || 0}
+                                                                                                        </span>
+                                                                                                    </td>
+                                                                                                    <td className="px-4 py-3 text-center font-mono text-gray-300">
+                                                                                                        {(item.unitPrice || 0).toLocaleString()}
+                                                                                                    </td>
+                                                                                                    <td className="px-4 py-3 text-right font-mono text-primary font-bold">
+                                                                                                        {(item.total || 0).toLocaleString()}
+                                                                                                    </td>
+                                                                                                </tr>
+                                                                                            ))}
+                                                                                        </tbody>
+                                                                                    </table>
+                                                                                </div>
+
+                                                                                {/* Financial Summary */}
+                                                                                <div
+                                                                                    className="bg-black/40 rounded-xl p-4 border border-white/5 shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-400"
+                                                                                    style={{ animationDelay: `${200 + sale.items.length * 50}ms` }}
+                                                                                >
+                                                                                    <div className="space-y-2 text-sm">
+                                                                                        <div className="flex justify-between items-center transition-all hover:translate-x-1 duration-200">
+                                                                                            <span className="text-gray-400">المجموع الفرعي:</span>
+                                                                                            <span className="font-mono text-white">{(sale.subTotal || 0).toLocaleString()} EGP</span>
+                                                                                        </div>
+
+                                                                                        {hasDiscount && (
+                                                                                            <div className="flex justify-between items-center text-amber-400/80 transition-all hover:translate-x-1 duration-200">
+                                                                                                <span className="flex items-center gap-1">
+                                                                                                    <Icons.Tag className="w-3 h-3 animate-pulse" /> الخصم:
+                                                                                                </span>
+                                                                                                <span className="font-mono">- {sale.discount.toLocaleString()} EGP</span>
+                                                                                            </div>
+                                                                                        )}
+
+                                                                                        {hasTax && (
+                                                                                            <div className="flex justify-between items-center text-blue-400/80 transition-all hover:translate-x-1 duration-200">
+                                                                                                <span>الضريبة:</span>
+                                                                                                <span className="font-mono">+ {sale.tax.toLocaleString()} EGP</span>
+                                                                                            </div>
+                                                                                        )}
+
+                                                                                        <div className="flex justify-between items-center pt-2 border-t border-white/10 transition-all hover:translate-x-1 duration-200">
+                                                                                            <span className="font-bold text-gray-300">الإجمالي النهائي:</span>
+                                                                                            <span className="font-mono font-bold text-white text-lg">
+                                                                                                {(sale.grandTotal || 0).toLocaleString()} EGP
+                                                                                            </span>
+                                                                                        </div>
+
+                                                                                        <div className="flex justify-between items-center text-green-400/80 transition-all hover:translate-x-1 duration-200">
+                                                                                            <span>المدفوع:</span>
+                                                                                            <span className="font-mono">{(sale.paidAmount || 0).toLocaleString()} EGP</span>
+                                                                                        </div>
+
+                                                                                        {sale.remainingAmount > 0 && (
+                                                                                            <div className="flex justify-between items-center text-red-400/80 transition-all hover:translate-x-1 duration-200 animate-pulse">
+                                                                                                <span>المتبقي:</span>
+                                                                                                <span className="font-mono font-bold">{sale.remainingAmount.toLocaleString()} EGP</span>
+                                                                                            </div>
+                                                                                        )}
+                                                                                    </div>
+                                                                                </div>
+
+                                                                                {/* Notes Section */}
+                                                                                {sale.notes && (
+                                                                                    <div
+                                                                                        className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-3 animate-in fade-in zoom-in-95 duration-400"
+                                                                                        style={{ animationDelay: `${250 + sale.items.length * 50}ms` }}
+                                                                                    >
+                                                                                        <div className="flex items-start gap-2">
+                                                                                            <Icons.FileText className="w-4 h-4 text-amber-400 mt-0.5 shrink-0 animate-bounce" style={{ animationDuration: '2s' }} />
+                                                                                            <div>
+                                                                                                <p className="text-xs text-amber-400/70 font-bold mb-1">ملاحظات:</p>
+                                                                                                <p className="text-sm text-gray-300">{sale.notes}</p>
+                                                                                            </div>
+                                                                                        </div>
+                                                                                    </div>
+                                                                                )}
+
+                                                                                {/* Actions */}
+                                                                                <div
+                                                                                    className="flex justify-end gap-2 pt-2 animate-in fade-in slide-in-from-bottom-1 duration-400"
+                                                                                    style={{ animationDelay: `${300 + sale.items.length * 50}ms` }}
+                                                                                >
+                                                                                    <Link
+                                                                                        href={`/dashboard/sales/${sale.id}`}
+                                                                                        className="text-xs bg-primary/10 hover:bg-primary/20 hover:scale-105 px-4 py-2 rounded-lg text-primary transition-all duration-200 flex items-center gap-2 border border-primary/30 font-bold shadow-lg hover:shadow-primary/20"
+                                                                                        onClick={(e) => e.stopPropagation()}
+                                                                                    >
+                                                                                        <Icons.Eye className="w-3 h-3" />
+                                                                                        عرض الفاتورة الكاملة
+                                                                                    </Link>
+                                                                                </div>
+                                                                            </div>
+                                                                        ) : (
+                                                                            <div className="text-center py-8 text-gray-500 animate-in fade-in zoom-in duration-400">
+                                                                                <Icons.AlertTriangle className="w-8 h-8 mx-auto mb-2 opacity-50 animate-pulse" />
+                                                                                <p>لا توجد أصناف مسجلة في هذه الفاتورة</p>
+                                                                            </div>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    )}
+                                                </Fragment>
+                                            );
+                                        })
                                     )}
                                 </tbody>
                             </table>

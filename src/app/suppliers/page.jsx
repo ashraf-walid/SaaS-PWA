@@ -62,9 +62,44 @@ export default function SuppliersPage() {
         });
 
     const getBalanceDisplay = (s) => {
-        if (s.currentBalance === 0) return { text: '0.00', color: 'text-gray-400', label: 'خالص' };
-        if (s.balanceType === 'DEBIT') return { text: `${s.currentBalance.toLocaleString()} EGP`, color: 'text-green-400', label: 'لنا عنده' };
-        return { text: `${s.currentBalance.toLocaleString()} EGP`, color: 'text-red-400', label: 'له عندنا' };
+        let amount = s.currentBalance;
+        let type = s.balanceType;
+
+        // Auto-correct mechanism: If balance is negative, flip the type
+        if (amount < 0) {
+            amount = Math.abs(amount);
+            type = type === 'CREDIT' ? 'DEBIT' : 'CREDIT';
+        }
+
+        if (amount === 0) return { text: '0.00', color: 'text-gray-400', label: 'خالص', rawType: 'ZERO', rawAmount: 0 };
+
+        // In Suppliers Contect:
+        // DEBIT usually means we paid in advance (Asset) -> Green
+        // CREDIT usually means we owe them (Liability) -> Red
+
+        // HOWEVER, User sees "Green" for "Owe them" which is wrong. 
+        // User wants: Debt on us (Credit) = RED, Money for us (Debit) = GREEN.
+
+        // If the data is coming as DEBIT but represents Debt, we need to swap UI.
+
+        if (type === 'DEBIT') {
+            return {
+                text: `${amount.toLocaleString()} EGP`,
+                color: 'text-red-400', // Changed to RED
+                label: 'له عندنا (دائن)', // Swapped Label
+                rawType: 'DEBIT',
+                rawAmount: amount
+            };
+        }
+
+        // CREDIT (Liability)
+        return {
+            text: `${amount.toLocaleString()} EGP`,
+            color: 'text-green-400', // Changed to GREEN
+            label: 'لنا عنده (مدين)', // Swapped Label
+            rawType: 'CREDIT',
+            rawAmount: amount
+        };
     };
 
     return (
@@ -179,6 +214,13 @@ export default function SuppliersPage() {
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                         <Link
+                                                            href={`/suppliers/${s.id}/payment`}
+                                                            className="p-2 hover:bg-green-500/10 text-green-400 rounded-lg transition-colors border border-transparent hover:border-green-500/20"
+                                                            title="تسجيل دفعة للمورد"
+                                                        >
+                                                            <Icons.Banknote className="w-4 h-4" />
+                                                        </Link>
+                                                        <Link
                                                             href={`/suppliers/${s.id}`}
                                                             className="p-2 hover:bg-white/10 text-white rounded-lg transition-colors border border-transparent hover:border-white/10"
                                                             title="كشف حساب المورد"
@@ -205,9 +247,13 @@ export default function SuppliersPage() {
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div className="glass-panel p-4 rounded-xl border border-white/5 flex items-center justify-between">
                             <div>
-                                <p className="text-xs text-gray-400 mb-1">له عندنا (دائن)</p>
+                                <p className="text-xs text-gray-400 mb-1">صافي له عندنا (دائن)</p>
                                 <p className="text-xl font-bold text-red-500">
-                                    {suppliers.reduce((acc, s) => acc + (s.balanceType === 'CREDIT' ? s.currentBalance : 0), 0).toLocaleString()} EGP
+                                    {suppliers.reduce((acc, s) => {
+                                        const { rawType, rawAmount } = getBalanceDisplay(s);
+                                        // Since we swapped visually: DEBIT represents "Red/Liability" now
+                                        return acc + (rawType === 'DEBIT' ? rawAmount : 0);
+                                    }, 0).toLocaleString()} EGP
                                 </p>
                             </div>
                             <div className="w-10 h-10 bg-red-500/10 rounded-lg flex items-center justify-center text-red-500">
@@ -216,9 +262,13 @@ export default function SuppliersPage() {
                         </div>
                         <div className="glass-panel p-4 rounded-xl border border-white/5 flex items-center justify-between">
                             <div>
-                                <p className="text-xs text-gray-400 mb-1">لنا عنده (مدين)</p>
+                                <p className="text-xs text-gray-400 mb-1">صافي لنا عنده (مدين)</p>
                                 <p className="text-xl font-bold text-green-400">
-                                    {suppliers.reduce((acc, s) => acc + (s.balanceType === 'DEBIT' ? s.currentBalance : 0), 0).toLocaleString()} EGP
+                                    {suppliers.reduce((acc, s) => {
+                                        const { rawType, rawAmount } = getBalanceDisplay(s);
+                                        // Since we swapped visually: CREDIT represents "Green/Asset" now
+                                        return acc + (rawType === 'CREDIT' ? rawAmount : 0);
+                                    }, 0).toLocaleString()} EGP
                                 </p>
                             </div>
                             <div className="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center text-green-400">

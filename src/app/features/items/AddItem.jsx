@@ -56,12 +56,13 @@ export default function AddItem() {
     setIsSubmitting(true); // Show loading state
 
     try {
-      // ✅ Handle Category (Get ID for the name)
-      const categoryObj = await getOrCreateCategoryByName(formData.category);
-      if (!categoryObj) {
-        setErrors(['فئة الصنف غير صالحة.']);
-        setIsSubmitting(false);
-        return;
+      // ✅ Handle Category (Get ID for the name if provided)
+      let categoryId = '';
+      if (formData.category && formData.category.trim() !== '') {
+        const categoryObj = await getOrCreateCategoryByName(formData.category);
+        if (categoryObj) {
+          categoryId = categoryObj.id;
+        }
       }
 
       // ✅ Transform form data to proper types
@@ -69,7 +70,7 @@ export default function AddItem() {
         name: formData.name.trim(),
         sku: formData.sku.trim(),
         description: formData.description?.trim() || "",
-        categoryId: categoryObj.id, // Save the ID
+        categoryId: categoryId, // Using the resolved ID
         locationId: formData.locationId,
         costPrice: parseFloat(formData.costPrice) || 0,
         sellPrice: parseFloat(formData.sellPrice) || 0,
@@ -85,13 +86,11 @@ export default function AddItem() {
       const result = await addItem(itemData);
 
       if (!result.success) {
-        // Display validation errors to user
         setErrors(result.errors);
         setIsSubmitting(false);
         return;
       }
 
-      // Success! Reset form and navigate to items list
       console.log('✅ Item added successfully:', result.data);
 
       // Reset form
@@ -99,6 +98,7 @@ export default function AddItem() {
         name: '',
         sku: '',
         category: '',
+        locationId: locations.length > 0 ? locations[0].id : 'default',
         costPrice: '',
         sellPrice: '',
         quantity: '',
@@ -123,7 +123,7 @@ export default function AddItem() {
     setFormData({
       name: '',
       sku: '',
-      category: '',
+      categoryId: '',
       costPrice: '',
       sellPrice: '',
       quantity: '',
@@ -173,7 +173,7 @@ export default function AddItem() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div className="md:col-span-2">
-              <label className="label-text">اسم الصنف</label>
+              <label className="label-text">اسم الصنف *</label>
               <div className="relative">
                 <input
                   type="text"
@@ -202,7 +202,7 @@ export default function AddItem() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-400 mr-1">الفئة *</label>
+              <label className="text-sm font-medium text-gray-400 mr-1">الفئة</label>
               <div className="relative">
                 <input
                   list="categories-list"
@@ -211,7 +211,6 @@ export default function AddItem() {
                   onChange={handleChange}
                   placeholder="اختر أو اكتب فئة جديدة"
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
-                  required
                 />
                 <datalist id="categories-list">
                   {categories.map(cat => (
@@ -255,7 +254,6 @@ export default function AddItem() {
                   step="1"
                   min="0"
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pl-16 pr-4 font-mono"
-                  required
                 />
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">EGP</span>
               </div>
@@ -273,7 +271,6 @@ export default function AddItem() {
                   step="1"
                   min="0"
                   className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pl-16 pr-4 font-mono"
-                  required
                 />
                 <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">EGP</span>
               </div>
@@ -296,7 +293,6 @@ export default function AddItem() {
                 value={formData.locationId}
                 onChange={handleChange}
                 className="w-full bg-gray-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none transition-all"
-                required
               >
                 {locations.map(loc => (
                   <option key={loc.id} value={loc.id}>{loc.name}</option>
@@ -316,7 +312,6 @@ export default function AddItem() {
                 placeholder="0"
                 min="0"
                 className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono"
-                required
               />
             </div>
 
@@ -330,12 +325,11 @@ export default function AddItem() {
                 placeholder="0"
                 min="0"
                 className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono"
-                required
               />
             </div>
 
             <div>
-              <label className="label-text">الوحدة</label>
+              <label className="label-text">الوحدة *</label>
               <select
                 name="unit"
                 value={formData.unit}
@@ -345,7 +339,10 @@ export default function AddItem() {
               >
                 <option value="pcs">قطعة</option>
                 <option value="kg">كيلوجرام</option>
-                <option value="box">صندوق</option>
+                <option value="carton">كرتونة</option>
+                <option value="meter">متر</option>
+                <option value="can">علبة</option>
+                <option value="liter">لتر</option>
               </select>
             </div>
           </div>

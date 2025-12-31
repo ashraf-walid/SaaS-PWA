@@ -17,11 +17,19 @@ export async function addItem(rawItem) {
     const db = await initDB();
     const now = Date.now();
 
-    // 0. Check for duplicate name
+    // 0. Check for duplicate name or SKU
     const allItems = await db.getAll(STORE_ITEMS);
-    const isDuplicate = allItems.some(item => !item.isDeleted && item.name.trim().toLowerCase() === rawItem.name.trim().toLowerCase());
-    if (isDuplicate) {
+
+    const nameDuplicate = allItems.some(item => !item.isDeleted && item.name.trim().toLowerCase() === rawItem.name.trim().toLowerCase());
+    if (nameDuplicate) {
       return { success: false, errors: ["اسم الصنف موجود بالفعل"] };
+    }
+
+    if (rawItem.sku && rawItem.sku.trim() !== "") {
+      const skuDuplicate = allItems.some(item => !item.isDeleted && item.sku?.trim().toLowerCase() === rawItem.sku.trim().toLowerCase());
+      if (skuDuplicate) {
+        return { success: false, errors: ["كود الصنف (SKU) مستخدم بالفعل لصنف آخر"] };
+      }
     }
 
     // 1. Prepare descriptive item
@@ -154,12 +162,20 @@ export async function updateItem(itemId, updates) {
   const item = await db.get(STORE_ITEMS, itemId);
   if (!item) return { success: false, errors: ["Item not found"] };
 
-  // Check for duplicate name if name is being changed
+  // Check for duplicate name or SKU if being changed
+  const allItems = await db.getAll(STORE_ITEMS);
+
   if (updates.name && updates.name.trim().toLowerCase() !== item.name.toLowerCase()) {
-    const allItems = await db.getAll(STORE_ITEMS);
     const isDuplicate = allItems.some(i => !i.isDeleted && i.id !== itemId && i.name.trim().toLowerCase() === updates.name.trim().toLowerCase());
     if (isDuplicate) {
       return { success: false, errors: ["اسم الصنف موجود بالفعل"] };
+    }
+  }
+
+  if (updates.sku && updates.sku.trim() !== "" && updates.sku.trim().toLowerCase() !== (item.sku || "").toLowerCase()) {
+    const isDuplicate = allItems.some(i => !i.isDeleted && i.id !== itemId && i.sku?.trim().toLowerCase() === updates.sku.trim().toLowerCase());
+    if (isDuplicate) {
+      return { success: false, errors: ["كود الصنف (SKU) مستخدم بالفعل لصنف آخر"] };
     }
   }
 

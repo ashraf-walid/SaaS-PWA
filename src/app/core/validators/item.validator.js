@@ -8,9 +8,9 @@ export function validateItem(item) {
     errors.push("اسم الصنف مطلوب");
   }
 
-  if (!item.categoryId) {
-    errors.push("التصنيف مطلوب");
-  }
+  // if (!item.categoryId) {
+  //   errors.push("التصنيف مطلوب");
+  // }
 
   if (!item.unit || item.unit.trim() === "") {
     errors.push("وحدة القياس مطلوبة");

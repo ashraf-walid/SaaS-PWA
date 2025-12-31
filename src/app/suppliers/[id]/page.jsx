@@ -6,13 +6,14 @@ import Icons from '@/components/Icons';
 import DashboardLayout from '@/app/components/DashboardLayout';
 import { getSupplierById } from '@/app/core/services/supplier.service';
 import { getPurchases } from '@/app/core/services/purchase.service';
+import { getSupplierPaymentsBySupplierId } from '@/app/core/services/supplierPayment.service';
 import Link from 'next/link';
 
 export default function SupplierStatementPage({ params }) {
     const { id: supplierId } = use(params);
     const router = useRouter();
     const [supplier, setSupplier] = useState(null);
-    const [transactions, setTransactions] = useState([]);
+    const [history, setHistory] = useState([]);
     const [loading, setLoading] = useState(true);
     const [stats, setStats] = useState({
         totalPurchases: 0,
@@ -24,9 +25,10 @@ export default function SupplierStatementPage({ params }) {
         const loadData = async () => {
             setLoading(true);
             try {
-                const [supData, allPurchases] = await Promise.all([
+                const [supData, allPurchases, allPayments] = await Promise.all([
                     getSupplierById(supplierId),
-                    getPurchases()
+                    getPurchases(),
+                    getSupplierPaymentsBySupplierId(supplierId)
                 ]);
 
                 if (!supData) {
@@ -38,20 +40,71 @@ export default function SupplierStatementPage({ params }) {
 
                 // Filter purchases for this supplier
                 const supplierPurchases = allPurchases
-                    .filter(p => p.supplierId === supplierId)
-                    .sort((a, b) => b.createdAt - a.createdAt);
+                    .filter(p => p.supplierId === supplierId);
 
-                setTransactions(supplierPurchases);
+                // Create Unified History
+                const unifiedHistory = [
+                    ...supplierPurchases.map(p => ({
+                        id: p.id,
+                        type: 'PURCHASE',
+                        date: p.invoiceDate || p.createdAt,
+                        amount: p.grandTotal, // This increases debt
+                        paid: p.paidAmount,
+                        remaining: p.remainingAmount,
+                        reference: p.invoiceNumber ? `#${p.invoiceNumber}` : '---',
+                        status: p.status,
+                        raw: p
+                    })),
+                    ...allPayments.map(p => ({
+                        id: p.id,
+                        type: 'PAYMENT',
+                        date: p.paymentDate || p.createdAt,
+                        amount: p.amount, // This decreases debt
+                        paid: p.amount,
+                        remaining: 0,
+                        reference: p.paymentMethod === 'BANK_TRANSFER' ? 'تحويل بنكي' :
+                            p.paymentMethod === 'CHECK' ? 'شيك' : 'دفع نقدي',
+                        status: 'COMPLETED', // Payments are usually completed immediately
+                        raw: p
+                    }))
+                ].sort((a, b) => new Date(b.date) - new Date(a.date)); // Sort Descending
+
+                setHistory(unifiedHistory);
 
                 // Calculate stats
-                const totals = supplierPurchases.reduce((acc, p) => {
-                    acc.totalPurchases += (p.grandTotal || 0);
-                    acc.totalPaid += (p.paidAmount || 0);
-                    acc.totalRemaining += (p.remainingAmount || 0);
-                    return acc;
-                }, { totalPurchases: 0, totalPaid: 0, totalRemaining: 0 });
+                // 1. Total Purchases Value
+                const totalPurchases = supplierPurchases.reduce((sum, p) => sum + (p.grandTotal || 0), 0);
 
-                setStats(totals);
+                // 2. Total Paid (From Invoices + Direct Payments)
+                const paymentsFromInvoices = supplierPurchases.reduce((sum, p) => sum + (p.paidAmount || 0), 0);
+                const directPaymentsTotal = allPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
+                const totalPaid = paymentsFromInvoices + directPaymentsTotal;
+
+                // 3. Total Remaining (Logic: Purchases - Paid)
+                // Note: This relies on the history. Ideally, supplier.currentBalance is the source of truth for debt.
+                // We will sync totalRemaining with the calculated debt, but we must respect openingBalance if exists.
+
+                // Let's use the explicit logic: "How much is remaining on these invoices?" minus "How much direct payments covered?"
+                // But simplified: Total Debt = Total Purchases - Total Paid.
+
+                // However, user specifically asked for "Total Remaining" to reflect reality.
+                // If we have opening balance (debt), it adds to purchases effect.
+
+                let calculatedRemaining = totalPurchases - totalPaid;
+
+                // Correction based on Opening Balance logic if we wanted exact match with currentBalance
+                // But for "Stats" card, simple Purchase vs Paid view is usually expected.
+                // If the user wants the "Net Debt", we should probably use supplier.currentBalance directly
+                // or ensure this calculatedRemaining matches.
+
+                // Given the User Request: "Must reflect real value after payment", relying on (Purchases - All Payments) is safer 
+                // than summing (p.remainingAmount) because p.remainingAmount on invoices IS NOT UPDATED when a direct payment is made.
+
+                setStats({
+                    totalPurchases,
+                    totalPaid,
+                    totalRemaining: calculatedRemaining > 0 ? calculatedRemaining : 0
+                });
 
             } catch (err) {
                 console.error("Load Error:", err);
@@ -164,7 +217,7 @@ export default function SupplierStatementPage({ params }) {
                 <div className="space-y-4">
                     <h2 className="text-xl font-bold text-white flex items-center gap-2">
                         <Icons.ShoppingCart className="w-6 h-6 text-primary" />
-                        تاريخ المشتريات
+                        سجل المعاملات المالية (فواتير ودفعات)
                     </h2>
 
                     <div className="bg-white/5 border border-white/10 rounded-xl overflow-hidden shadow-xl">
@@ -172,58 +225,73 @@ export default function SupplierStatementPage({ params }) {
                             <table className="w-full text-right border-collapse">
                                 <thead className="bg-black/40 border-b border-white/10">
                                     <tr>
-                                        <th className="px-6 py-4 text-sm font-bold text-gray-300">رقم الفاتورة</th>
                                         <th className="px-6 py-4 text-sm font-bold text-gray-300">التاريخ</th>
-                                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">الإجمالي</th>
-                                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">المدفوع</th>
-                                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">المتبقي</th>
+                                        <th className="px-6 py-4 text-sm font-bold text-gray-300">نوع الحركة</th>
+                                        <th className="px-6 py-4 text-sm font-bold text-gray-300">التفاصيل / المرجع</th>
+                                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">المبلغ</th>
                                         <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">الحالة</th>
                                         <th className="px-6 py-4"></th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-white/5">
-                                    {transactions.length === 0 ? (
+                                    {history.length === 0 ? (
                                         <tr>
-                                            <td colSpan="7" className="px-6 py-20 text-center text-gray-500">
-                                                لا توجد فواتير مشتريات مسجلة لهذا المورد.
+                                            <td colSpan="6" className="px-6 py-20 text-center text-gray-500">
+                                                لا توجد معاملات مسجلة لهذا المورد.
                                             </td>
                                         </tr>
                                     ) : (
-                                        transactions.map((p) => (
-                                            <tr key={p.id} className="hover:bg-white/5 transition-colors group">
-                                                <td className="px-6 py-4">
-                                                    <Link href={`/dashboard/purchases/${p.id}`}>
-                                                        <span className="font-mono text-sm font-bold text-white group-hover:text-primary transition-colors">
-                                                            #{p.invoiceNumber}
-                                                        </span>
-                                                    </Link>
-                                                </td>
+                                        history.map((item) => (
+                                            <tr key={`${item.type}-${item.id}`} className="hover:bg-white/5 transition-colors group">
                                                 <td className="px-6 py-4 text-sm text-gray-400">
-                                                    {new Date(p.invoiceDate).toLocaleDateString('ar-EG')}
+                                                    {new Date(item.date).toLocaleDateString('ar-EG')}
                                                 </td>
-                                                <td className="px-6 py-4 text-center font-mono font-bold text-white">
-                                                    {p.grandTotal.toLocaleString()}
+                                                <td className="px-6 py-4">
+                                                    <div className="flex items-center gap-2">
+                                                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${item.type === 'PURCHASE' ? 'bg-blue-500/10 text-blue-400' : 'bg-green-500/10 text-green-400'
+                                                            }`}>
+                                                            {item.type === 'PURCHASE' ? <Icons.ShoppingCart className="w-4 h-4" /> : <Icons.Banknote className="w-4 h-4" />}
+                                                        </div>
+                                                        <span className={`text-sm font-bold ${item.type === 'PURCHASE' ? 'text-blue-100' : 'text-green-100'
+                                                            }`}>
+                                                            {item.type === 'PURCHASE' ? 'فاتورة شراء' : 'دفعة سداد'}
+                                                        </span>
+                                                    </div>
                                                 </td>
-                                                <td className="px-6 py-4 text-center font-mono text-green-400/80">
-                                                    {p.paidAmount.toLocaleString()}
-                                                </td>
-                                                <td className="px-6 py-4 text-center font-mono text-red-400/80">
-                                                    {p.remainingAmount.toLocaleString()}
+                                                <td className="px-6 py-4">
+                                                    {item.type === 'PURCHASE' ? (
+                                                        <Link href={`/dashboard/purchases/${item.id}`} className="font-mono text-sm font-bold text-white hover:text-primary transition-colors">
+                                                            {item.reference}
+                                                        </Link>
+                                                    ) : (
+                                                        <span className="font-mono text-sm text-gray-300">{item.reference}</span>
+                                                    )}
                                                 </td>
                                                 <td className="px-6 py-4 text-center">
-                                                    <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${p.status === 'PAID' ? 'bg-green-500/10 text-green-400' :
-                                                            p.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-400' : 'bg-red-500/10 text-red-400'
+                                                    <span className={`font-mono font-bold ${item.type === 'PURCHASE' ? 'text-white' : 'text-green-400'
                                                         }`}>
-                                                        {p.status === 'PAID' ? 'مكتمل' : p.status === 'PARTIAL' ? 'جزئي' : 'مفتوح'}
+                                                        {item.amount.toLocaleString()}
+                                                    </span>
+                                                    <span className="text-xs text-gray-500 mr-1">{item.type === 'PURCHASE' ? 'علينا' : 'لهم'}</span>
+                                                </td>
+                                                <td className="px-6 py-4 text-center">
+                                                    <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${item.status === 'PAID' || item.status === 'COMPLETED' ? 'bg-green-500/10 text-green-400' :
+                                                            item.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-400' : 'bg-red-500/10 text-red-400'
+                                                        }`}>
+                                                        {item.status === 'PAID' ? 'مكتمل' :
+                                                            item.status === 'COMPLETED' ? 'ناجح' :
+                                                                item.status === 'PARTIAL' ? 'جزئي' : 'مفتوح'}
                                                     </span>
                                                 </td>
                                                 <td className="px-6 py-4 text-left">
-                                                    <Link
-                                                        href={`/dashboard/purchases/${p.id}`}
-                                                        className="p-2 hover:bg-primary/20 text-gray-500 hover:text-primary rounded-lg transition-all inline-flex"
-                                                    >
-                                                        <Icons.Eye className="w-5 h-5" />
-                                                    </Link>
+                                                    {item.type === 'PURCHASE' && (
+                                                        <Link
+                                                            href={`/dashboard/purchases/${item.id}`}
+                                                            className="p-2 hover:bg-primary/20 text-gray-500 hover:text-primary rounded-lg transition-all inline-flex"
+                                                        >
+                                                            <Icons.Eye className="w-5 h-5" />
+                                                        </Link>
+                                                    )}
                                                 </td>
                                             </tr>
                                         ))

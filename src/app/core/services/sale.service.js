@@ -42,11 +42,21 @@ export async function addSale(rawSale) {
         }
 
         // 2. Prepare Sale Object
+        // Extract the calculated fields to avoid being overwritten by rawSale
+        const {
+            grandTotal: _,
+            paidAmount: __,
+            remainingAmount: ___,
+            changeDue: ____,
+            status: _____,
+            ...safeRawSale
+        } = rawSale;
+
         const sale = {
             ...SaleSchema,
-            ...rawSale,
+            ...safeRawSale,  // Spread safe properties (no calculated fields)
             id: crypto.randomUUID(),
-            grandTotal,
+            grandTotal,       // Use calculated values
             paidAmount,
             remainingAmount,
             changeDue,
@@ -63,8 +73,11 @@ export async function addSale(rawSale) {
             return { success: false, errors: validation.errors };
         }
 
+        // Pre-import stock service to avoid closing the transaction due to await import()
+        const { recordMovement } = await import("./stock.service");
+
         // 4. Execution (Atomic Transaction)
-        const tx = db.transaction([STORE_SALES, STORE_CUSTOMERS, STORE_TREASURY, STORE_STOCKS, STORE_MOVEMENTS, "app-config"], 'readwrite');
+        const tx = db.transaction([STORE_SALES, STORE_CUSTOMERS, STORE_TREASURY, STORE_STOCKS, STORE_MOVEMENTS], 'readwrite');
 
         // A. Store the Invoice
         await tx.objectStore(STORE_SALES).add(sale);
@@ -86,7 +99,6 @@ export async function addSale(rawSale) {
             await stockStore.put(stock);
 
             // Record Movement
-            const { recordMovement } = await import("./stock.service");
             await recordMovement(tx, {
                 itemId: sItem.itemId,
                 fromLocationId: locationId,
@@ -123,16 +135,6 @@ export async function addSale(rawSale) {
                 description: `بيع فاتورة رقم ${sale.invoiceNumber}`,
                 createdAt: now
             });
-
-            // Note: We don't have a global balance record in a store yet, 
-            // but we log the entry. We can calculate total later or add a 'config' balance update.
-            const configStore = tx.objectStore('app-config');
-            const config = await configStore.get('config');
-            if (config) {
-                const currentCash = parseFloat(config.cashBalance) || 0;
-                config.cashBalance = currentCash + cashAmount;
-                await configStore.put(config);
-            }
         }
 
         await tx.done;

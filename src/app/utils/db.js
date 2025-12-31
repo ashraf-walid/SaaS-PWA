@@ -26,7 +26,7 @@ const STORE_NAME = 'app-config';
  */
 
 export const initDB = async () => {
-    return openDB(DB_NAME, 11, {
+    return openDB(DB_NAME, 16, {
         upgrade(db, oldVersion, newVersion, transaction) {
             // ... (rest of stores)
             if (!db.objectStoreNames.contains('stock_movements')) {
@@ -83,9 +83,50 @@ export const initDB = async () => {
                 db.createObjectStore('expense_categories', { keyPath: 'id' });
             }
 
-            // Version 11: Sales Returns
             if (!db.objectStoreNames.contains('sale_returns')) {
                 db.createObjectStore('sale_returns', { keyPath: 'id' });
+            }
+
+            // Version 12: Extra indexes for locations integrity
+            if (newVersion >= 12) {
+                const stockStore = transaction.objectStore('stocks');
+                if (!stockStore.indexNames.contains('locationId')) {
+                    stockStore.createIndex('locationId', 'locationId', { unique: false });
+                }
+
+                const movementStore = transaction.objectStore('stock_movements');
+                if (!movementStore.indexNames.contains('fromLocationId')) {
+                    movementStore.createIndex('fromLocationId', 'fromLocationId', { unique: false });
+                }
+                if (!movementStore.indexNames.contains('toLocationId')) {
+                    movementStore.createIndex('toLocationId', 'toLocationId', { unique: false });
+                }
+
+                const salesStore = transaction.objectStore('sales');
+                if (!salesStore.indexNames.contains('locationId')) {
+                    salesStore.createIndex('locationId', 'locationId', { unique: false });
+                }
+
+                const purchasesStore = transaction.objectStore('purchases');
+                if (!purchasesStore.indexNames.contains('locationId')) {
+                    purchasesStore.createIndex('locationId', 'locationId', { unique: false });
+                }
+            }
+
+            if (!db.objectStoreNames.contains('supplier_payments')) {
+                const spStore = db.createObjectStore('supplier_payments', { keyPath: 'id' });
+                spStore.createIndex('supplierId', 'supplierId', { unique: false });
+                spStore.createIndex('paymentDate', 'paymentDate', { unique: false });
+            }
+
+            if (!db.objectStoreNames.contains('customer_payments')) {
+                const cpStore = db.createObjectStore('customer_payments', { keyPath: 'id' });
+                cpStore.createIndex('customerId', 'customerId', { unique: false });
+                cpStore.createIndex('paymentDate', 'paymentDate', { unique: false });
+            }
+
+            if (!db.objectStoreNames.contains('purchase_returns')) {
+                db.createObjectStore('purchase_returns', { keyPath: 'id' });
             }
         },
     });
