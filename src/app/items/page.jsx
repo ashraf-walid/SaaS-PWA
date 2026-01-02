@@ -110,12 +110,20 @@ export default function ItemsPage() {
                         </div>
                     </div>
 
-                    <Link href="/items/add">
-                        <button className="px-6 py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-all shadow-lg shadow-primary/25 flex items-center gap-2">
-                            <Icons.Plus className="w-5 h-5" />
-                            إضافة صنف جديد
-                        </button>
-                    </Link>
+                    <div className="flex gap-3">
+                        <Link href="/items/import">
+                            <button className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-lg font-bold transition-all flex items-center gap-2">
+                                <Icons.Upload className="w-5 h-5" />
+                                استيراد
+                            </button>
+                        </Link>
+                        <Link href="/items/add">
+                            <button className="px-6 py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-all shadow-lg shadow-primary/25 flex items-center gap-2">
+                                <Icons.Plus className="w-5 h-5" />
+                                إضافة صنف جديد
+                            </button>
+                        </Link>
+                    </div>
                 </div>
 
                 {/* ② Control Bar */}
@@ -215,8 +223,8 @@ export default function ItemsPage() {
                                     <th className="px-6 py-4 text-right text-sm font-bold text-gray-300">الكمية</th>
                                     <th className="px-6 py-4 text-right text-sm font-bold text-gray-300">الحد الأدنى</th>
                                     <th className="px-6 py-4 text-right text-sm font-bold text-gray-300">سعر البيع</th>
-                                    <th className="px-6 py-4 text-right text-sm font-bold text-gray-300">حالة المخزون</th>
-                                    <th className="px-6 py-4 text-right text-sm font-bold text-gray-300">الحالة</th>
+                                    {/* <th className="px-6 py-4 text-right text-sm font-bold text-gray-300">حالة المخزون</th>
+                                    <th className="px-6 py-4 text-right text-sm font-bold text-gray-300">الحالة</th> */}
                                     <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">إجراءات</th>
                                 </tr>
                             </thead>
@@ -256,15 +264,15 @@ export default function ItemsPage() {
                                                 <td className="px-6 py-4 text-white font-bold">
                                                     {item.sellPrice.toLocaleString()} EGP
                                                 </td>
-                                                <td className="px-6 py-4">
+                                                {/* <td className="px-6 py-4">
                                                     <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg ${stockStatus.bgColor}`}>
                                                         <span className="text-xs">{stockStatus.icon}</span>
                                                         <span className={`text-sm font-medium ${stockStatus.color}`}>
                                                             {stockStatus.text}
                                                         </span>
                                                     </div>
-                                                </td>
-                                                <td className="px-6 py-4">
+                                                </td> */}
+                                                {/* <td className="px-6 py-4">
                                                     {item.isActive ? (
                                                         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-500/10 text-green-400 rounded-lg text-sm font-medium">
                                                             <span className="w-2 h-2 bg-green-400 rounded-full"></span>
@@ -276,7 +284,7 @@ export default function ItemsPage() {
                                                             معطل
                                                         </span>
                                                     )}
-                                                </td>
+                                                </td> */}
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center justify-center gap-2">
                                                         <button

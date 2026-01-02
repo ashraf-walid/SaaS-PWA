@@ -226,7 +226,7 @@ export function SideMenu({ licenseStatus }) {
         { icon: Icons.Wallet, label: 'الخزينة', href: '/treasury', locked: isLocked },
         { icon: Icons.Receipt, label: 'المصروفات', href: '/expenses', locked: isLocked },
         { divider: true },
-        { icon: Icons.Settings, label: 'الإعدادات', locked: false },
+        { icon: Icons.Settings, label: 'الإعدادات', href: '/settings', locked: false },
     ];
 
     const handleNavigation = (href) => {

@@ -49,6 +49,14 @@ export async function validateSale(sale) {
             if (parseFloat(stock.quantity) < parseFloat(saleItem.quantity)) {
                 errors.push(`الكمية المطلوبة من "${saleItem.name}" غير متوفرة في هذا الفرع (المتوفر: ${stock.quantity})`);
             }
+
+            // C. Check Sale Price vs Cost Price
+            const currentCostPrice = parseFloat(stock.costPrice) || 0;
+            const salePrice = parseFloat(saleItem.unitPrice) || 0;
+
+            if (salePrice < currentCostPrice) {
+                errors.push(`لا يمكن بيع "${saleItem.name}" بسعر (${salePrice}) أقل من سعر التكلفة (${currentCostPrice})`);
+            }
         }
     }
 

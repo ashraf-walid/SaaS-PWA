@@ -145,6 +145,23 @@ export default function EditItemPage({ params }) {
         }
     };
 
+
+    const handleDelete = async () => {
+        if (!confirm('هل أنت متأكد من حذف هذا الصنف؟ لا يمكن التراجع عن هذا الإجراء.')) return;
+
+        setSaving(true);
+        const { deleteItem } = await import('@/app/core/services/item.service');
+        const result = await deleteItem(itemId);
+
+        if (result.success) {
+            router.push('/items');
+        } else {
+            setErrors(result.errors);
+            setSaving(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    };
+
     if (loading) {
         return (
             <DashboardLayout>
@@ -167,12 +184,22 @@ export default function EditItemPage({ params }) {
                         </h1>
                         <p className="text-gray-400 mt-1">تحديث معلومات المنتج في المخزون</p>
                     </div>
-                    <button
-                        onClick={() => router.back()}
-                        className="p-2 hover:bg-white/5 rounded-full text-gray-400 hover:text-white transition-colors"
-                    >
-                        <Icons.X className="w-6 h-6" />
-                    </button>
+                    <div className="flex gap-2">
+                        <button
+                            onClick={handleDelete}
+                            disabled={saving}
+                            className="p-2 hover:bg-red-500/10 rounded-full text-red-500 transition-colors disabled:opacity-50"
+                            title="حذف الصنف"
+                        >
+                            <Icons.Trash className="w-6 h-6" />
+                        </button>
+                        <button
+                            onClick={() => router.back()}
+                            className="p-2 hover:bg-white/5 rounded-full text-gray-400 hover:text-white transition-colors"
+                        >
+                            <Icons.X className="w-6 h-6" />
+                        </button>
+                    </div>
                 </div>
 
                 {/* Error Alerts */}
@@ -257,6 +284,7 @@ export default function EditItemPage({ params }) {
                                     <option value="meter">متر</option>
                                     <option value="can">علبة</option>
                                     <option value="liter">لتر</option>
+                                    <option value="both">طقم</option>
                                 </select>
                             </div>
                         </div>

@@ -279,7 +279,7 @@ export default function SaleReturn() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-7xl mx-auto pb-24" dir="rtl">
+      <div className="max-w-6xl mx-auto pb-24" dir="rtl">
         {/* Header Area */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-10">
           <div className="animate-fade-in">

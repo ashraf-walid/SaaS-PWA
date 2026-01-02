@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import Icons from '@/components/Icons';
 import { SideMenu } from '@/app/dashboard/page';
 
@@ -173,12 +174,12 @@ function TopStatusBar({ licenseStatus, isOnline, businessName }) {
                 </div>
 
                 {/* Settings Button */}
-                <button
-                    className="p-2 hover:bg-white/5 rounded-lg transition-colors"
-                    disabled={licenseStatus !== 'ACTIVE'}
+                <Link
+                    href="/settings"
+                    className={`p-2 hover:bg-white/5 rounded-lg transition-colors ${licenseStatus !== 'ACTIVE' ? 'pointer-events-none' : ''}`}
                 >
                     <Icons.Settings className={licenseStatus === 'ACTIVE' ? 'text-gray-300' : 'text-gray-600'} />
-                </button>
+                </Link>
             </div>
         </div>
     );

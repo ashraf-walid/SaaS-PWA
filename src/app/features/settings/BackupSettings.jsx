@@ -1,0 +1,200 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import Icons from '@/components/Icons';
+import { exportBackup, isValidBackup, restoreBackup, getLastBackupDate, setCheckBackupDate } from '@/app/core/services/backup.service';
+import RestoreConfirmationModal from '@/app/components/RestoreConfirmationModal';
+
+export default function BackupSettings() {
+  const [lastBackup, setLastBackup] = useState(null);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [pendingBackupData, setPendingBackupData] = useState(null);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
+
+  useEffect(() => {
+    const date = getLastBackupDate();
+    if (date) {
+      setLastBackup(new Date(parseInt(date)).toLocaleString('ar-EG'));
+    }
+  }, []);
+
+  const handleExport = async () => {
+    setIsExporting(true);
+    setError(null);
+    setSuccess(null);
+    try {
+      const result = await exportBackup();
+      if (result.success) {
+        const blob = new Blob([JSON.stringify(result.data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const date = new Date().toISOString().split('T')[0];
+        a.href = url;
+        a.download = `saas-pwa-backup-${date}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        setCheckBackupDate();
+        setLastBackup(new Date().toLocaleString('ar-EG'));
+        setSuccess("تم تحميل النسخة الاحتياطية بنجاح");
+      } else {
+        setError(result.errors.join(', '));
+      }
+    } catch (err) {
+      setError("حدث خطأ أثناء التصدير");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setError(null);
+    setSuccess(null);
+
+    const reader = new FileReader();
+    reader.onload = async (event) => {
+      try {
+        const content = JSON.parse(event.target.result);
+        const validation = isValidBackup(content);
+
+        if (validation.valid) {
+          setPendingBackupData(content);
+          setShowConfirm(true);
+        } else {
+          setError(validation.error);
+        }
+      } catch (err) {
+        setError("ملف غير صالح. يرجى التأكد من اختيار ملف النسخة الاحتياطية الصحيح.");
+      }
+      // Clear input
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  };
+
+  const confirmRestore = async () => {
+    setShowConfirm(false);
+    setIsRestoring(true);
+    setError(null);
+
+    try {
+      const result = await restoreBackup(pendingBackupData);
+      if (result.success) {
+        setSuccess("تمت استعادة البيانات بنجاح! سيتم إعادة تحميل الصفحة...");
+        setTimeout(() => {
+          window.location.reload();
+        }, 2000);
+      } else {
+        setError(result.errors.join(', '));
+        setIsRestoring(false);
+      }
+    } catch (err) {
+      setError("حدث خطأ أثناء الاستعادة");
+      setIsRestoring(false);
+    }
+  };
+
+  return (
+    <div className="space-y-8 animate-fade-in">
+      {/* Header */}
+      <div className="flex items-center gap-4 mb-6">
+        <div className="w-12 h-12 bg-amber-500/20 rounded-xl flex items-center justify-center">
+          <Icons.Database className="text-amber-500 w-6 h-6" />
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold text-white">النسخ الاحتياطي والاستعادة</h2>
+          <p className="text-sm text-gray-400">إدارة بيانات النظام وحمايتها من الفقدان</p>
+        </div>
+      </div>
+
+      {/* Notifications */}
+      {error && (
+        <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-center gap-3 text-red-400">
+          <Icons.AlertCircle className="w-5 h-5 shrink-0" />
+          <p className="text-sm">{error}</p>
+        </div>
+      )}
+      {success && (
+        <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4 flex items-center gap-3 text-green-400">
+          <Icons.CheckCircle className="w-5 h-5 shrink-0" />
+          <p className="text-sm">{success}</p>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Export Card */}
+        <div className="glass-panel p-6 rounded-2xl border border-white/5 space-y-4">
+          <div className="flex items-center justify-between">
+            <Icons.Download className="text-blue-400 w-8 h-8" />
+            {lastBackup && (
+              <span className="text-[10px] bg-blue-500/10 text-blue-400 px-2 py-1 rounded-full font-bold">
+                آخر نسخة: {lastBackup}
+              </span>
+            )}
+          </div>
+          <div>
+            <h3 className="text-xl font-bold text-white mb-1">تنزيل نسخة احتياطية</h3>
+            <p className="text-sm text-gray-400 leading-relaxed">
+              يُنصح بأخذ نسخة احتياطية بشكل دوري وقبل تحديث المتصفح أو مسح بياناته.
+            </p>
+          </div>
+          <button
+            onClick={handleExport}
+            disabled={isExporting || isRestoring}
+            className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2"
+          >
+            {isExporting ? <Icons.RefreshCw className="w-5 h-5 animate-spin" /> : <Icons.Save className="w-5 h-5" />}
+            تنزيل الآن
+          </button>
+        </div>
+
+        {/* Import Card */}
+        <div className="glass-panel p-6 rounded-2xl border border-white/5 space-y-4">
+          <Icons.Upload className="text-amber-500 w-8 h-8" />
+          <div>
+            <h3 className="text-xl font-bold text-white mb-1">استعادة من نسخة احتياطية</h3>
+            <p className="text-sm text-gray-400 leading-relaxed italic">
+              سيؤدي هذا الإجراء إلى حذف كافة البيانات الحالية واستبدالها بالنسخة المرفوعة.
+            </p>
+          </div>
+          <div className="relative">
+            <input
+              type="file"
+              accept=".json"
+              onChange={handleFileChange}
+              className="hidden"
+              id="backup-upload"
+              disabled={isRestoring || isExporting}
+            />
+            <label
+              htmlFor="backup-upload"
+              className={`w-full bg-amber-600 hover:bg-amber-500 whitespace-nowrap overflow-hidden text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-amber-600/20 flex items-center justify-center gap-2 cursor-pointer ${isRestoring || isExporting ? 'opacity-50 pointer-events-none' : ''}`}
+            >
+              {isRestoring ? <Icons.RefreshCw className="w-5 h-5 animate-spin" /> : <Icons.Upload className="w-5 h-5" />}
+              اختيار ملف واستعادة
+            </label>
+          </div>
+        </div>
+      </div>
+
+      {/* Confirmation Modal */}
+      {showConfirm && (
+        <RestoreConfirmationModal
+          onConfirm={confirmRestore}
+          onCancel={() => {
+            setShowConfirm(false);
+            setPendingBackupData(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}

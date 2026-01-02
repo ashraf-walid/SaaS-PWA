@@ -343,6 +343,7 @@ export default function AddItem() {
                 <option value="meter">متر</option>
                 <option value="can">علبة</option>
                 <option value="liter">لتر</option>
+                <option value="both">طقم</option>
               </select>
             </div>
           </div>

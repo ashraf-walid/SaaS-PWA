@@ -148,9 +148,16 @@ export default function AddSale() {
       if (selected) {
         item.itemId = value;
         item.name = selected.name;
-        item.unitPrice = selected.sellPrice || 0;
         item.costPriceSnapshot = selected.costPrice || 0;
         item.maxStock = selected.quantity;
+
+        // Auto-calculate Price Logic
+        // If sellPrice is missing/zero, set to Cost * 1.10
+        let effectivePrice = selected.sellPrice || 0;
+        if (effectivePrice <= 0 && item.costPriceSnapshot > 0) {
+          effectivePrice = item.costPriceSnapshot * 1.10;
+        }
+        item.unitPrice = effectivePrice;
       }
     } else {
       item[field] = value;
