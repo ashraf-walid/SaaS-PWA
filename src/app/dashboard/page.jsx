@@ -139,14 +139,14 @@ function TopStatusBar({ licenseStatus, isOnline, businessName }) {
     const getLicenseDisplay = () => {
         switch (licenseStatus) {
             case 'ACTIVE':
-                return { icon: '🟢', text: 'نشط', color: 'text-green-400' };
+                return { icon: '📈', text: 'نشط', color: 'text-green-400' };
             case 'PENDING_APPROVAL':
-                return { icon: '🟡', text: 'قيد المراجعة', color: 'text-yellow-400' };
+                return { icon: '📥', text: 'قيد المراجعة', color: 'text-yellow-400' };
             case 'EXPIRED':
             case 'REJECTED':
                 return { icon: '🔴', text: 'منتهي', color: 'text-red-400' };
             default:
-                return { icon: '🟡', text: 'غير معروف', color: 'text-gray-400' };
+                return { icon: '🛠️', text: 'غير معروف', color: 'text-gray-400' };
         }
     };
 
@@ -285,7 +285,7 @@ function MainView({ licenseStatus, stats }) {
                 <h2 className="text-xl font-bold mb-4">إجراءات سريعة</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <QuickActionCard
-                        icon="🧾"
+                        icon="📈"
                         title="فاتورة مبيعات"
                         href="/dashboard/sales/new"
                         disabled={licenseStatus !== 'ACTIVE'}
@@ -363,7 +363,7 @@ function MainView({ licenseStatus, stats }) {
                     <StatCard
                         label="فواتير اليوم"
                         value={licenseStatus === 'ACTIVE' ? stats.todaySalesCount.toLocaleString() : '---'}
-                        icon="🧾"
+                        icon="🚀"
                     />
                     <StatCard
                         label="حالة الخزينة"

@@ -5,8 +5,14 @@ import ClientWrapper from "@/components/ClientWrapper";
 const cairo = Cairo({ subsets: ["arabic"] });
 
 export const metadata = {
-  title: "SaaS and PWA",
-  description: "SaaS and PWA",
+  title: "ERP SaaS PWA",
+  description: "ERP SaaS PWA Application",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "ERP SaaS PWA",
+  },
 };
 
 export default function RootLayout({ children }) {
