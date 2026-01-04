@@ -82,12 +82,12 @@ export default function SuppliersPage() {
 
         // If the data is coming as DEBIT but represents Debt, we need to swap UI.
 
-        if (type === 'DEBIT') {
+        if (type === 'CREDIT') {
             return {
                 text: `${amount.toLocaleString()} EGP`,
                 color: 'text-red-400', // Changed to RED
                 label: 'له عندنا (دائن)', // Swapped Label
-                rawType: 'DEBIT',
+                rawType: 'CREDIT',
                 rawAmount: amount
             };
         }
@@ -97,7 +97,7 @@ export default function SuppliersPage() {
             text: `${amount.toLocaleString()} EGP`,
             color: 'text-green-400', // Changed to GREEN
             label: 'لنا عنده (مدين)', // Swapped Label
-            rawType: 'CREDIT',
+            rawType: 'DEBIT',
             rawAmount: amount
         };
     };
@@ -251,8 +251,8 @@ export default function SuppliersPage() {
                                 <p className="text-xl font-bold text-red-500">
                                     {suppliers.reduce((acc, s) => {
                                         const { rawType, rawAmount } = getBalanceDisplay(s);
-                                        // Since we swapped visually: DEBIT represents "Red/Liability" now
-                                        return acc + (rawType === 'DEBIT' ? rawAmount : 0);
+                                        // Since we swapped visually: CREDIT represents "Red/Liability" now
+                                        return acc + (rawType === 'CREDIT' ? rawAmount : 0);
                                     }, 0).toLocaleString()} EGP
                                 </p>
                             </div>
@@ -266,8 +266,8 @@ export default function SuppliersPage() {
                                 <p className="text-xl font-bold text-green-400">
                                     {suppliers.reduce((acc, s) => {
                                         const { rawType, rawAmount } = getBalanceDisplay(s);
-                                        // Since we swapped visually: CREDIT represents "Green/Asset" now
-                                        return acc + (rawType === 'CREDIT' ? rawAmount : 0);
+                                        // Since we swapped visually: DEBIT represents "Green/Asset" now
+                                        return acc + (rawType === 'DEBIT' ? rawAmount : 0);
                                     }, 0).toLocaleString()} EGP
                                 </p>
                             </div>

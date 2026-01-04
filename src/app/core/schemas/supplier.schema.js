@@ -9,8 +9,8 @@ const SupplierSchema = {
     companyName: "",
 
     openingBalance: 0,
-    balanceType: "DEBIT", // DEBIT (له - رصيد لديه) or CREDIT (عليه - رصيد لنا)
-    currentBalance: 0, // System field
+    balanceType: "CREDIT", 
+    currentBalance: 0, 
 
     isActive: true,
     createdAt: 0,

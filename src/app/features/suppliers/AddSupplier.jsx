@@ -16,7 +16,7 @@ export default function AddSupplier() {
         email: '',
         address: '',
         openingBalance: '',
-        balanceType: 'DEBIT', // DEBIT (له) / CREDIT (عليه)
+        balanceType: 'CREDIT', 
         isActive: true
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -216,8 +216,8 @@ export default function AddSupplier() {
                                 onChange={handleChange}
                                 className="input-field font-bold"
                             >
-                                <option value="DEBIT" className="bg-gray-900 text-red-400">رصيد له (مدين - لنا لديه)</option>
-                                <option value="CREDIT" className="bg-gray-900 text-green-400">رصيد عليه (دائن - له عندنا)</option>
+                                <option value="DEBIT" className="bg-gray-900 text-red-400">لك فلوس عنده (مدين - لنا لديه)</option>
+                                <option value="CREDIT" className="bg-gray-900 text-green-400">عليك فلوس له (دائن - له مستحقات مالية)</option>
                             </select>
                             <p className="text-xs text-gray-500 mt-2 px-1">
                                 {formData.balanceType === 'DEBIT'

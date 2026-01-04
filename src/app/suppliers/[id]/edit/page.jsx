@@ -155,8 +155,8 @@ export default function EditSupplierPage({ params }) {
                             <div>
                                 <label className="label-text">نوع الرصيد</label>
                                 <select name="balanceType" value={formData.balanceType} onChange={handleChange} className="input-field font-bold">
-                                    <option value="DEBIT" className="bg-gray-900 text-red-400">رصيد له (مدين - لنا لديه)</option>
-                                    <option value="CREDIT" className="bg-gray-900 text-green-400">رصيد عليه (دائن - له عندنا)</option>
+                                    <option value="DEBIT" className="bg-gray-900 text-red-400">لك فلوس عنده (مدين - لنا لديه)</option>
+                                    <option value="CREDIT" className="bg-gray-900 text-green-400">عليك فلوس له (دائن - له مستحقات مالية)</option>
                                 </select>
                             </div>
                         </div>
