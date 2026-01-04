@@ -8,6 +8,36 @@ import Icons from "@/components/Icons";
 export default function InitializationPage() {
   const router = useRouter();
 
+  const [currentStep, setCurrentStep] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [preloading, setPreloading] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [error, setError] = useState("");
+
+  // Listen for PWA installation prompt
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (e) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+
+    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    };
+  }, []);
+
+  const handleInstallApp = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      console.log('User accepted the install prompt');
+    }
+    setDeferredPrompt(null);
+  };
+
   // Check for existing session on mount
   useEffect(() => {
     const checkSession = async () => {
@@ -21,7 +51,17 @@ export default function InitializationPage() {
           if (config && config.deviceId) {
             // Session exists, redirect based on status
             if (config.status === "ACTIVE") {
-              router.replace("/dashboard");
+              // Trigger Pre-caching with UI feedback
+              setPreloading(true);
+              const { triggerPrecaching } = await import("./utils/precache");
+              await triggerPrecaching();
+              
+              const delay = deferredPrompt ? 5000 : 1500; // Longer delay if install is available
+              setTimeout(() => {
+                if (!deferredPrompt) {
+                   router.replace("/dashboard");
+                }
+              }, delay);
             } else {
               router.replace("/waiting-approval");
             }
@@ -37,11 +77,7 @@ export default function InitializationPage() {
     };
 
     checkSession();
-  }, [router]);
-
-  const [currentStep, setCurrentStep] = useState(1);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  }, [router, deferredPrompt]);
 
   const [formData, setFormData] = useState({
     businessName: "",
@@ -134,8 +170,17 @@ export default function InitializationPage() {
           // Set lightweight session flag
           localStorage.setItem("app_session", "active");
 
-          // Immediate Redirect
-          router.replace("/dashboard");
+          // Precache and Feedback
+          setPreloading(true);
+          const { triggerPrecaching } = await import("./utils/precache");
+          await triggerPrecaching();
+
+          // Redirect
+          setTimeout(() => {
+            if (!deferredPrompt) {
+              router.replace("/dashboard");
+            }
+          }, 2000);
           return;
         }
 
@@ -635,7 +680,7 @@ export default function InitializationPage() {
                         businessData: {
                           email: restoreData.email,
                           phone: restoreData.phone,
-                          restorePassword: restoreData.password, // Send password
+                          restorePassword: restoreData.password,
                           businessName: "Restore",
                           ownerName: "Restore",
                           plan: "Restore",
@@ -646,9 +691,6 @@ export default function InitializationPage() {
                     const result = await response.json();
 
                     if (result.restored && result.licenseToken) {
-                      console.log("Restored!");
-                      console.log(result.data);
-                      console.log(result.licenseToken);
                       const baseConfig = {
                         businessData: result.data.businessData,
                         deviceId: result.data.deviceId,
@@ -656,40 +698,88 @@ export default function InitializationPage() {
                         status: "ACTIVE",
                         id: "config",
                       };
-                      // Save to IndexedDB (source of truth)
-                      const { createSecureConfig } = await import(
-                        "./utils/security"
-                      );
+                      const { createSecureConfig } = await import("./utils/security");
                       const secureConfig = await createSecureConfig(baseConfig);
-
                       const { saveConfig } = await import("./utils/db");
                       await saveConfig(secureConfig);
 
-                      // Set lightweight session flag
                       localStorage.setItem("app_session", "active");
-                      router.replace("/dashboard");
+                      setPreloading(true);
+                      setShowRestore(false);
+                      const { triggerPrecaching } = await import("./utils/precache");
+                      await triggerPrecaching();
+
+                      setTimeout(() => {
+                        if (!deferredPrompt) {
+                          router.replace("/dashboard");
+                        }
+                      }, 2000);
                     } else {
                       if (!response.ok) throw new Error(result.message);
                       setError("لم يتم العثور على اشتراك نشط بهذه البيانات.");
                     }
                   } catch (e) {
-                    console.error(e);
                     setError("فشل الاستعادة. تأكد من صحة البيانات.");
                   } finally {
                     setLoading(false);
                   }
                 }}
-                disabled={
-                  loading ||
-                  !restoreData.email ||
-                  !restoreData.phone ||
-                  !restoreData.password
-                }
+                disabled={loading || !restoreData.email || !restoreData.phone || !restoreData.password}
                 className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-primary/25 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? "جاري البحث..." : "استعادة"}
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Preloading Overlay */}
+      {preloading && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md animate-fade-in" dir="rtl">
+          <div className="flex flex-col items-center text-center space-y-6 max-w-sm px-6">
+            <div className="relative">
+              <div className="w-24 h-24 border-4 border-primary/20 rounded-full animate-spin border-t-primary" />
+              <div className="absolute inset-0 flex items-center justify-center">
+                <Icons.Check className="w-10 h-10 text-primary animate-pulse" />
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold text-white">تم تسجيل الدخول بنجاح!</h2>
+              <p className="text-gray-400 text-sm leading-relaxed">
+                جاري تحضير التطبيق للعمل بدون اتصال بالإنترنت... 
+                <span className="block mt-1">يرجى الانتظار لحظات.</span>
+              </p>
+            </div>
+
+            {/* Install Prompt Section */}
+            {deferredPrompt && (
+              <div className="w-full space-y-4 animate-scale-in">
+                <div className="p-4 bg-primary/10 border border-primary/20 rounded-2xl">
+                  <p className="text-xs text-primary mb-3 font-bold">💡 نصيحة للوصول السريع</p>
+                  <button
+                    onClick={handleInstallApp}
+                    className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2 active:scale-95"
+                  >
+                    <Icons.Download className="w-5 h-5" />
+                    تثبيت التطبيق على الجهاز
+                  </button>
+                  <button 
+                    onClick={() => router.replace("/dashboard")}
+                    className="w-full mt-2 text-xs text-gray-500 hover:text-gray-300 transition-colors py-2"
+                  >
+                    تجاوز والمتابعة للوحة التحكم
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {!deferredPrompt && (
+              <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                <div className="h-full bg-primary animate-[loading-progress_2s_ease-in-out_infinite]" />
+              </div>
+            )}
           </div>
         </div>
       )}

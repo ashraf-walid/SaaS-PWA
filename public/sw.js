@@ -124,3 +124,29 @@ self.addEventListener("fetch", (event) => {
     })()
   );
 });
+
+/**
+ * MESSAGE
+ * Handle manual caching requests from the UI.
+ */
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "CACHE_URLS") {
+    const urlsToCache = event.data.payload || [];
+    event.waitUntil(
+      caches.open(CACHE_NAME).then((cache) => {
+        return Promise.all(
+          urlsToCache.map(async (url) => {
+            try {
+              const response = await fetch(url);
+              if (response.ok) {
+                await cache.put(url, response);
+              }
+            } catch (err) {
+              console.warn(`Failed to precache ${url}:`, err);
+            }
+          })
+        );
+      })
+    );
+  }
+});
