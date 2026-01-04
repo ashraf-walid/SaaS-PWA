@@ -1,5 +1,4 @@
-// src/app/dashboard/purchases/new/page.jsx
-
+import { Suspense } from 'react';
 import AddPurchase from '@/app/features/purchases/AddPurchase';
 import DashboardLayout from '@/app/components/DashboardLayout';
 
@@ -11,7 +10,9 @@ export const metadata = {
 export default function NewPurchasePage() {
   return (
     <DashboardLayout>
-      <AddPurchase />
+      <Suspense fallback={null}>
+        <AddPurchase />
+      </Suspense>
     </DashboardLayout>
   );
 }

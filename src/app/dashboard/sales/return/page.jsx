@@ -1,9 +1,10 @@
-// src/app/dashboard/sales/return/page.jsx
-
-'use client';
-
+import { Suspense } from 'react';
 import SaleReturn from "@/app/features/sales/SaleReturn";
 
 export default function SaleReturnPage() {
-  return <SaleReturn />;
+  return (
+    <Suspense fallback={null}>
+      <SaleReturn />
+    </Suspense>
+  );
 }

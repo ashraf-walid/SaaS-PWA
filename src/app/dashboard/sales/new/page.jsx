@@ -1,5 +1,4 @@
-// src/app/dashboard/sales/new/page.jsx
-
+import { Suspense } from 'react';
 import AddSale from '@/app/features/sales/AddSale';
 import DashboardLayout from '@/app/components/DashboardLayout';
 
@@ -11,7 +10,9 @@ export const metadata = {
 export default function NewSalePage() {
   return (
     <DashboardLayout>
-      <AddSale />
+      <Suspense fallback={null}>
+        <AddSale />
+      </Suspense>
     </DashboardLayout>
   );
 }
