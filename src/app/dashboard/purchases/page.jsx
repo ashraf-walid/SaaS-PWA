@@ -5,7 +5,6 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Icons from '@/components/Icons';
-import DashboardLayout from '@/app/components/DashboardLayout';
 import { getPurchases } from '@/app/core/services/purchase.service';
 
 export default function PurchasesPage() {
@@ -27,7 +26,6 @@ export default function PurchasesPage() {
   }, []);
 
   return (
-    <DashboardLayout>
       <div className="max-w-7xl mx-auto" dir="rtl">
         <div className="flex items-center justify-between mb-10">
           <div className="animate-fade-in">
@@ -140,6 +138,5 @@ export default function PurchasesPage() {
           </div>
         )}
       </div>
-    </DashboardLayout>
   );
 }

@@ -9,7 +9,6 @@ import { getSuppliers } from "@/app/core/services/supplier.service";
 import { getItems } from "@/app/core/services/item.service";
 import { getLocations } from "@/app/core/services/location.service";
 import { getStock } from "@/app/core/services/stock.service";
-import DashboardLayout from '@/app/components/DashboardLayout';
 
 export default function PurchaseReturn() {
     const router = useRouter();
@@ -257,16 +256,13 @@ export default function PurchaseReturn() {
     };
 
     if (isLoading) return (
-        <DashboardLayout>
             <div className="flex flex-col items-center justify-center min-h-[400px] text-gray-400">
                 <Icons.RefreshCw className="w-10 h-10 animate-spin mb-4 text-primary" />
                 <p>تحميل البيانات...</p>
             </div>
-        </DashboardLayout>
     );
 
     return (
-        <DashboardLayout>
             <div className="max-w-6xl mx-auto pb-24" dir="rtl">
                 {/* Header Area */}
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-10">
@@ -517,6 +513,5 @@ export default function PurchaseReturn() {
                     </div>
                 </form>
             </div>
-        </DashboardLayout>
     );
 }

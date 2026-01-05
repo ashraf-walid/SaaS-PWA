@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Icons from '@/components/Icons';
-import DashboardLayout from '@/app/components/DashboardLayout';
 import { getSuppliers } from '@/app/core/services/supplier.service';
 import { addSupplierPayment } from '@/app/core/services/supplierPayment.service';
 
@@ -111,16 +110,13 @@ export default function GeneralSupplierPaymentPage() {
 
     if (loading) {
         return (
-            <DashboardLayout>
                 <div className="flex items-center justify-center min-h-[400px]">
                     <Icons.RefreshCw className="w-10 h-10 animate-spin text-primary/50" />
                 </div>
-            </DashboardLayout>
         );
     }
 
     return (
-        <DashboardLayout>
             <div className="max-w-4xl mx-auto space-y-6" dir="rtl">
                 {/* Header */}
                 <div className="flex items-center gap-4 mb-8">
@@ -354,6 +350,5 @@ export default function GeneralSupplierPaymentPage() {
                     </div>
                 </div>
             </div>
-        </DashboardLayout>
     );
 }

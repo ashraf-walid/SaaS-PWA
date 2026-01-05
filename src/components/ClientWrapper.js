@@ -10,20 +10,17 @@ export default function ClientWrapper({ children }) {
 
     useEffect(() => {
       if ("serviceWorker" in navigator) {
-        if (process.env.NODE_ENV === "production") {
-          // Use a versioned URL to force the browser to fetch the new SW file
-          // bypassing any HTTP cache for the script itself.
-          navigator.serviceWorker
-            .register("/sw.js?v=1.0.9")
-            .then((registration) => {
-              console.log("✅ Service Worker Registered");
-
-              // Check for updates immediately
-              registration.update();
-            })
-            .catch((error) => {
-              console.log("ERROR", error);
-            });
+        // Register the Service Worker
+        navigator.serviceWorker
+          .register("/sw.js?v=1.1.0")
+          .then((registration) => {
+            console.log("✅ Service Worker Registered");
+            // Check for updates
+            registration.update();
+          })
+          .catch((error) => {
+            console.warn("❌ Service Worker registration failed:", error);
+          });
 
           // Reload the page when the new Service Worker takes control
           
@@ -35,18 +32,16 @@ export default function ClientWrapper({ children }) {
           //   }
           // });
 
-          // Listen for update notifications from service worker
-          navigator.serviceWorker.addEventListener("message", (event) => {
-            if (event.data?.type === "SW_UPDATE_AVAILABLE") {
-              setUpdateAvailable(true);
-              setUpdateInfo(event.data);
-            }
-          });
-        } else {
-          navigator.serviceWorker.getRegistrations().then((regs) => {
-            regs.forEach((reg) => reg.unregister());
-          });
-        }
+        // Listen for update notifications from service worker
+        const handleMessage = (event) => {
+          if (event.data?.type === "SW_UPDATE_AVAILABLE") {
+            setUpdateAvailable(true);
+            setUpdateInfo(event.data);
+          }
+        };
+
+        navigator.serviceWorker.addEventListener("message", handleMessage);
+        return () => navigator.serviceWorker.removeEventListener("message", handleMessage);
       }
     }, []);
 
