@@ -3,7 +3,6 @@
 import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Icons from '@/components/Icons';
-import DashboardLayout from '@/app/components/DashboardLayout';
 import { getCustomerById } from '@/app/core/services/customer.service';
 import { validateCustomerPayment } from '@/app/core/validators/customerPayment.validator';
 import { addCustomerPayment } from '@/app/core/services/customerPayment.service';
@@ -92,11 +91,9 @@ export default function CustomerPaymentPage({ params }) {
 
     if (loading) {
         return (
-            <DashboardLayout>
                 <div className="flex items-center justify-center min-h-[400px]">
                     <Icons.RefreshCw className="w-10 h-10 animate-spin text-primary/50" />
                 </div>
-            </DashboardLayout>
         );
     }
 
@@ -109,7 +106,7 @@ export default function CustomerPaymentPage({ params }) {
     // Note: Assuming standard debit behavior for Customer. Positive Balance = Debt.
 
     return (
-        <DashboardLayout>
+        <>
             <div className="max-w-4xl mx-auto space-y-6" dir="rtl">
                 {/* Header */}
                 <div className="flex items-center gap-4 mb-8">
@@ -306,6 +303,6 @@ export default function CustomerPaymentPage({ params }) {
                     </div>
                 </div>
             </div>
-        </DashboardLayout>
+        </>
     );
 }

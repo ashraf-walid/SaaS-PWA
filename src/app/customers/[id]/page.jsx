@@ -6,15 +6,16 @@ import Icons from '@/components/Icons';
 import DashboardLayout from '@/app/components/DashboardLayout';
 import { getCustomerById } from '@/app/core/services/customer.service';
 import { getSales } from '@/app/core/services/sale.service';
+import { getCustomerPaymentsByCustomerId } from '@/app/core/services/customerPayment.service';
 import Link from 'next/link';
 
 export default function CustomerTransactionsPage({ params }) {
     const { id: customerId } = use(params);
     const router = useRouter();
     const [customer, setCustomer] = useState(null);
-    const [transactions, setTransactions] = useState([]);
+    const [history, setHistory] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [expandedSaleId, setExpandedSaleId] = useState(null);
+    const [expandedItemId, setExpandedItemId] = useState(null);
     const [stats, setStats] = useState({
         totalSales: 0,
         totalPaid: 0,
@@ -25,9 +26,10 @@ export default function CustomerTransactionsPage({ params }) {
         const loadData = async () => {
             setLoading(true);
             try {
-                const [custData, allSales] = await Promise.all([
+                const [custData, allSales, allPayments] = await Promise.all([
                     getCustomerById(customerId),
-                    getSales()
+                    getSales(),
+                    getCustomerPaymentsByCustomerId(customerId)
                 ]);
 
                 if (!custData) {
@@ -39,20 +41,50 @@ export default function CustomerTransactionsPage({ params }) {
 
                 // Filter sales for this customer
                 const customerSales = allSales
-                    .filter(sale => sale.customerId === customerId)
-                    .sort((a, b) => b.createdAt - a.createdAt);
+                    .filter(sale => sale.customerId === customerId);
 
-                setTransactions(customerSales);
+                // Create Unified History
+                const unifiedHistory = [
+                    ...customerSales.map(s => ({
+                        id: s.id,
+                        type: 'SALE',
+                        date: s.invoiceDate || s.createdAt,
+                        amount: s.grandTotal,
+                        paid: s.paidAmount,
+                        remaining: s.remainingAmount,
+                        reference: `#${s.invoiceNumber}`,
+                        status: s.status,
+                        raw: s
+                    })),
+                    ...allPayments.map(p => ({
+                        id: p.id,
+                        type: 'COLLECTION',
+                        date: p.paymentDate || p.createdAt,
+                        amount: p.amount,
+                        paid: p.amount,
+                        remaining: 0,
+                        reference: p.paymentMethod === 'BANK_TRANSFER' ? 'تحويل بنكي' :
+                            p.paymentMethod === 'CHECK' ? 'شيك' : 'تحصيل نقدي',
+                        status: 'COMPLETED',
+                        raw: p
+                    }))
+                ].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                setHistory(unifiedHistory);
 
                 // Calculate stats
-                const totals = customerSales.reduce((acc, sale) => {
-                    acc.totalSales += (sale.grandTotal || 0);
-                    acc.totalPaid += (sale.paidAmount || 0);
-                    acc.totalRemaining += (sale.remainingAmount || 0);
-                    return acc;
-                }, { totalSales: 0, totalPaid: 0, totalRemaining: 0 });
+                const totalSales = customerSales.reduce((sum, s) => sum + (s.grandTotal || 0), 0);
+                const paidOnInvoices = customerSales.reduce((sum, s) => sum + (s.paidAmount || 0), 0);
+                const directCollectionsTotal = allPayments.reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
 
-                setStats(totals);
+                const totalPaid = paidOnInvoices + directCollectionsTotal;
+                const totalRemaining = totalSales - totalPaid;
+
+                setStats({
+                    totalSales,
+                    totalPaid,
+                    totalRemaining: totalRemaining > 0 ? totalRemaining : 0
+                });
 
             } catch (err) {
                 console.error("Load Error:", err);
@@ -82,8 +114,8 @@ export default function CustomerTransactionsPage({ params }) {
             ? { text: `${customer.currentBalance.toLocaleString()} EGP`, color: 'text-red-400', label: 'مدين (عليه)' }
             : { text: `${customer.currentBalance.toLocaleString()} EGP`, color: 'text-green-400', label: 'دائن (له)' };
 
-    const toggleSale = (id) => {
-        setExpandedSaleId(prev => prev === id ? null : id);
+    const toggleItem = (id) => {
+        setExpandedItemId(prev => prev === id ? null : id);
     };
 
     return (
@@ -179,71 +211,87 @@ export default function CustomerTransactionsPage({ params }) {
                             <table className="w-full text-right border-collapse">
                                 <thead className="bg-black/40 border-b border-white/10">
                                     <tr>
-                                        <th className="px-6 py-4 text-sm font-bold text-gray-300">رقم الفاتورة</th>
                                         <th className="px-6 py-4 text-sm font-bold text-gray-300">التاريخ</th>
-                                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">الإجمالي</th>
-                                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">المدفوع</th>
-                                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">المتبقي</th>
+                                        <th className="px-6 py-4 text-sm font-bold text-gray-300">نوع الحركة</th>
+                                        <th className="px-6 py-4 text-sm font-bold text-gray-300">المرجع / التفاصيل</th>
+                                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">المبلغ</th>
                                         <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">الحالة</th>
                                         <th className="px-6 py-4"></th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-white/5">
-                                    {transactions.length === 0 ? (
+                                    {history.length === 0 ? (
                                         <tr>
-                                            <td colSpan="7" className="px-6 py-20 text-center text-gray-500">
-                                                لا توجد فواتير مسجلة لهذا العميل بعد.
+                                            <td colSpan="6" className="px-6 py-20 text-center text-gray-500">
+                                                لا توجد معاملات مسجلة لهذا العميل بعد.
                                             </td>
                                         </tr>
                                     ) : (
-                                        transactions.map((sale) => {
-                                            const isExpanded = expandedSaleId === sale.id;
-                                            const hasItems = sale.items && sale.items.length > 0;
-                                            const hasDiscount = sale.discount && sale.discount > 0;
-                                            const hasTax = sale.tax && sale.tax > 0;
+                                        history.map((item) => {
+                                            const isExpanded = expandedItemId === item.id;
+                                            const isSale = item.type === 'SALE';
+                                            const sale = item.raw;
+                                            const hasItems = isSale && sale.items && sale.items.length > 0;
+                                            const hasDiscount = isSale && sale.discount && sale.discount > 0;
+                                            const hasTax = isSale && sale.tax && sale.tax > 0;
 
                                             return (
-                                                <Fragment key={sale.id}>
+                                                <Fragment key={`${item.type}-${item.id}`}>
                                                     <tr
-                                                        onClick={() => toggleSale(sale.id)}
-                                                        className={`hover:bg-white/5 transition-all duration-200 cursor-pointer border-l-4 ${isExpanded ? 'bg-white/5 border-primary shadow-lg' : 'border-transparent'
+                                                        onClick={() => item.type === 'SALE' && toggleItem(item.id)}
+                                                        className={`hover:bg-white/5 transition-all duration-200 ${item.type === 'SALE' ? 'cursor-pointer' : ''} border-l-4 ${isExpanded ? 'bg-white/5 border-primary shadow-lg' : 'border-transparent'
                                                             }`}
                                                     >
-                                                        <td className="px-6 py-4">
-                                                            <span className="font-mono text-sm font-bold text-white">
-                                                                #{sale.invoiceNumber}
-                                                            </span>
-                                                        </td>
                                                         <td className="px-6 py-4 text-sm text-gray-400">
-                                                            {new Date(sale.createdAt).toLocaleDateString('ar-EG')}
+                                                            {new Date(item.date).toLocaleDateString('ar-EG')}
+                                                        </td>
+                                                        <td className="px-6 py-4">
+                                                            <div className="flex items-center gap-2">
+                                                                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isSale ? 'bg-blue-500/10 text-blue-400' : 'bg-green-500/10 text-green-400'
+                                                                    }`}>
+                                                                    {isSale ? <Icons.Receipt className="w-4 h-4" /> : <Icons.Banknote className="w-4 h-4" />}
+                                                                </div>
+                                                                <span className={`text-sm font-bold ${isSale ? 'text-blue-100' : 'text-green-100'
+                                                                    }`}>
+                                                                    {isSale ? 'فاتورة مبيعات' : 'سند تحصيل'}
+                                                                </span>
+                                                            </div>
+                                                        </td>
+                                                        <td className="px-6 py-4">
+                                                            {isSale ? (
+                                                                <span className="font-mono text-sm font-bold text-white">
+                                                                    {item.reference}
+                                                                </span>
+                                                            ) : (
+                                                                <span className="font-mono text-sm text-gray-300">{item.reference}</span>
+                                                            )}
                                                         </td>
                                                         <td className="px-6 py-4 text-center font-mono font-bold text-white">
-                                                            {(sale.grandTotal || 0).toLocaleString()}
-                                                        </td>
-                                                        <td className="px-6 py-4 text-center font-mono text-green-400/80">
-                                                            {(sale.paidAmount || 0).toLocaleString()}
-                                                        </td>
-                                                        <td className="px-6 py-4 text-center font-mono text-red-400/80">
-                                                            {(sale.remainingAmount || 0).toLocaleString()}
+                                                            {item.amount.toLocaleString()}
+                                                            <span className="text-[10px] text-gray-500 mr-1">{isSale ? 'عليه' : 'منه'}</span>
                                                         </td>
                                                         <td className="px-6 py-4 text-center">
-                                                            <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${sale.status === 'PAID' ? 'bg-green-500/10 text-green-400' :
-                                                                sale.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-400' :
+                                                            <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${item.status === 'PAID' || item.status === 'COMPLETED' ? 'bg-green-500/10 text-green-400' :
+                                                                item.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-400' :
                                                                     'bg-red-500/10 text-red-400'
                                                                 }`}>
-                                                                {sale.status === 'PAID' ? 'مكتمل' : sale.status === 'PARTIAL' ? 'جزئي' : 'مفتوح'}
+                                                                {item.status === 'PAID' ? 'مكتمل' :
+                                                                    item.status === 'COMPLETED' ? 'ناجح' :
+                                                                        item.status === 'PARTIAL' ? 'جزئي' : 'مفتوح'}
                                                             </span>
                                                         </td>
                                                         <td className="px-6 py-4 text-left">
-                                                            <Icons.ChevronLeft
-                                                                className={`w-5 h-5 text-gray-500 transition-transform duration-200 ${isExpanded ? '-rotate-90 text-primary' : ''
-                                                                    }`}
-                                                            />
+                                                            {isSale && (
+                                                                <Icons.ChevronLeft
+                                                                    className={`w-5 h-5 text-gray-500 transition-transform duration-200 ${isExpanded ? '-rotate-90 text-primary' : ''
+                                                                        }`}
+                                                                />
+                                                            )}
                                                         </td>
                                                     </tr>
 
-                                                    {/* Expanded Details Row */}
-                                                    {isExpanded && (
+                                                    {/* Expanded Details Row (For Sales Only) */}
+                                                    {isExpanded && isSale && (
                                                         <tr className="bg-black/20">
                                                             <td colSpan="7" className="p-0 overflow-hidden">
                                                                 <div

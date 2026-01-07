@@ -9,10 +9,15 @@ export default function ClientWrapper({ children }) {
     const [updateInfo, setUpdateInfo] = useState(null);
 
     useEffect(() => {
+      // Don't register service worker in development
+      if (process.env.NODE_ENV === "development") {
+        return;
+      }
+
       if ("serviceWorker" in navigator) {
         // Register the Service Worker
         navigator.serviceWorker
-          .register("/sw.js?v=1.1.0")
+          .register("/sw.js?v=1.1.1")
           .then((registration) => {
             console.log("✅ Service Worker Registered");
             // Check for updates
@@ -23,14 +28,13 @@ export default function ClientWrapper({ children }) {
           });
 
           // Reload the page when the new Service Worker takes control
-          
-          // let refreshing = false;
-          // navigator.serviceWorker.addEventListener("controllerchange", () => {
-          //   if (!refreshing) {
-          //     refreshing = true;
-          //     window.location.reload();
-          //   }
-          // });
+          let refreshing = false;
+          navigator.serviceWorker.addEventListener("controllerchange", () => {
+            if (!refreshing) {
+              refreshing = true;
+              window.location.reload();
+            }
+          });
 
         // Listen for update notifications from service worker
         const handleMessage = (event) => {

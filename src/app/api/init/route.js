@@ -85,24 +85,36 @@ export async function POST(req) {
         }
 
         // 4. Generate Unique Device ID Server-Side
-        // The system generates a unique ID every time to ensure fresh registration.
         const deviceId = crypto.randomUUID();
 
-        // 5. Create Subscription
+        // 5. Forward request to Admin Panel for centralized management
+        const ADMIN_PANEL_URL = process.env.ADMIN_PANEL_URL || 'http://localhost:3001';
+        try {
+            const adminResponse = await fetch(`${ADMIN_PANEL_URL}/api/init`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ businessData, deviceId })
+            });
+
+            if (adminResponse.ok) {
+                const adminResult = await adminResponse.json();
+                return NextResponse.json(adminResult);
+            }
+        } catch (fetchError) {
+            console.error('Failed to connect to Admin Panel:', fetchError);
+        }
+
+        // 6. Fallback: Create Local Subscription (PENDING) if Admin Panel is down
         const subscription = await Subscription.create({
             deviceId,
             businessData: {
-                businessName,
-                currency: 'EGP',
-                ownerName,
-                email,
-                phone,
-                plan
+                ...businessData,
+                currency: 'EGP'
             },
             status: 'PENDING_APPROVAL'
         });
 
-        return NextResponse.json({ success: true, data: subscription }, { status: 201 });
+        return NextResponse.json({ success: true, data: subscription, message: 'Connected to local fallback' }, { status: 201 });
 
     } catch (error) {
         console.error('Initialization API Error:', error);

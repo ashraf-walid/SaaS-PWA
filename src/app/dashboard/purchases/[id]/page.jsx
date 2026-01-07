@@ -3,7 +3,6 @@
 import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Icons from '@/components/Icons';
-import DashboardLayout from '@/app/components/DashboardLayout';
 import { getPurchaseById } from '@/app/core/services/purchase.service';
 import { getLocations } from '@/app/core/services/location.service';
 
@@ -35,27 +34,23 @@ export default function PurchaseDetailsPage({ params }) {
 
     if (isLoading) {
         return (
-            <DashboardLayout>
-                <div className="flex items-center justify-center min-h-[400px]">
-                    <Icons.RefreshCw className="w-10 h-10 animate-spin text-primary/50" />
-                </div>
-            </DashboardLayout>
+            <div className="flex items-center justify-center min-h-[400px]">
+                <Icons.RefreshCw className="w-10 h-10 animate-spin text-primary/50" />
+            </div>
         );
     }
 
     if (!purchase) {
         return (
-            <DashboardLayout>
-                <div className="text-center py-20">
-                    <h2 className="text-2xl font-bold text-white mb-4">الفاتورة غير موجودة</h2>
-                    <button onClick={() => router.back()} className="text-primary hover:underline">العودة للخلف</button>
-                </div>
-            </DashboardLayout>
+            <div className="text-center py-20">
+                <h2 className="text-2xl font-bold text-white mb-4">الفاتورة غير موجودة</h2>
+                <button onClick={() => router.back()} className="text-primary hover:underline">العودة للخلف</button>
+            </div>
         );
     }
 
     return (
-        <DashboardLayout>
+        <>
             <div className="max-w-4xl mx-auto space-y-8 animate-fade-in" dir="rtl">
                 {/* Header Actions */}
                 <div className="flex items-center justify-between no-print">
@@ -205,6 +200,6 @@ export default function PurchaseDetailsPage({ params }) {
                     nav { display: none !important; }
                 }
             `}</style>
-        </DashboardLayout>
+        </>
     );
 }

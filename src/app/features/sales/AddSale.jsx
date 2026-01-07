@@ -76,9 +76,9 @@ export default function AddSale() {
           const stock = await getStock(item.id, locId);
           return {
             ...item,
-            quantity: stock.quantity,
-            sellPrice: stock.sellPrice,
-            costPrice: stock.costPrice
+            quantity: stock.quantity || 0,
+            sellPrice: Number((stock.sellPrice || 0).toFixed(2)),
+            costPrice: Number((stock.costPrice || 0).toFixed(2))
           };
         }));
 
@@ -102,9 +102,9 @@ export default function AddSale() {
         const stock = await getStock(item.id, formData.locationId);
         return {
           ...item,
-          quantity: stock.quantity,
-          sellPrice: stock.sellPrice,
-          costPrice: stock.costPrice
+          quantity: stock.quantity || 0,
+          sellPrice: Number((stock.sellPrice || 0).toFixed(2)),
+          costPrice: Number((stock.costPrice || 0).toFixed(2))
         };
       }));
       setAvailableItems(itemsWithStock.filter(i => i.isActive));
@@ -115,7 +115,7 @@ export default function AddSale() {
   // Derived Financials
   const stats = useMemo(() => {
     const subTotal = formData.items.reduce((sum, item) => sum + (parseFloat(item.total) || 0), 0);
-    const grandTotal = subTotal - (parseFloat(formData.discount) || 0) + (parseFloat(formData.tax) || 0);
+    const grandTotal = Number((subTotal - (parseFloat(formData.discount) || 0) + (parseFloat(formData.tax) || 0)).toFixed(2));
     const paid = parseFloat(formData.paidAmount) || 0;
 
     let status = "OPEN";
@@ -155,7 +155,7 @@ export default function AddSale() {
         // If sellPrice is missing/zero, set to Cost * 1.10
         let effectivePrice = selected.sellPrice || 0;
         if (effectivePrice <= 0 && item.costPriceSnapshot > 0) {
-          effectivePrice = item.costPriceSnapshot * 1.10;
+          effectivePrice = Math.round(item.costPriceSnapshot * 1.10 * 100) / 100;
         }
         item.unitPrice = effectivePrice;
       }
@@ -164,9 +164,12 @@ export default function AddSale() {
     }
 
     // Recalculate Row
-    const qty = parseFloat(item.quantity) || 0;
-    const price = parseFloat(item.unitPrice) || 0;
-    item.total = qty * price;
+    const qty = Math.round(parseFloat(item.quantity || 0) * 1000) / 1000;
+    const price = Math.round(parseFloat(item.unitPrice || 0) * 100) / 100;
+
+    item.quantity = qty;
+    item.unitPrice = price;
+    item.total = Math.round(qty * price * 100) / 100;
 
     newItems[index] = item;
     setFormData(prev => ({ ...prev, items: newItems }));
@@ -408,6 +411,7 @@ export default function AddSale() {
                       <td className="px-4 py-5">
                         <input
                           type="number"
+                          step="0.01"
                           className="w-full bg-white/5 rounded-lg px-3 py-2 text-center text-white font-mono font-bold focus:ring-1 focus:ring-primary outline-none"
                           value={item.unitPrice}
                           onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}

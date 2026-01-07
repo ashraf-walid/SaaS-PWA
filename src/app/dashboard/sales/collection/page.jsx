@@ -139,7 +139,7 @@ export default function GeneralCollectionPage() {
                                     value={selectedCustomerId}
                                     onChange={(e) => setSelectedCustomerId(e.target.value)}
                                 >
-                                    <option value="">-- اختر عميل --</option>
+                                    <option value="">اختر عميل</option>
                                     {customers.map(c => (
                                         <option key={c.id} value={c.id}>{c.name}</option>
                                     ))}
