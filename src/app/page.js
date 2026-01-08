@@ -33,10 +33,28 @@ export default function InitializationPage() {
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
     if (outcome === 'accepted') {
-      console.log('User accepted the install prompt');
+      console.log('✅ User accepted the install prompt');
     }
     setDeferredPrompt(null);
   };
+
+  // Centralized redirection logic
+  useEffect(() => {
+    if (!preloading) return;
+
+    // If no prompt, redirect faster. If prompt exists, give user time to see it.
+    const delay = deferredPrompt ? 8000 : 2000;
+
+    const timer = setTimeout(() => {
+      // Only auto-redirect if the prompt wasn't accepted/dismissed 
+      // or if it was never there to begin with.
+      if (!deferredPrompt) {
+        router.replace("/dashboard");
+      }
+    }, delay);
+
+    return () => clearTimeout(timer);
+  }, [preloading, deferredPrompt, router]);
 
   // Check for existing session on mount
   useEffect(() => {
@@ -55,13 +73,6 @@ export default function InitializationPage() {
               setPreloading(true);
               const { triggerPrecaching } = await import("./utils/precache");
               await triggerPrecaching();
-              
-              const delay = deferredPrompt ? 5000 : 1500; // Longer delay if install is available
-              setTimeout(() => {
-                if (!deferredPrompt) {
-                   router.replace("/dashboard");
-                }
-              }, delay);
             } else {
               router.replace("/waiting-approval");
             }
@@ -77,7 +88,7 @@ export default function InitializationPage() {
     };
 
     checkSession();
-  }, [router, deferredPrompt]);
+  }, [router]);
 
   const [formData, setFormData] = useState({
     businessName: "",
@@ -174,13 +185,6 @@ export default function InitializationPage() {
           setPreloading(true);
           const { triggerPrecaching } = await import("./utils/precache");
           await triggerPrecaching();
-
-          // Redirect
-          setTimeout(() => {
-            if (!deferredPrompt) {
-              router.replace("/dashboard");
-            }
-          }, 2000);
           return;
         }
 
@@ -213,20 +217,20 @@ export default function InitializationPage() {
 
   return (
     <div
-      className="min-h-screen w-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gray-900 via-[#0a0a0a] to-black text-white flex items-center justify-center p-4 sm:p-8"
+      className="min-h-screen w-full bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-gray-900 via-[#0a0a0a] to-black text-white flex items-center justify-center p-4 sm:p-8"
       dir="rtl"
     >
       {/* Background Ambience */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] right-[20%] w-[500px] h-[500px] bg-primary/20 rounded-full blur-[120px] mix-blend-screen" />
-        <div className="absolute bottom-[-10%] left-[20%] w-[400px] h-[400px] bg-blue-600/10 rounded-full blur-[100px] mix-blend-screen" />
+        <div className="absolute top-[-10%] right-[20%] w-125 h-125 bg-primary/20 rounded-full blur-[120px] mix-blend-screen" />
+        <div className="absolute bottom-[-10%] left-[20%] w-100 h-100 bg-blue-600/10 rounded-full blur-[100px] mix-blend-screen" />
       </div>
 
       <div className="relative w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 z-10">
         {/* Right Panel (now visual left in code but right in RTL screen): Progress & Info */}
         <div className="lg:col-span-4 flex flex-col justify-between space-y-8 animate-fade-in order-1 lg:order-1">
           <div>
-            <h1 className="text-4xl font-bold tracking-tight mb-2 bg-gradient-to-l from-white to-gray-400 bg-clip-text text-transparent">
+            <h1 className="text-4xl font-bold tracking-tight mb-2 bg-linear-to-l from-white to-gray-400 bg-clip-text text-transparent">
               أهلاً بك
             </h1>
             <p className="text-gray-400 leading-relaxed text-lg">
@@ -245,9 +249,8 @@ export default function InitializationPage() {
               subtitle="هوية الشركة"
             />
             <div
-              className={`w-0.5 h-8 mr-6 transition-colors duration-500 ${
-                currentStep > 1 ? "bg-primary" : "bg-gray-800"
-              }`}
+              className={`w-0.5 h-8 mr-6 transition-colors duration-500 ${currentStep > 1 ? "bg-primary" : "bg-gray-800"
+                }`}
             />
             <StepIndicator
               step={2}
@@ -257,9 +260,8 @@ export default function InitializationPage() {
               subtitle="المسؤول عن الترخيص"
             />
             <div
-              className={`w-0.5 h-8 mr-6 transition-colors duration-500 ${
-                currentStep > 2 ? "bg-primary" : "bg-gray-800"
-              }`}
+              className={`w-0.5 h-8 mr-6 transition-colors duration-500 ${currentStep > 2 ? "bg-primary" : "bg-gray-800"
+                }`}
             />
             <StepIndicator
               step={3}
@@ -269,9 +271,8 @@ export default function InitializationPage() {
               subtitle="اختر الباقة المناسبة"
             />
             <div
-              className={`w-0.5 h-8 mr-6 transition-colors duration-500 ${
-                currentStep > 3 ? "bg-primary" : "bg-gray-800"
-              }`}
+              className={`w-0.5 h-8 mr-6 transition-colors duration-500 ${currentStep > 3 ? "bg-primary" : "bg-gray-800"
+                }`}
             />
             <StepIndicator
               step={4}
@@ -543,11 +544,10 @@ export default function InitializationPage() {
                   type="button"
                   onClick={prevStep}
                   disabled={currentStep === 1 || loading}
-                  className={`px-6 py-2.5 rounded-lg text-base font-medium transition-colors ${
-                    currentStep === 1 || loading
-                      ? "text-gray-600 cursor-not-allowed"
-                      : "text-gray-300 hover:text-white hover:bg-white/5"
-                  }`}
+                  className={`px-6 py-2.5 rounded-lg text-base font-medium transition-colors ${currentStep === 1 || loading
+                    ? "text-gray-600 cursor-not-allowed"
+                    : "text-gray-300 hover:text-white hover:bg-white/5"
+                    }`}
                 >
                   رجوع
                 </button>
@@ -558,17 +558,15 @@ export default function InitializationPage() {
                     onClick={nextStep}
                     disabled={!isStepValid()}
                     className={`group flex items-center gap-2 px-8 py-2.5 rounded-lg text-base font-bold shadow-lg transition-all 
-                      ${
-                        !isStepValid()
-                          ? "bg-gray-800 text-gray-500 cursor-not-allowed shadow-none"
-                          : "bg-primary hover:bg-primary/90 text-white shadow-primary/25 active:scale-95"
+                      ${!isStepValid()
+                        ? "bg-gray-800 text-gray-500 cursor-not-allowed shadow-none"
+                        : "bg-primary hover:bg-primary/90 text-white shadow-primary/25 active:scale-95"
                       }`}
                   >
                     متابعة
                     <Icons.ChevronLeft
-                      className={`w-5 h-5 transition-transform ${
-                        isStepValid() ? "group-hover:-translate-x-1" : ""
-                      }`}
+                      className={`w-5 h-5 transition-transform ${isStepValid() ? "group-hover:-translate-x-1" : ""
+                        }`}
                     />
                   </button>
                 ) : (
@@ -576,11 +574,10 @@ export default function InitializationPage() {
                     type="submit"
                     disabled={!isStepValid() || loading}
                     className={`group flex items-center gap-2 px-8 py-2.5 rounded-lg text-base font-bold cursor-pointer shadow-lg transition-all
-                       ${
-                         !isStepValid() || loading
-                           ? "bg-gray-800 text-gray-500 cursor-not-allowed shadow-none"
-                           : "bg-white text-black hover:bg-gray-100 shadow-white/10 active:scale-95"
-                       }`}
+                       ${!isStepValid() || loading
+                        ? "bg-gray-800 text-gray-500 cursor-not-allowed shadow-none"
+                        : "bg-white text-black hover:bg-gray-100 shadow-white/10 active:scale-95"
+                      }`}
                   >
                     {loading ? "جاري الإرسال..." : "إتمام الإعداد"}
                     {!loading && <Icons.Check className="w-5 h-5" />}
@@ -708,12 +705,6 @@ export default function InitializationPage() {
                       setShowRestore(false);
                       const { triggerPrecaching } = await import("./utils/precache");
                       await triggerPrecaching();
-
-                      setTimeout(() => {
-                        if (!deferredPrompt) {
-                          router.replace("/dashboard");
-                        }
-                      }, 2000);
                     } else {
                       if (!response.ok) throw new Error(result.message);
                       setError("لم يتم العثور على اشتراك نشط بهذه البيانات.");
@@ -744,19 +735,19 @@ export default function InitializationPage() {
                 <Icons.Check className="w-10 h-10 text-primary animate-pulse" />
               </div>
             </div>
-            
+
             <div className="space-y-2">
               <h2 className="text-2xl font-bold text-white">تم تسجيل الدخول بنجاح!</h2>
               <p className="text-gray-400 text-sm leading-relaxed">
-                جاري تحضير التطبيق للعمل بدون اتصال بالإنترنت... 
+                جاري تحضير التطبيق للعمل بدون اتصال بالإنترنت...
                 <span className="block mt-1">يرجى الانتظار لحظات.</span>
               </p>
             </div>
 
-            {/* Install Prompt Section */}
-            {deferredPrompt && (
-              <div className="w-full space-y-4 animate-scale-in">
-                <div className="p-4 bg-primary/10 border border-primary/20 rounded-2xl">
+            {/* Unified Install & Navigation Section */}
+            <div className="w-full space-y-4">
+              {deferredPrompt ? (
+                <div className="p-4 bg-primary/10 border border-primary/20 rounded-2xl animate-scale-in">
                   <p className="text-xs text-primary mb-3 font-bold">💡 نصيحة للوصول السريع</p>
                   <button
                     onClick={handleInstallApp}
@@ -765,21 +756,24 @@ export default function InitializationPage() {
                     <Icons.Download className="w-5 h-5" />
                     تثبيت التطبيق على الجهاز
                   </button>
-                  <button 
-                    onClick={() => router.replace("/dashboard")}
-                    className="w-full mt-2 text-xs text-gray-500 hover:text-gray-300 transition-colors py-2"
-                  >
-                    تجاوز والمتابعة للوحة التحكم
-                  </button>
                 </div>
-              </div>
-            )}
+              ) : (
+                <div className="w-full space-y-3">
+                  <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
+                    <div className="h-full bg-primary animate-[loading-progress_2s_ease-in-out_infinite]" />
+                  </div>
+                  <p className="text-[10px] text-gray-500 text-center animate-pulse">جاري تحضير البيانات المحلية...</p>
+                </div>
+              )}
 
-            {!deferredPrompt && (
-              <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
-                <div className="h-full bg-primary animate-[loading-progress_2s_ease-in-out_infinite]" />
-              </div>
-            )}
+              <button
+                onClick={() => router.replace("/dashboard")}
+                className="w-full text-xs text-gray-400 hover:text-primary transition-all py-2 border border-white/5 rounded-xl hover:bg-white/5 flex items-center justify-center gap-2"
+              >
+                المتابعة للوحة التحكم
+                <Icons.ChevronLeft className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -795,20 +789,18 @@ function StepIndicator({ step, current, icon: Icon, title, subtitle }) {
 
   return (
     <div
-      className={`flex items-center gap-4 transition-opacity duration-300 ${
-        isActive || isCompleted ? "opacity-100" : "opacity-40"
-      }`}
+      className={`flex items-center gap-4 transition-opacity duration-300 ${isActive || isCompleted ? "opacity-100" : "opacity-40"
+        }`}
     >
       <div
         className={`
         relative flex items-center justify-center w-12 h-12 rounded-xl border transition-all duration-300 shrink-0
-        ${
-          isActive
+        ${isActive
             ? "bg-primary/20 border-primary text-primary shadow-[0_0_15px_rgba(124,58,237,0.3)]"
             : isCompleted
-            ? "bg-primary border-primary text-white"
-            : "bg-white/5 border-white/10 text-gray-500"
-        }
+              ? "bg-primary border-primary text-white"
+              : "bg-white/5 border-white/10 text-gray-500"
+          }
       `}
       >
         {isCompleted ? (
@@ -819,9 +811,8 @@ function StepIndicator({ step, current, icon: Icon, title, subtitle }) {
       </div>
       <div>
         <p
-          className={`text-base font-bold transition-colors ${
-            isActive ? "text-white" : "text-gray-300"
-          }`}
+          className={`text-base font-bold transition-colors ${isActive ? "text-white" : "text-gray-300"
+            }`}
         >
           {title}
         </p>
@@ -837,10 +828,9 @@ function PlanCard({ id, title, price, period, badge, selected, onClick }) {
       onClick={onClick}
       className={`
         relative flex items-center justify-between p-5 rounded-xl border cursor-pointer transition-all duration-200 group
-        ${
-          selected
-            ? "bg-primary/10 border-primary shadow-[0_0_0_1px_rgba(124,58,237,1)]"
-            : "bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20"
+        ${selected
+          ? "bg-primary/10 border-primary shadow-[0_0_0_1px_rgba(124,58,237,1)]"
+          : "bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20"
         }
       `}
     >
@@ -848,20 +838,18 @@ function PlanCard({ id, title, price, period, badge, selected, onClick }) {
         <div
           className={`
           w-5 h-5 rounded-full border flex items-center justify-center transition-colors shrink-0
-          ${
-            selected
+          ${selected
               ? "border-primary bg-primary"
               : "border-gray-500 group-hover:border-gray-400"
-          }
+            }
         `}
         >
           {selected && <div className="w-2 h-2 rounded-full bg-white" />}
         </div>
         <div>
           <h3
-            className={`font-bold text-lg ${
-              selected ? "text-primary" : "text-white"
-            }`}
+            className={`font-bold text-lg ${selected ? "text-primary" : "text-white"
+              }`}
           >
             {title}
           </h3>

@@ -88,7 +88,7 @@ export async function POST(req) {
         const deviceId = crypto.randomUUID();
 
         // 5. Forward request to Admin Panel for centralized management
-        const ADMIN_PANEL_URL = process.env.ADMIN_PANEL_URL || 'http://localhost:3001';
+        const ADMIN_PANEL_URL = process.env.ADMIN_PANEL_URL || 'https://admin-panel-for-saa-s.vercel.app/';
         try {
             const adminResponse = await fetch(`${ADMIN_PANEL_URL}/api/init`, {
                 method: 'POST',

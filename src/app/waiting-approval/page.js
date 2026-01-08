@@ -85,11 +85,11 @@ export default function WaitingApprovalPage() {
   }, [router]);
 
   return (
-    <div className="min-h-screen w-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gray-900 via-[#0a0a0a] to-black text-white flex items-center justify-center p-4 sm:p-8" dir="rtl">
+    <div className="min-h-screen w-full bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-gray-900 via-[#0a0a0a] to-black text-white flex items-center justify-center p-4 sm:p-8" dir="rtl">
 
       {/* Background Ambience */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] right-[20%] w-[500px] h-[500px] bg-yellow-500/10 rounded-full blur-[120px] mix-blend-screen" />
+        <div className="absolute top-[-10%] right-[20%] w-125 h-125 bg-yellow-500/10 rounded-full blur-[120px] mix-blend-screen" />
       </div>
 
       <div className="glass-panel p-8 sm:p-12 rounded-2xl max-w-lg w-full text-center space-y-8 animate-fade-in">
@@ -111,7 +111,7 @@ export default function WaitingApprovalPage() {
         </div>
 
         <div className="space-y-3">
-          <h1 className="text-3xl font-bold bg-gradient-to-b from-white to-gray-400 bg-clip-text text-transparent">
+          <h1 className="text-3xl font-bold bg-linear-to-b from-white to-gray-400 bg-clip-text text-transparent">
             {status === 'approved' ? 'تمت الموافقة بنجاح!' : status === 'rejected' ? 'تم رفض الطلب' : 'جاري مراجعة الطلب'}
           </h1>
           <p className="text-gray-400 text-lg leading-relaxed">

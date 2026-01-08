@@ -85,7 +85,7 @@ export default function SalesPage() {
             </thead>
             <tbody className="divide-y divide-white/5">
               {sales.map((sale) => (
-                <tr key={sale.id} className="group hover:bg-white/[0.02] transition-colors">
+                <tr key={sale.id} className="group hover:bg-white/2 transition-colors">
                   <td className="px-8 py-6">
                     <Link href={`/dashboard/sales/${sale.id}`}>
                       <span className="font-mono text-sm font-black text-white group-hover:text-primary transition-colors">{sale.invoiceNumber}</span>
@@ -118,14 +118,14 @@ export default function SalesPage() {
                   <td className="px-8 py-6 text-left">
                     <Link
                       href={`/dashboard/sales/return?saleId=${sale.id}`}
-                      className="w-10 h-10 rounded-xl bg-white/5 hover:bg-red-500/20 text-gray-500 hover:text-red-500 transition-all flex items-center justify-center inline-flex ml-2"
+                      className="w-10 h-10 rounded-xl bg-white/5 hover:bg-red-500/20 text-gray-500 hover:text-red-500 transition-all flex items-center justify-center ml-2"
                       title="إنشاء مرتجع"
                     >
                       <Icons.CornerUpLeft className="w-5 h-5" />
                     </Link>
                     <Link
                       href={`/dashboard/sales/${sale.id}`}
-                      className="w-10 h-10 rounded-xl bg-white/5 hover:bg-primary/20 text-gray-500 hover:text-primary transition-all flex items-center justify-center inline-flex"
+                      className="w-10 h-10 rounded-xl bg-white/5 hover:bg-primary/20 text-gray-500 hover:text-primary transition-all flex items-center justify-center"
                     >
                       <Icons.Eye className="w-5 h-5" />
                     </Link>
