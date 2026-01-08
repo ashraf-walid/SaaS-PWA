@@ -117,14 +117,12 @@ export function verifyLicenseLogic(config) {
     return true;
 }
 
-/**
- * Main function to generate a secure configuration object.
- * Call this when first saving the approved data.
- */
 export async function createSecureConfig(data) {
-    const checksum = await generateChecksum(data);
-    console.log("Checksum: " + checksum);
-    return { ...data, _s: checksum };
+    // Ensure ID is part of the data being hashed to prevent mismatch when stored
+    const dataWithId = { ...data, id: 'config' };
+    const checksum = await generateChecksum(dataWithId);
+    console.log("Checksum generated: " + checksum);
+    return { ...dataWithId, _s: checksum };
 }
 
 /**

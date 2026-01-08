@@ -191,6 +191,7 @@ export default function InitializationPage() {
         // Case 2: New Registration
         // Save to IndexedDB only (source of truth)
         const finalData = {
+          id: 'config',
           ...initializationData,
           deviceId: result.data.deviceId,
         };

@@ -133,9 +133,10 @@ export const initDB = async () => {
 };
 
 export const saveConfig = async (config) => {
-    console.log("Saving config:", config);
+    console.log("Saving config to DB...");
     const db = await initDB();
-    await db.put(STORE_NAME, { id: 'config', ...config });
+    // Use the object directly. If it has an 'id', it will be used as the key.
+    await db.put(STORE_NAME, config);
 };
 
 export const getConfig = async () => {
