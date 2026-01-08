@@ -12,9 +12,10 @@
 // Simple checksum generator using Web Crypto API
 // Sorts keys to ensure consistent hashing regardless of property order
 async function generateChecksum(data) {
-    // Recursively sort object keys for deterministic JSON serialization
     const sortedData = sortObjectKeys(data);
-    const msgBuffer = new TextEncoder().encode(JSON.stringify(sortedData));
+    const jsonString = JSON.stringify(sortedData);
+    console.log("🔍 Hash Input:", jsonString);
+    const msgBuffer = new TextEncoder().encode(jsonString);
     const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
     return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
@@ -71,16 +72,25 @@ export async function verifyStorageIntegrity(localData, dbData) {
  * Verifies that the data has not been modified using a stored checksum.
  */
 export async function verifyChecksum(config) {
-    if (!config || !config._s) return false; // _s is our signature/checksum key
+    if (!config || !config._s) {
+        console.warn("⚠️ No checksum found in config");
+        return false;
+    }
 
-    // Extract signature and clean config
     const { _s, ...cleanConfig } = config;
-
-    // Re-calculate hash
     const calculatedHash = await generateChecksum(cleanConfig);
-    console.log("calculatedHash: ", calculatedHash);
-    console.log("_s: ", _s);
-    return calculatedHash === _s;
+
+    if (calculatedHash !== _s) {
+        console.group("❌ Integrity Failure Details");
+        console.log("Expected (_s):", _s);
+        console.log("Calculated:", calculatedHash);
+        console.log("Clean Config:", cleanConfig);
+        console.groupEnd();
+        return false;
+    }
+
+    console.log("✅ Checksum Verified");
+    return true;
 }
 
 /**
@@ -118,11 +128,16 @@ export function verifyLicenseLogic(config) {
 }
 
 export async function createSecureConfig(data) {
-    // Ensure ID is part of the data being hashed to prevent mismatch when stored
-    const dataWithId = { ...data, id: 'config' };
-    const checksum = await generateChecksum(dataWithId);
-    console.log("Checksum generated: " + checksum);
-    return { ...dataWithId, _s: checksum };
+    // 1. Strip existing checksum if present and ensure id is consistent
+    const { _s: removedHash, ...cleanData } = data;
+    const dataToHash = { ...cleanData, id: 'config' };
+
+    // 2. Generate new checksum
+    const checksum = await generateChecksum(dataToHash);
+    console.log("🔒 New Checksum generated: " + checksum);
+
+    // 3. Return the clean data with the new checksum
+    return { ...dataToHash, _s: checksum };
 }
 
 /**

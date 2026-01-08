@@ -165,8 +165,9 @@ export default function InitializationPage() {
         if (result.restored && result.licenseToken) {
           console.log("Welcome back! Restoring active session...");
           const baseConfig = {
-            ...initializationData,
-            deviceId: result.data.deviceId, // Use existing deviceId
+            businessData: result.data.businessData,
+            createdAt: result.data.createdAt || new Date().toISOString(),
+            deviceId: result.data.deviceId,
             licenseToken: result.licenseToken,
             status: "ACTIVE",
           };

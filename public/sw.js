@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.1.1"; 
+const CACHE_VERSION = "v1.1.2";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 
@@ -78,7 +78,7 @@ self.addEventListener("fetch", (event) => {
 
   // 1) IGNORE /api/ requests (Always go to network, never cache)
   if (url.pathname.startsWith("/api/")) {
-    return; 
+    return;
   }
 
   // 2) HTML Navigation -> Network First, Fallback to Cache, then Offline
@@ -95,7 +95,7 @@ self.addEventListener("fetch", (event) => {
           // Fallback to Cache
           const cachedResponse = await caches.match(event.request);
           if (cachedResponse) return cachedResponse;
-          
+
           // Fallback to Offline Page
           const offlineResponse = await caches.match(OFFLINE_URL);
           if (offlineResponse) return offlineResponse;
