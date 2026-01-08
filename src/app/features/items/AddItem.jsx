@@ -44,10 +44,24 @@ export default function AddItem() {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }));
+    setFormData(prev => {
+      const newState = {
+        ...prev,
+        [name]: type === 'checkbox' ? checked : value
+      };
+
+      // Auto-calculate sellPrice (Cost + 10%) if costPrice is entered and sellPrice is empty/zero
+      if (name === 'costPrice') {
+        const cost = parseFloat(value) || 0;
+        const currentSell = parseFloat(prev.sellPrice) || 0;
+
+        if (cost > 0 && currentSell <= 0) {
+          newState.sellPrice = Math.round(cost * 1.10 * 100) / 100;
+        }
+      }
+
+      return newState;
+    });
   };
 
   const handleSubmit = async (e) => {

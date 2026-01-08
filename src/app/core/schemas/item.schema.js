@@ -7,7 +7,8 @@ const ItemSchema = {
   description: "",
   categoryId: "",
   unit: "pcs",
-  
+  costPrice: 0,
+  sellPrice: 0,
   isActive: true,
   isDeleted: false,
 

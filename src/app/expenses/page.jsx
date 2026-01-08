@@ -359,7 +359,7 @@ export default function ExpensesPage() {
                                     value={formData.note}
                                     onChange={(e) => setFormData({ ...formData, note: e.target.value })}
                                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-red-500 transition-all text-sm min-h-[80px] resize-none"
-                                    placeholder="أي تفاصيل تفصيلية للهزة..."
+                                    placeholder="أي تفاصيل ..."
                                 />
                             </div>
 

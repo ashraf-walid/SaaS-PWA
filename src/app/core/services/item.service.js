@@ -19,12 +19,12 @@ export async function addItem(rawItem) {
 
     // 0. Check for duplicate name or SKU
     const allItems = await db.getAll(STORE_ITEMS);
-    
+
     // Safely handle inputs
     const safeName = rawItem.name ? String(rawItem.name).trim() : "";
-    
+
     if (!safeName) {
-         return { success: false, errors: ["اسم الصنف مطلوب"] };
+      return { success: false, errors: ["اسم الصنف مطلوب"] };
     }
 
     const nameDuplicate = allItems.some(item => !item.isDeleted && item.name.trim().toLowerCase() === safeName.toLowerCase());
@@ -48,6 +48,8 @@ export async function addItem(rawItem) {
       sku: rawItem.sku,
       categoryId: rawItem.categoryId,
       unit: rawItem.unit,
+      costPrice: parseFloat(rawItem.costPrice) || 0,
+      sellPrice: parseFloat(rawItem.sellPrice) || 0,
       description: rawItem.description || "",
       createdAt: now,
       updatedAt: now
@@ -193,6 +195,8 @@ export async function updateItem(itemId, updates) {
     sku: updates.sku !== undefined ? updates.sku : item.sku,
     categoryId: updates.categoryId !== undefined ? updates.categoryId : item.categoryId,
     unit: updates.unit !== undefined ? updates.unit : item.unit,
+    costPrice: updates.costPrice !== undefined ? parseFloat(updates.costPrice) : item.costPrice,
+    sellPrice: updates.sellPrice !== undefined ? parseFloat(updates.sellPrice) : item.sellPrice,
     description: updates.description !== undefined ? updates.description : item.description,
     updatedAt: Date.now()
   };
@@ -233,16 +237,16 @@ export async function deleteItem(itemId) {
     // EXCEPTION: 'INITIAL' movement is allowed (just created), unless it was a real transaction.
     // If the ONLY movement is 'INITIAL', we allow delete.
     // If there are 'SALE', 'PURCHASE', 'TRANSFER', etc., we block.
-    
+
     const allMovements = await db.getAllFromIndex(STORE_MOVEMENTS, 'itemId', itemId);
-    
+
     // Filter out 'INITIAL' movements which happen on creation
     const realTransactions = allMovements.filter(m => m.type !== 'INITIAL');
-    
+
     if (realTransactions.length > 0) {
-      return { 
-        success: false, 
-        errors: [`لا يمكن حذف الصنف لأنه مرتبط بمعاملات مالية أو مخزنية سابقة (${realTransactions.length} حركة). يمكنك تعطيله بدلاً من ذلك.`] 
+      return {
+        success: false,
+        errors: [`لا يمكن حذف الصنف لأنه مرتبط بمعاملات مالية أو مخزنية سابقة (${realTransactions.length} حركة). يمكنك تعطيله بدلاً من ذلك.`]
       };
     }
 
@@ -252,20 +256,20 @@ export async function deleteItem(itemId) {
     const hasInventory = itemStocks.some(s => s.quantity > 0);
 
     if (hasInventory && realTransactions.length > 0) {
-       return {
-         success: false,
-         errors: ["لا يمكن حذف صنف لديه رصيد حالي في المخازن"]
-       };
+      return {
+        success: false,
+        errors: ["لا يمكن حذف صنف لديه رصيد حالي في المخازن"]
+      };
     }
 
     // 3. Mark as Deleted (Soft Delete) or Hard Delete?
     // User requested "delete", but usually Soft Delete is safer. 
     // However, if no transactions exist, Hard Delete is acceptable to clean up.
     // Let's do Soft Delete to be safe, OR Hard Delete since we verified no transactions.
-    
+
     // DECISION: Since we verified NO transactions, a Hard Delete is actually safe and cleaner.
     // BUT to keep history if he changes his mind, let's just mark isDeleted=true
-    
+
     const item = await db.get(STORE_ITEMS, itemId);
     if (!item) return { success: false, errors: ["الصنف غير موجود"] };
 

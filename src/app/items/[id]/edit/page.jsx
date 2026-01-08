@@ -105,10 +105,24 @@ export default function EditItemPage({ params }) {
             finalValue = checked;
         }
 
-        setFormData(prev => ({
-            ...prev,
-            [name]: finalValue
-        }));
+        setFormData(prev => {
+            const newState = {
+                ...prev,
+                [name]: finalValue
+            };
+
+            // Auto-calculate sellPrice (Cost + 10%) if costPrice is entered and sellPrice is empty/zero
+            if (name === 'costPrice') {
+                const cost = finalValue || 0;
+                const currentSell = prev.sellPrice || 0;
+
+                if (cost > 0 && currentSell <= 0) {
+                    newState.sellPrice = Math.round(cost * 1.10 * 100) / 100;
+                }
+            }
+
+            return newState;
+        });
     };
 
     const handleSubmit = async (e) => {
