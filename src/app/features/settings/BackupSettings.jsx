@@ -4,8 +4,11 @@ import { useState, useEffect } from 'react';
 import Icons from '@/components/Icons';
 import { exportBackup, isValidBackup, restoreBackup, getLastBackupDate, setCheckBackupDate } from '@/app/core/services/backup.service';
 import RestoreConfirmationModal from '@/app/components/RestoreConfirmationModal';
+import { useTranslations, useLocale } from 'next-intl';
 
 export default function BackupSettings() {
+  const t = useTranslations('Settings');
+  const locale = useLocale();
   const [lastBackup, setLastBackup] = useState(null);
   const [isExporting, setIsExporting] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
@@ -17,7 +20,7 @@ export default function BackupSettings() {
   useEffect(() => {
     const date = getLastBackupDate();
     if (date) {
-      setLastBackup(new Date(parseInt(date)).toLocaleString('ar-EG'));
+      setLastBackup(new Date(parseInt(date)).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US'));
     }
   }, []);
 
@@ -40,13 +43,13 @@ export default function BackupSettings() {
         URL.revokeObjectURL(url);
 
         setCheckBackupDate();
-        setLastBackup(new Date().toLocaleString('ar-EG'));
-        setSuccess("تم تحميل النسخة الاحتياطية بنجاح");
+        setLastBackup(new Date().toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US'));
+        setSuccess(t('export_success'));
       } else {
         setError(result.errors.join(', '));
       }
     } catch (err) {
-      setError("حدث خطأ أثناء التصدير");
+      setError(t('export_error'));
     } finally {
       setIsExporting(false);
     }
@@ -72,7 +75,7 @@ export default function BackupSettings() {
           setError(validation.error);
         }
       } catch (err) {
-        setError("ملف غير صالح. يرجى التأكد من اختيار ملف النسخة الاحتياطية الصحيح.");
+        setError(t('invalid_file'));
       }
       // Clear input
       e.target.value = '';
@@ -88,7 +91,7 @@ export default function BackupSettings() {
     try {
       const result = await restoreBackup(pendingBackupData);
       if (result.success) {
-        setSuccess("تمت استعادة البيانات بنجاح! سيتم إعادة تحميل الصفحة...");
+        setSuccess(t('restore_success'));
         setTimeout(() => {
           window.location.reload();
         }, 2000);
@@ -97,7 +100,7 @@ export default function BackupSettings() {
         setIsRestoring(false);
       }
     } catch (err) {
-      setError("حدث خطأ أثناء الاستعادة");
+      setError(t('restore_error'));
       setIsRestoring(false);
     }
   };
@@ -110,8 +113,8 @@ export default function BackupSettings() {
           <Icons.Database className="text-amber-500 w-6 h-6" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-white">النسخ الاحتياطي والاستعادة</h2>
-          <p className="text-sm text-gray-400">إدارة بيانات النظام وحمايتها من الفقدان</p>
+          <h2 className="text-2xl font-bold text-foreground">{t('backup_restore')}</h2>
+          <p className="text-sm text-muted-foreground">{t('backup_desc')}</p>
         </div>
       </div>
 
@@ -131,19 +134,19 @@ export default function BackupSettings() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Export Card */}
-        <div className="glass-panel p-6 rounded-2xl border border-white/5 space-y-4">
+        <div className="bg-secondary/30 dark:bg-white/5 p-6 rounded-2xl border border-border/50 dark:border-white/10 space-y-4">
           <div className="flex items-center justify-between">
             <Icons.Download className="text-blue-400 w-8 h-8" />
             {lastBackup && (
               <span className="text-[10px] bg-blue-500/10 text-blue-400 px-2 py-1 rounded-full font-bold">
-                آخر نسخة: {lastBackup}
+                {t('last_backup')}: {lastBackup}
               </span>
             )}
           </div>
           <div>
-            <h3 className="text-xl font-bold text-white mb-1">تنزيل نسخة احتياطية</h3>
-            <p className="text-sm text-gray-400 leading-relaxed">
-              يُنصح بأخذ نسخة احتياطية بشكل دوري وقبل تحديث المتصفح أو مسح بياناته.
+            <h3 className="text-xl font-bold text-foreground mb-1">{t('export_title')}</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {t('export_desc')}
             </p>
           </div>
           <button
@@ -152,17 +155,17 @@ export default function BackupSettings() {
             className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2"
           >
             {isExporting ? <Icons.RefreshCw className="w-5 h-5 animate-spin" /> : <Icons.Save className="w-5 h-5" />}
-            تنزيل الآن
+            {t('export_btn')}
           </button>
         </div>
 
         {/* Import Card */}
-        <div className="glass-panel p-6 rounded-2xl border border-white/5 space-y-4">
+        <div className="bg-secondary/30 dark:bg-white/5 p-6 rounded-2xl border border-border/50 dark:border-white/10 space-y-4">
           <Icons.Upload className="text-amber-500 w-8 h-8" />
           <div>
-            <h3 className="text-xl font-bold text-white mb-1">استعادة من نسخة احتياطية</h3>
-            <p className="text-sm text-gray-400 leading-relaxed italic">
-              سيؤدي هذا الإجراء إلى حذف كافة البيانات الحالية واستبدالها بالنسخة المرفوعة.
+            <h3 className="text-xl font-bold text-foreground mb-1">{t('import_title')}</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed italic">
+              {t('import_desc')}
             </p>
           </div>
           <div className="relative">
@@ -179,7 +182,7 @@ export default function BackupSettings() {
               className={`w-full bg-amber-600 hover:bg-amber-500 whitespace-nowrap overflow-hidden text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-amber-600/20 flex items-center justify-center gap-2 cursor-pointer ${isRestoring || isExporting ? 'opacity-50 pointer-events-none' : ''}`}
             >
               {isRestoring ? <Icons.RefreshCw className="w-5 h-5 animate-spin" /> : <Icons.Upload className="w-5 h-5" />}
-              اختيار ملف واستعادة
+              {t('import_btn')}
             </label>
           </div>
         </div>

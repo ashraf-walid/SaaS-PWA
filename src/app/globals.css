@@ -2,13 +2,36 @@
 
 @layer base {
   :root {
+    --background: 0 0% 100%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 262 83% 58%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 240 4.8% 95.9%;
+    --accent-foreground: 240 5.9% 10%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 262 83% 58%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
     --background: 240 10% 3.9%;
     --foreground: 0 0% 98%;
     --card: 240 10% 3.9%;
     --card-foreground: 0 0% 98%;
     --popover: 240 10% 3.9%;
     --popover-foreground: 0 0% 98%;
-    --primary: 262 83% 58%; /* Vibrant Purple */
+    --primary: 262 83% 58%;
     --primary-foreground: 210 40% 98%;
     --secondary: 240 3.7% 15.9%;
     --secondary-foreground: 0 0% 98%;
@@ -23,15 +46,10 @@
     --ring: 240 4.9% 83.9%;
   }
 
-  .dark {
-    --background: 240 10% 3.9%; 
-    --foreground: 0 0% 98%;
-  }
-
   body {
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
-    @apply antialiased;
+    @apply antialiased transition-colors duration-300;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 }
@@ -60,15 +78,15 @@
 
 @layer utilities {
   .glass-panel {
-    @apply bg-black/40 backdrop-blur-xl border border-white/10 shadow-2xl;
+    @apply bg-background/60 dark:bg-black/40 backdrop-blur-xl border border-border/50 dark:border-white/10 shadow-xl dark:shadow-2xl transition-all duration-300;
   }
 
   .input-field {
-    @apply w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300;
+    @apply w-full bg-secondary/50 dark:bg-white/5 border border-border/50 dark:border-white/10 rounded-lg px-4 py-3 text-foreground dark:text-white placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all duration-300;
   }
 
   .label-text {
-    @apply block text-sm font-medium text-gray-400 mb-1.5 ml-1;
+    @apply block text-sm font-medium text-muted-foreground mb-1.5 ml-1;
   }
 }
 

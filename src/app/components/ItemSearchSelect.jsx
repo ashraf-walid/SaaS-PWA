@@ -101,7 +101,7 @@ export default function ItemSearchSelect({
     const dropdownMenu = isOpen && coords && (
         <div
             id="search-dropdown-portal"
-            className="fixed z-9999 bg-gray-900 border border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-[300px] overflow-y-auto backdrop-blur-3xl animate-in fade-in zoom-in-95 duration-200"
+            className="fixed z-9999 bg-background dark:bg-gray-900 border border-border dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-75 overflow-y-auto backdrop-blur-3xl animate-in fade-in zoom-in-95 duration-200"
             style={{
                 top: coords.top + 8,
                 left: coords.left,
@@ -115,20 +115,20 @@ export default function ItemSearchSelect({
                             key={item.id}
                             type="button"
                             onClick={() => handleSelect(item)}
-                            className={`w-full text-right px-4 py-3 rounded-xl transition-all flex items-center justify-between group ${item.id === value ? 'bg-primary/20 text-primary' : 'hover:bg-white/5 text-gray-300'}`}
+                            className={`w-full text-right px-4 py-3 rounded-xl transition-all flex items-center justify-between group ${item.id === value ? 'bg-primary/20 text-primary' : 'hover:bg-secondary/50 dark:hover:bg-white/5 text-muted-foreground'}`}
                         >
                             <div className="flex flex-col">
-                                <span className={`font-bold ${item.id === value ? 'text-primary' : 'text-white'}`}>{item.name}</span>
-                                <span className="text-[11px] text-gray-500 font-mono tracking-widest uppercase">{item.sku || 'بدون لوائح'}</span>
+                                <span className={`font-bold ${item.id === value ? 'text-primary' : 'text-foreground'}`}>{item.name}</span>
+                                <span className="text-[11px] text-muted-foreground font-mono tracking-widest uppercase">{item.sku || 'بدون لوائح'}</span>
                             </div>
                             <Icons.CornerDownLeft className={`w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity ${item.id === value ? 'text-primary opacity-100' : 'text-gray-600'}`} />
                         </button>
                     ))}
                 </div>
             ) : (
-                <div className="p-8 text-center bg-gray-900/50">
-                    <Icons.Package className="w-8 h-8 text-gray-700 mx-auto mb-3" />
-                    <p className="text-gray-500 text-sm">لم يتم العثور على نتائج</p>
+                <div className="p-8 text-center bg-background dark:bg-gray-900/50">
+                    <Icons.Package className="w-8 h-8 text-muted-foreground/30 mx-auto mb-3" />
+                    <p className="text-muted-foreground text-sm">لم يتم العثور على نتائج</p>
                 </div>
             )}
         </div>
@@ -144,7 +144,7 @@ export default function ItemSearchSelect({
                 <input
                     ref={inputRef}
                     type="text"
-                    className="w-full bg-black/40 border border-white/10 rounded-xl pr-12 pl-10 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-gray-600 font-bold text-sm"
+                    className="w-full bg-background dark:bg-black/40 border border-border dark:border-white/10 rounded-xl pr-12 pl-10 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-muted-foreground font-bold text-sm"
                     placeholder={placeholder}
                     value={searchTerm}
                     onChange={(e) => {

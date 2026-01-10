@@ -155,9 +155,9 @@ export default function AddItem() {
           <div className="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center">
             <Icons.Package className="text-primary" />
           </div>
-          <h1 className="text-3xl font-bold">إضافة صنف جديد</h1>
+          <h1 className="text-3xl font-bold text-foreground">إضافة صنف جديد</h1>
         </div>
-        <p className="text-gray-400 mr-13">أدخل بيانات الصنف الجديد في النموذج أدناه</p>
+        <p className="text-muted-foreground mr-13">أدخل بيانات الصنف الجديد في النموذج أدناه</p>
       </div>
 
       {/* Error Display */}
@@ -179,8 +179,8 @@ export default function AddItem() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Basic Information */}
-        <div className="bg-white/5 border border-white/10 rounded-xl p-6">
-          <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+        <div className="bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 rounded-xl p-6 transition-colors">
+          <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-foreground">
             <span className="w-1 h-6 bg-primary rounded-full"></span>
             المعلومات الأساسية
           </h2>
@@ -195,10 +195,10 @@ export default function AddItem() {
                   value={formData.name}
                   onChange={handleChange}
                   placeholder=""
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pr-10"
+                  className="w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pr-10"
                   required
                 />
-                <Icons.Package className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+                <Icons.Package className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
               </div>
             </div>
 
@@ -210,13 +210,12 @@ export default function AddItem() {
                 value={formData.sku}
                 onChange={handleChange}
                 placeholder=""
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono"
-              // required
+                className="w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono"
               />
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-400 mr-1">الفئة</label>
+              <label className="text-sm font-medium text-muted-foreground mr-1">الفئة</label>
               <div className="relative">
                 <input
                   list="categories-list"
@@ -224,7 +223,7 @@ export default function AddItem() {
                   value={formData.category}
                   onChange={handleChange}
                   placeholder="اختر أو اكتب فئة جديدة"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                  className="w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
                 />
                 <datalist id="categories-list">
                   {categories.map(cat => (
@@ -235,22 +234,22 @@ export default function AddItem() {
             </div>
 
             <div className="md:col-span-2 space-y-2">
-              <label className="text-sm font-medium text-gray-400 mr-1">وصف الصنف</label>
+              <label className="text-sm font-medium text-muted-foreground mr-1">وصف الصنف</label>
               <textarea
                 name="description"
                 value={formData.description || ''}
                 onChange={handleChange}
                 rows="3"
                 placeholder="وصف مختصر للمنتج..."
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all resize-none"
+                className="w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all resize-none"
               />
             </div>
           </div>
         </div>
 
         {/* Pricing */}
-        <div className="bg-white/5 border border-white/10 rounded-xl p-6">
-          <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+        <div className="bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 rounded-xl p-6 transition-colors">
+          <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-foreground">
             <span className="w-1 h-6 bg-primary rounded-full"></span>
             التسعير
           </h2>
@@ -267,9 +266,9 @@ export default function AddItem() {
                   placeholder="0.00"
                   step="1"
                   min="0"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pl-16 pr-4 font-mono"
+                  className="w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pl-16 pr-4 font-mono"
                 />
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">EGP</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">EGP</span>
               </div>
             </div>
 
@@ -284,17 +283,17 @@ export default function AddItem() {
                   placeholder="0.00"
                   step="1"
                   min="0"
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pl-16 pr-4 font-mono"
+                  className="w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all pl-16 pr-4 font-mono"
                 />
-                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">EGP</span>
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">EGP</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Inventory */}
-        <div className="bg-white/5 border border-white/10 rounded-xl p-6">
-          <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+        <div className="bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 rounded-xl p-6 transition-colors">
+          <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-foreground">
             <span className="w-1 h-6 bg-primary rounded-full"></span>
             المخزون
           </h2>
@@ -306,10 +305,10 @@ export default function AddItem() {
                 name="locationId"
                 value={formData.locationId}
                 onChange={handleChange}
-                className="w-full bg-gray-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none transition-all"
+                className="w-full bg-background dark:bg-gray-900 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground dark:text-white focus:border-primary outline-none transition-all"
               >
                 {locations.map(loc => (
-                  <option key={loc.id} value={loc.id}>{loc.name}</option>
+                  <option key={loc.id} value={loc.id} className="bg-background dark:bg-gray-900">{loc.name}</option>
                 ))}
               </select>
             </div>
@@ -325,7 +324,7 @@ export default function AddItem() {
                 onChange={handleChange}
                 placeholder="0"
                 min="0"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono"
+                className="w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono"
               />
             </div>
 
@@ -338,7 +337,7 @@ export default function AddItem() {
                 onChange={handleChange}
                 placeholder="0"
                 min="0"
-                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono"
+                className="w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono"
               />
             </div>
 
@@ -348,32 +347,32 @@ export default function AddItem() {
                 name="unit"
                 value={formData.unit}
                 onChange={handleChange}
-                className="w-full bg-gray-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none transition-all"
+                className="w-full bg-background dark:bg-gray-900 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary outline-none transition-all"
                 required
               >
-                <option value="pcs">قطعة</option>
-                <option value="kg">كيلوجرام</option>
-                <option value="carton">كرتونة</option>
-                <option value="meter">متر</option>
-                <option value="can">علبة</option>
-                <option value="liter">لتر</option>
-                <option value="both">طقم</option>
+                <option value="pcs" className="bg-background dark:bg-gray-900">قطعة</option>
+                <option value="kg" className="bg-background dark:bg-gray-900">كيلوجرام</option>
+                <option value="carton" className="bg-background dark:bg-gray-900">كرتونة</option>
+                <option value="meter" className="bg-background dark:bg-gray-900">متر</option>
+                <option value="can" className="bg-background dark:bg-gray-900">علبة</option>
+                <option value="liter" className="bg-background dark:bg-gray-900">لتر</option>
+                <option value="both" className="bg-background dark:bg-gray-900">طقم</option>
               </select>
             </div>
           </div>
         </div>
 
         {/* Status */}
-        <div className="bg-white/5 border border-white/10 rounded-xl p-6">
-          <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+        <div className="bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 rounded-xl p-6 transition-colors">
+          <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-foreground">
             <span className="w-1 h-6 bg-primary rounded-full"></span>
             الحالة
           </h2>
 
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-medium text-white">الصنف نشط</p>
-              <p className="text-sm text-gray-400">يمكن استخدام هذا الصنف في العمليات</p>
+              <p className="font-medium text-foreground">الصنف نشط</p>
+              <p className="text-sm text-muted-foreground">يمكن استخدام هذا الصنف في العمليات</p>
             </div>
             <label className="relative inline-flex items-center cursor-pointer">
               <input
@@ -383,7 +382,7 @@ export default function AddItem() {
                 onChange={handleChange}
                 className="sr-only peer"
               />
-              <div className="w-14 h-7 bg-gray-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary"></div>
+              <div className="w-14 h-7 bg-gray-300 dark:bg-gray-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:start-1 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary"></div>
             </label>
           </div>
         </div>
@@ -394,7 +393,7 @@ export default function AddItem() {
             type="button"
             onClick={handleCancel}
             disabled={isSubmitting}
-            className="px-6 py-3 rounded-lg text-gray-300 hover:text-white hover:bg-white/5 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-3 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
             إلغاء
           </button>
