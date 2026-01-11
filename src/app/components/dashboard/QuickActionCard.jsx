@@ -1,12 +1,16 @@
 'use client';
 
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
+import { useLocale } from 'next-intl';
 
 export default function QuickActionCard({ icon, title, disabled, href = '#', variant = 'primary' }) {
+    const locale = useLocale();
+    const isRTL = locale === 'ar';
+
     if (disabled) {
         return (
             <div
-                className="p-6 rounded-xl border transition-all text-right bg-secondary/50 dark:bg-white/5 border-border/50 dark:border-white/10 text-muted-foreground/40 cursor-not-allowed opacity-50"
+                className={`p-6 rounded-xl border transition-all ${isRTL ? 'text-right' : 'text-left'} bg-secondary/50 dark:bg-white/5 border-border/50 dark:border-white/10 text-muted-foreground/40 cursor-not-allowed opacity-50`}
             >
                 <div className="text-4xl mb-3 grayscale opacity-50">{icon}</div>
                 <h3 className="font-bold text-lg">{title}</h3>
@@ -23,7 +27,7 @@ export default function QuickActionCard({ icon, title, disabled, href = '#', var
 
     return (
         <Link href={href} className="block">
-            <div className={`p-6 rounded-xl border transition-all text-right text-foreground cursor-pointer ${styles[variant] || styles.primary}`}>
+            <div className={`p-6 rounded-xl border transition-all ${isRTL ? 'text-right' : 'text-left'} text-foreground cursor-pointer ${styles[variant] || styles.primary}`}>
                 <div className="text-4xl mb-3 transition-transform duration-300 group-hover:scale-110">{icon}</div>
                 <h3 className="font-bold text-lg">{title}</h3>
             </div>

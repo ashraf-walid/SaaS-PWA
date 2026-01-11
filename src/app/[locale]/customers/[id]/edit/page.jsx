@@ -3,12 +3,16 @@
 'use client';
 
 import { useEffect, useState, use } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
 import { getCustomerById, updateCustomer } from "@/app/core/services/customer.service";
 import DashboardLayout from '@/app/components/DashboardLayout';
+import { useTranslations, useLocale } from 'next-intl';
 
 export default function EditCustomerPage({ params }) {
+    const t = useTranslations('EditCustomer');
+    const locale = useLocale();
+    const isRTL = locale === 'ar';
     const router = useRouter();
     const { id: customerId } = use(params);
 
@@ -73,7 +77,7 @@ export default function EditCustomerPage({ params }) {
             router.push('/customers');
         } catch (error) {
             console.error('Update error:', error);
-            setErrors(['حدث خطأ أثناء حفظ البيانات.']);
+            setErrors([t('errors.save_failed')]);
             setIsSaving(false);
         }
     };
@@ -81,8 +85,9 @@ export default function EditCustomerPage({ params }) {
     if (loading) {
         return (
             <DashboardLayout>
-                <div className="flex items-center justify-center min-h-[400px]">
+                <div className="flex items-center justify-center min-h-[400px] flex-col gap-4">
                     <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+                    <p className="text-muted-foreground animate-pulse">{t('loading')}</p>
                 </div>
             </DashboardLayout>
         );
@@ -92,7 +97,7 @@ export default function EditCustomerPage({ params }) {
 
     return (
         <DashboardLayout>
-            <div className="max-w-4xl mx-auto" dir="rtl">
+            <div className="max-w-4xl mx-auto" dir={isRTL ? 'rtl' : 'ltr'}>
                 {/* Header */}
                 <div className="mb-6 flex items-center justify-between">
                     <div className="flex items-center gap-3">
@@ -100,8 +105,8 @@ export default function EditCustomerPage({ params }) {
                             <Icons.Edit className="text-primary w-6 h-6" />
                         </div>
                         <div>
-                            <h1 className="text-3xl font-bold text-white">تعديل بيانات العميل</h1>
-                            <p className="text-gray-400 mt-1">تحديث معلومات التواصل والحساب المالي للعميل</p>
+                            <h1 className="text-3xl font-bold text-white">{t('title')}</h1>
+                            <p className="text-gray-400 mt-1">{t('subtitle')}</p>
                         </div>
                     </div>
                 </div>
@@ -112,7 +117,7 @@ export default function EditCustomerPage({ params }) {
                         <div className="flex items-start gap-3">
                             <span className="text-2xl">⚠️</span>
                             <div className="flex-1">
-                                <h3 className="font-bold text-red-400 mb-2">يوجد أخطاء في البيانات</h3>
+                                <h3 className="font-bold text-red-400 mb-2">{t('errors.title')}</h3>
                                 <ul className="list-disc list-inside space-y-1">
                                     {errors.map((error, index) => (
                                         <li key={index} className="text-sm text-red-300">{error}</li>
@@ -128,63 +133,63 @@ export default function EditCustomerPage({ params }) {
                     <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
                         <h2 className="text-xl font-bold text-white flex items-center gap-2 border-b border-white/5 pb-4">
                             <Icons.User className="text-primary w-5 h-5" />
-                            المعلومات الأساسية
+                            {t('section_basic')}
                         </h2>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div className="md:col-span-2">
-                                <label className="label-text">اسم العميل *</label>
+                                <label className="label-text">{t('form.name_label')}</label>
                                 <div className="relative">
                                     <input
                                         type="text"
                                         name="name"
                                         value={formData.name}
                                         onChange={handleChange}
-                                        className="input-field pr-10"
+                                        className={`input-field ${isRTL ? 'pr-10' : 'pl-10'}`}
                                         required
                                     />
-                                    <Icons.User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+                                    <Icons.User className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-500`} />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="label-text">رقم الهاتف</label>
+                                <label className="label-text">{t('form.phone_label')}</label>
                                 <div className="relative">
                                     <input
                                         type="text"
                                         name="phone"
                                         value={formData.phone}
                                         onChange={handleChange}
-                                        placeholder="01xxxxxxxxx"
-                                        className="input-field"
+                                        placeholder={t('form.phone_placeholder')}
+                                        className={`input-field ${isRTL ? 'pr-10' : 'pl-10'}`}
                                     />
-                                    <Icons.Phone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 size-4" />
+                                    <Icons.Phone className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-500 size-4`} />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="label-text">البريد الإلكتروني</label>
+                                <label className="label-text">{t('form.email_label')}</label>
                                 <div className="relative">
                                     <input
                                         type="email"
                                         name="email"
                                         value={formData.email}
                                         onChange={handleChange}
-                                        placeholder="client@example.com"
-                                        className="input-field text-left"
+                                        placeholder={t('form.email_placeholder')}
+                                        className={`input-field ${isRTL ? 'text-left pr-10' : 'text-left pl-10'}`}
                                         dir="ltr"
                                     />
-                                    <Icons.Email className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 size-4" />
+                                    <Icons.Email className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-500 size-4`} />
                                 </div>
                             </div>
 
                             <div className="md:col-span-2">
-                                <label className="label-text">العنوان</label>
+                                <label className="label-text">{t('form.address_label')}</label>
                                 <textarea
                                     name="address"
                                     value={formData.address}
                                     onChange={handleChange}
-                                    placeholder="أدخل عنوان العميل بالتفصيل..."
+                                    placeholder={t('form.address_placeholder')}
                                     className="input-field min-h-[100px] py-3 resize-none"
                                 />
                             </div>
@@ -195,12 +200,12 @@ export default function EditCustomerPage({ params }) {
                     <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
                         <h2 className="text-xl font-bold text-white flex items-center gap-2 border-b border-white/5 pb-4">
                             <Icons.Wallet className="text-primary w-5 h-5" />
-                            الرصيد الافتتاحي
+                            {t('section_financial')}
                         </h2>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                             <div>
-                                <label className="label-text">قيمة الرصيد</label>
+                                <label className="label-text">{t('form.balance_value_label')}</label>
                                 <div className="relative">
                                     <input
                                         type="number"
@@ -218,15 +223,15 @@ export default function EditCustomerPage({ params }) {
                             </div>
 
                             <div>
-                                <label className="label-text">نوع الرصيد</label>
+                                <label className="label-text">{t('form.balance_type_label')}</label>
                                 <select
                                     name="balanceType"
                                     value={formData.balanceType}
                                     onChange={handleChange}
                                     className="input-field font-bold"
                                 >
-                                    <option value="DEBIT" className="bg-gray-900 text-red-400">دين عليه (مدين)</option>
-                                    <option value="CREDIT" className="bg-gray-900 text-green-400">رصيد له (دائن)</option>
+                                    <option value="DEBIT" className="bg-gray-900 text-red-400">{t('form.balance_type_debit')}</option>
+                                    <option value="CREDIT" className="bg-gray-900 text-green-400">{t('form.balance_type_credit')}</option>
                                 </select>
                             </div>
                         </div>
@@ -235,8 +240,8 @@ export default function EditCustomerPage({ params }) {
                     {/* Status Toggle */}
                     <div className="glass-panel p-6 rounded-2xl border border-white/10 flex items-center justify-between">
                         <div>
-                            <h3 className="text-lg font-bold text-white">حالة العميل</h3>
-                            <p className="text-sm text-gray-400">تعطيل العميل يمنع ظهوره في العمليات الحالية</p>
+                            <h3 className="text-lg font-bold text-white">{t('section_status')}</h3>
+                            <p className="text-sm text-gray-400">{t('form.status_desc')}</p>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">
                             <input
@@ -246,7 +251,7 @@ export default function EditCustomerPage({ params }) {
                                 onChange={handleChange}
                                 className="sr-only peer"
                             />
-                            <div className="w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg"></div>
+                            <div className={`w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer ${isRTL ? 'peer-checked:after:-translate-x-full' : 'peer-checked:after:translate-x-full'} peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg`}></div>
                         </label>
                     </div>
 
@@ -258,11 +263,14 @@ export default function EditCustomerPage({ params }) {
                             className="flex-1 py-4 bg-primary hover:bg-primary/90 text-white rounded-xl font-bold transition-all shadow-lg shadow-primary/25 flex items-center justify-center gap-2 disabled:opacity-50 group"
                         >
                             {isSaving ? (
-                                <Icons.RefreshCw className="w-6 h-6 animate-spin" />
+                                <>
+                                    <Icons.RefreshCw className="w-6 h-6 animate-spin" />
+                                    {t('actions.saving')}
+                                </>
                             ) : (
                                 <>
                                     <Icons.Check className="w-6 h-6 group-hover:scale-110 transition-transform" />
-                                    حفظ التعديلات
+                                    {t('actions.save')}
                                 </>
                             )}
                         </button>
@@ -271,7 +279,7 @@ export default function EditCustomerPage({ params }) {
                             onClick={() => router.push('/customers')}
                             className="px-8 py-4 rounded-xl bg-white/5 text-gray-300 hover:text-white hover:bg-white/10 transition-all font-bold border border-white/5"
                         >
-                            إلغاء
+                            {t('actions.cancel')}
                         </button>
                     </div>
                 </form>
@@ -279,3 +287,4 @@ export default function EditCustomerPage({ params }) {
         </DashboardLayout>
     );
 }
+

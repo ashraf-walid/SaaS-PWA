@@ -3,12 +3,17 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
 import { addCustomer } from "@/app/core/services/customer.service";
+import { useTranslations, useLocale } from 'next-intl';
 
 export default function AddCustomer() {
+    const t = useTranslations('AddCustomer');
+    const locale = useLocale();
+    const isRTL = locale === 'ar';
     const router = useRouter();
+
     const [formData, setFormData] = useState({
         name: '',
         phone: '',
@@ -59,7 +64,7 @@ export default function AddCustomer() {
 
         } catch (error) {
             console.error('Unexpected error:', error);
-            setErrors(['حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.']);
+            setErrors([t('errors.unexpected')]);
             setIsSubmitting(false);
         }
     };
@@ -78,16 +83,16 @@ export default function AddCustomer() {
     };
 
     return (
-        <div className="max-w-4xl mx-auto" dir="rtl">
+        <div className="max-w-4xl mx-auto" dir={isRTL ? 'rtl' : 'ltr'}>
             {/* Header */}
             <div className="mb-6">
                 <div className="flex items-center gap-3 mb-2">
                     <div className="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center">
                         <Icons.User className="text-primary" />
                     </div>
-                    <h1 className="text-3xl font-bold text-white">إضافة عميل جديد</h1>
+                    <h1 className="text-3xl font-bold text-white">{t('title')}</h1>
                 </div>
-                <p className="text-gray-400 mr-13">قم بتسجيل بيانات العميل الجديد وبداية رصيده</p>
+                <p className={`text-gray-400 ${isRTL ? 'mr-13' : 'ml-13'}`}>{t('description')}</p>
             </div>
 
             {/* Error Display */}
@@ -96,7 +101,7 @@ export default function AddCustomer() {
                     <div className="flex items-start gap-3">
                         <span className="text-2xl">⚠️</span>
                         <div className="flex-1">
-                            <h3 className="font-bold text-red-400 mb-2">يوجد أخطاء في النموذج</h3>
+                            <h3 className="font-bold text-red-400 mb-2">{t('errors.title')}</h3>
                             <ul className="list-disc list-inside space-y-1">
                                 {errors.map((error, index) => (
                                     <li key={index} className="text-sm text-red-300">{error}</li>
@@ -112,62 +117,62 @@ export default function AddCustomer() {
                 <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
                     <h2 className="text-xl font-bold text-white flex items-center gap-2">
                         <span className="w-1 h-6 bg-primary rounded-full"></span>
-                        معلومات العميل
+                        {t('form.section_client')}
                     </h2>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div className="md:col-span-2">
-                            <label className="label-text">اسم العميل *</label>
+                            <label className="label-text">{t('form.name_label')}</label>
                             <div className="relative">
                                 <input
                                     type="text"
                                     name="name"
                                     value={formData.name}
                                     onChange={handleChange}
-                                    placeholder="مثال: شركة النور للتجارة"
-                                    className="input-field pr-10"
+                                    placeholder={t('form.name_placeholder')}
+                                    className={`input-field ${isRTL ? 'pr-10' : 'pl-10'}`}
                                     required
                                 />
-                                <Icons.User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+                                <Icons.User className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-500`} />
                             </div>
                         </div>
 
                         <div>
-                            <label className="label-text">رقم الهاتف</label>
+                            <label className="label-text">{t('form.phone_label')}</label>
                             <div className="relative">
                                 <input
                                     type="text"
                                     name="phone"
                                     value={formData.phone}
                                     onChange={handleChange}
-                                    placeholder="01xxxxxxxxx"
+                                    placeholder={t('form.phone_placeholder')}
                                     className="input-field"
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label className="label-text">البريد الإلكتروني</label>
+                            <label className="label-text">{t('form.email_label')}</label>
                             <div className="relative">
                                 <input
                                     type="email"
                                     name="email"
                                     value={formData.email}
                                     onChange={handleChange}
-                                    placeholder="client@example.com"
-                                    className="input-field text-left"
+                                    placeholder={t('form.email_placeholder')}
+                                    className={`input-field ${isRTL ? 'text-left' : 'text-left'}`}
                                     dir="ltr"
                                 />
                             </div>
                         </div>
 
                         <div className="md:col-span-2">
-                            <label className="label-text">العنوان</label>
+                            <label className="label-text">{t('form.address_label')}</label>
                             <textarea
                                 name="address"
                                 value={formData.address}
                                 onChange={handleChange}
-                                placeholder="أدخل عنوان العميل بالتفصيل..."
+                                placeholder={t('form.address_placeholder')}
                                 className="input-field min-h-[100px] py-3 resize-none"
                             />
                         </div>
@@ -178,12 +183,12 @@ export default function AddCustomer() {
                 <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
                     <h2 className="text-xl font-bold text-white flex items-center gap-2">
                         <span className="w-1 h-6 bg-primary rounded-full"></span>
-                        الرصيد الافتتاحي
+                        {t('form.section_balance')}
                     </h2>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div>
-                            <label className="label-text">قيمة الرصيد</label>
+                            <label className="label-text">{t('form.balance_value_label')}</label>
                             <div className="relative">
                                 <input
                                     type="number"
@@ -193,28 +198,28 @@ export default function AddCustomer() {
                                     placeholder="0.00"
                                     step="1"
                                     min="0"
-                                    className="input-field text-right font-mono"
+                                    className={`input-field ${isRTL ? 'text-right' : 'text-right'} font-mono`}
                                     dir="ltr"
                                 />
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">EGP</span>
+                                <span className={`absolute ${isRTL ? 'left-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-400 text-sm`}>EGP</span>
                             </div>
                         </div>
 
                         <div>
-                            <label className="label-text">نوع الرصيد</label>
+                            <label className="label-text">{t('form.balance_type_label')}</label>
                             <select
                                 name="balanceType"
                                 value={formData.balanceType}
                                 onChange={handleChange}
                                 className="input-field font-bold"
                             >
-                                <option value="DEBIT" className="bg-gray-900 text-red-400">دين عليه (مدين)</option>
-                                <option value="CREDIT" className="bg-gray-900 text-green-400">رصيد له (دائن)</option>
+                                <option value="DEBIT" className="bg-gray-900 text-red-400">{t('form.balance_type_debit')}</option>
+                                <option value="CREDIT" className="bg-gray-900 text-green-400">{t('form.balance_type_credit')}</option>
                             </select>
                             <p className="text-xs text-gray-500 mt-2 px-1">
                                 {formData.balanceType === 'DEBIT'
-                                    ? 'العميل يبدأ بمديونية للمحل بقيمة المبلغ المدخل'
-                                    : 'العميل يبدأ برصيد سابق له لدى المحل بقيمة المبلغ المدخل'}
+                                    ? t('form.balance_type_debit_desc')
+                                    : t('form.balance_type_credit_desc')}
                             </p>
                         </div>
                     </div>
@@ -223,8 +228,8 @@ export default function AddCustomer() {
                 {/* Status Toggle */}
                 <div className="glass-panel p-6 rounded-2xl border border-white/10 flex items-center justify-between">
                     <div>
-                        <h3 className="text-lg font-bold text-white">حالة العميل</h3>
-                        <p className="text-sm text-gray-400">العملاء المعطلون لا يمكن اختيارهم في الفواتير</p>
+                        <h3 className="text-lg font-bold text-white">{t('form.section_status')}</h3>
+                        <p className="text-sm text-gray-400">{t('form.status_desc')}</p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                         <input
@@ -234,7 +239,7 @@ export default function AddCustomer() {
                             onChange={handleChange}
                             className="sr-only peer"
                         />
-                        <div className="w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg"></div>
+                        <div className={`w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer ${isRTL ? 'peer-checked:after:-translate-x-full' : 'peer-checked:after:translate-x-full'} peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg`}></div>
                     </label>
                 </div>
 
@@ -246,7 +251,7 @@ export default function AddCustomer() {
                         disabled={isSubmitting}
                         className="px-8 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-colors font-bold disabled:opacity-50"
                     >
-                        إلغاء
+                        {t('actions.cancel')}
                     </button>
                     <button
                         type="submit"
@@ -256,12 +261,12 @@ export default function AddCustomer() {
                         {isSubmitting ? (
                             <>
                                 <Icons.RefreshCw className="w-5 h-5 animate-spin" />
-                                جاري الحفظ...
+                                {t('actions.saving')}
                             </>
                         ) : (
                             <>
                                 <Icons.Check className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                                حفظ العميل
+                                {t('actions.save')}
                             </>
                         )}
                     </button>
@@ -270,3 +275,4 @@ export default function AddCustomer() {
         </div>
     );
 }
+

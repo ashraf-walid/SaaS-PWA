@@ -2,12 +2,14 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "@/i18n/navigation";
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { validateEmail, validatePhone, validateName } from "@/app/utils/validation";
 import Icons from "@/components/Icons";
 
 export default function InitializationPage() {
-  const t = useTranslations('Common');
+  const ct = useTranslations('Common');
+  const t = useTranslations('Onboarding');
+  const locale = useLocale();
   const router = useRouter();
 
   const [currentStep, setCurrentStep] = useState(1);
@@ -111,7 +113,7 @@ export default function InitializationPage() {
   };
 
   const [showRestore, setShowRestore] = useState(false);
-  const [restoreData, setRestoreData] = useState({ email: "", phone: "" });
+  const [restoreData, setRestoreData] = useState({ email: "", phone: "", password: "" });
 
   const isStepValid = () => {
     if (currentStep === 1) return validateName(formData.businessName);
@@ -122,8 +124,8 @@ export default function InitializationPage() {
         validatePhone(formData.phone)
       );
     }
-    if (currentStep === 3) return formData.plan;
-    if (currentStep === 4) return formData.confirmed;
+    if (currentStep === 3) return !!formData.plan;
+    if (currentStep === 4) return !!formData.confirmed;
     return false;
   };
 
@@ -160,7 +162,7 @@ export default function InitializationPage() {
         const result = await response.json();
 
         if (!response.ok) {
-          throw new Error(result.message || "فشل في إرسال الطلب");
+          throw new Error(result.message || "Failed to send request");
         }
 
         // Case 1: Restored License (Smart Restore)
@@ -186,7 +188,7 @@ export default function InitializationPage() {
 
           // Precache and Feedback
           setPreloading(true);
-          const { triggerPrecaching } = await import("./utils/precache");
+          const { triggerPrecaching } = await import("@/app/utils/precache");
           await triggerPrecaching();
           return;
         }
@@ -199,7 +201,7 @@ export default function InitializationPage() {
           deviceId: result.data.deviceId,
         };
 
-        const { saveConfig } = await import("./utils/db");
+        const { saveConfig } = await import("@/app/utils/db");
         await saveConfig(finalData);
 
         // Set lightweight session flag for pending approval
@@ -212,7 +214,7 @@ export default function InitializationPage() {
         }, 2000);
       } catch (err) {
         console.error("Submission Error:", err);
-        setError(err.message || "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.");
+        setError(err.message || "Unexpected error happened. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -222,7 +224,7 @@ export default function InitializationPage() {
   return (
     <div
       className="min-h-screen w-full bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-gray-900 via-[#0a0a0a] to-black text-white flex items-center justify-center p-4 sm:p-8"
-      dir="rtl"
+      dir={locale === 'ar' ? 'rtl' : 'ltr'}
     >
       {/* Background Ambience */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
@@ -231,15 +233,14 @@ export default function InitializationPage() {
       </div>
 
       <div className="relative w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 z-10">
-        {/* Right Panel (now visual left in code but right in RTL screen): Progress & Info */}
-        <div className="lg:col-span-4 flex flex-col justify-between space-y-8 animate-fade-in order-1 lg:order-1">
+        {/* Progress & Info Panel */}
+        <div className={`lg:col-span-4 flex flex-col justify-between space-y-8 animate-fade-in ${locale === 'ar' ? 'order-1' : 'order-1'}`}>
           <div>
             <h1 className="text-4xl font-bold tracking-tight mb-2 bg-linear-to-l from-white to-gray-400 bg-clip-text text-transparent">
-              أهلاً بك
+              {t('welcome')}
             </h1>
             <p className="text-gray-400 leading-relaxed text-lg">
-              لنقم بإعداد مساحة العمل الخاصة بنشاطك التجاري. هذا الإعداد يربط
-              جهازك بقاعدة البيانات المحلية الآمنة.
+              {t('description')}
             </p>
           </div>
 
@@ -249,73 +250,77 @@ export default function InitializationPage() {
               step={1}
               current={currentStep}
               icon={Icons.Building}
-              title="نشاط العمل"
-              subtitle="هوية الشركة"
+              title={t('step_business')}
+              subtitle={t('step_business_subtitle')}
+              locale={locale}
             />
             <div
-              className={`w-0.5 h-8 mr-6 transition-colors duration-500 ${currentStep > 1 ? "bg-primary" : "bg-gray-800"
+              className={`w-0.5 h-8 ${locale === 'ar' ? 'mr-6' : 'ml-6'} transition-colors duration-500 ${currentStep > 1 ? "bg-primary" : "bg-gray-800"
                 }`}
             />
             <StepIndicator
               step={2}
               current={currentStep}
               icon={Icons.User}
-              title="بيانات المالك"
-              subtitle="المسؤول عن الترخيص"
+              title={t('step_owner')}
+              subtitle={t('step_owner_subtitle')}
+              locale={locale}
             />
             <div
-              className={`w-0.5 h-8 mr-6 transition-colors duration-500 ${currentStep > 2 ? "bg-primary" : "bg-gray-800"
+              className={`w-0.5 h-8 ${locale === 'ar' ? 'mr-6' : 'ml-6'} transition-colors duration-500 ${currentStep > 2 ? "bg-primary" : "bg-gray-800"
                 }`}
             />
             <StepIndicator
               step={3}
               current={currentStep}
               icon={Icons.CreditCard}
-              title="خطة الاشتراك"
-              subtitle="اختر الباقة المناسبة"
+              title={t('step_plan')}
+              subtitle={t('step_plan_subtitle')}
+              locale={locale}
             />
             <div
-              className={`w-0.5 h-8 mr-6 transition-colors duration-500 ${currentStep > 3 ? "bg-primary" : "bg-gray-800"
+              className={`w-0.5 h-8 ${locale === 'ar' ? 'mr-6' : 'ml-6'} transition-colors duration-500 ${currentStep > 3 ? "bg-primary" : "bg-gray-800"
                 }`}
             />
             <StepIndicator
               step={4}
               current={currentStep}
               icon={Icons.FileText}
-              title="مراجعة البيانات"
-              subtitle="تأكيد الطلب"
+              title={t('step_review')}
+              subtitle={t('step_review_subtitle')}
+              locale={locale}
             />
           </div>
 
           <div className="hidden lg:block text-xs text-gray-600">
-            <p>بنية تحتية آمنة تعمل بدون إنترنت</p>
-            <p className="mt-1">إصدار 1.0.0 Stable</p>
+            <p>{t('footer_offline')}</p>
+            <p className="mt-1">{t('footer_version')}</p>
           </div>
         </div>
 
-        {/* Left Panel: Form Fields */}
-        <div className="lg:col-span-8 order-2 lg:order-2 relative">
+        {/* Form Panel */}
+        <div className={`lg:col-span-8 ${locale === 'ar' ? 'order-2' : 'order-2'} relative`}>
           {/* Restore Link */}
-          <div className="absolute top-0 left-0 p-4 z-20">
+          <div className={`absolute top-0 ${locale === 'ar' ? 'left-0' : 'right-0'} p-4 z-20`}>
             <button
               onClick={() => setShowRestore(true)}
               className="text-sm text-gray-400 hover:text-white transition-colors underline decoration-dotted underline-offset-4"
             >
-              هل لديك حساب بالفعل؟ استعادة الاشتراك
+              {t('already_have_account')}
             </button>
           </div>
 
-          <div className="glass-panel p-6 sm:p-10 rounded-2xl min-h-[500px] flex flex-col justify-between animate-fade-in delay-100">
+          <div className="glass-panel p-6 sm:p-10 rounded-2xl min-h-125 flex flex-col justify-between animate-fade-in delay-100">
             <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
               <div className="mb-8 flex justify-between items-center border-b border-white/5 pb-4">
                 <h2 className="text-2xl font-bold text-white">
-                  {currentStep === 1 && "بيانات النشاط التجاري"}
-                  {currentStep === 2 && "معلومات المالك"}
-                  {currentStep === 3 && "اختيار الخطة"}
-                  {currentStep === 4 && "مراجعة البيانات"}
+                  {currentStep === 1 && t('business_data_title')}
+                  {currentStep === 2 && t('owner_info_title')}
+                  {currentStep === 3 && t('plan_selection_title')}
+                  {currentStep === 4 && t('review_data_title')}
                 </h2>
-                <span className="text-sm text-gray-500 font-medium">
-                  خطوة {currentStep} من 4
+                <span className="text-sm text-gray-500 font-medium whitespace-nowrap">
+                  {t('step_label', { current: currentStep })}
                 </span>
               </div>
 
@@ -324,12 +329,12 @@ export default function InitializationPage() {
                 {currentStep === 1 && (
                   <div className="space-y-5 animate-fade-in">
                     <div>
-                      <label className="label-text">اسم النشاط التجاري</label>
+                      <label className="label-text">{t('business_name_label')}</label>
                       <input
                         type="text"
                         name="businessName"
-                        placeholder="مثال: شركة النور للتجارة"
-                        className="input-field text-right"
+                        placeholder={t('business_name_placeholder')}
+                        className={`input-field ${locale === 'ar' ? 'text-right' : 'text-left'}`}
                         value={formData.businessName}
                         onChange={handleChange}
                         autoFocus
@@ -337,17 +342,16 @@ export default function InitializationPage() {
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <div>
-                        <label className="label-text">العملة</label>
+                        <label className="label-text">{t('currency_label')}</label>
                         <div className="relative">
                           <input
                             type="text"
-                            value="جنية مصري (EGP)"
+                            value={t('currency_egp_full')}
                             disabled
                             className="input-field text-gray-400 bg-white/5 cursor-not-allowed"
                           />
                         </div>
                       </div>
-                      {/* Empty filler div to keep grid balance if needed, or remove grid */}
                     </div>
                   </div>
                 )}
@@ -356,39 +360,39 @@ export default function InitializationPage() {
                 {currentStep === 2 && (
                   <div className="space-y-5 animate-fade-in">
                     <div>
-                      <label className="label-text">الاسم بالكامل</label>
+                      <label className="label-text">{t('full_name_label')}</label>
                       <input
                         type="text"
                         name="ownerName"
-                        placeholder="مثال: أحمد محمد"
-                        className="input-field text-right"
+                        placeholder={t('full_name_placeholder')}
+                        className={`input-field ${locale === 'ar' ? 'text-right' : 'text-left'}`}
                         value={formData.ownerName}
                         onChange={handleChange}
                         autoFocus
                       />
                     </div>
                     <div>
-                      <label className="label-text">البريد الإلكتروني</label>
+                      <label className="label-text">{t('email_label')}</label>
                       <input
                         type="email"
                         name="email"
                         placeholder="ahmed@example.com"
-                        className="input-field text-right"
+                        className={`input-field ${locale === 'ar' ? 'text-right' : 'text-left'}`}
                         dir="ltr"
                         value={formData.email}
                         onChange={handleChange}
                       />
-                      <p className="text-xs text-gray-500 mt-1 mr-1 text-right">
-                        سيستخدم هذا البريد لتسجيل الدخول
+                      <p className={`text-xs text-gray-500 mt-1 ${locale === 'ar' ? 'mr-1 text-right' : 'ml-1 text-left'}`}>
+                        {t('email_hint')}
                       </p>
                     </div>
                     <div>
-                      <label className="label-text">رقم الهاتف</label>
+                      <label className="label-text">{t('phone_label')}</label>
                       <input
                         type="tel"
                         name="phone"
                         placeholder="01000000000"
-                        className="input-field text-right"
+                        className={`input-field ${locale === 'ar' ? 'text-right' : 'text-left'}`}
                         dir="ltr"
                         value={formData.phone}
                         onChange={handleChange}
@@ -403,37 +407,36 @@ export default function InitializationPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <PlanCard
                         id="monthly"
-                        title="شهري"
-                        price="300 EGP"
-                        period="/شهر"
+                        title={t('plan_monthly')}
+                        price={`300 ${ct('currency_egp')}`}
+                        period={t('plan_period_month')}
                         selected={formData.plan === "monthly"}
                         onClick={() => handlePlanSelect("monthly")}
                       />
                       <PlanCard
                         id="yearly"
-                        title="سنوي"
-                        price="3000 EGP"
-                        period="/سنة"
-                        badge="وفر 17%"
+                        title={t('plan_yearly')}
+                        price={`3000 ${ct('currency_egp')}`}
+                        period={t('plan_period_year')}
+                        badge={t('plan_badge_save')}
                         selected={formData.plan === "yearly"}
                         onClick={() => handlePlanSelect("yearly")}
                       />
                     </div>
                     <PlanCard
                       id="trial"
-                      title="تجربة مجانية"
-                      price="مجاناً"
-                      period="14 يوم"
+                      title={t('plan_trial')}
+                      price={t('plan_free')}
+                      period={t('plan_period_trial')}
                       selected={formData.plan === "trial"}
                       onClick={() => handlePlanSelect("trial")}
                     />
 
                     <p className="text-sm text-gray-400 text-center mt-6 bg-yellow-500/10 border border-yellow-500/20 p-3 rounded-lg">
                       <span className="block font-bold text-yellow-500 mb-1">
-                        ملاحظة هامة
+                        {t('important_note')}
                       </span>
-                      لن يتم تفعيل الاشتراك فوراً. يجب الموافقة على الطلب يدوياً
-                      من قبل إدارة النظام بعد المراجعة.
+                      {t('approval_notice')}
                     </p>
                   </div>
                 )}
@@ -443,40 +446,40 @@ export default function InitializationPage() {
                   <div className="space-y-6 animate-fade-in">
                     <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-3">
                       <h3 className="text-lg font-bold text-primary border-b border-white/10 pb-2 mb-2">
-                        معلومات النشاط
+                        {t('business_info_section')}
                       </h3>
                       <div className="flex justify-between">
-                        <span className="text-gray-400">الاسم التجاري:</span>
+                        <span className="text-gray-400">{t('business_name_label')}:</span>
                         <span className="font-medium">
                           {formData.businessName}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-400">العملة:</span>
-                        <span className="font-medium">جنية مصري (EGP)</span>
+                        <span className="text-gray-400">{t('currency_label')}:</span>
+                        <span className="font-medium">{t('currency_egp_full')}</span>
                       </div>
                     </div>
 
                     <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-3">
                       <h3 className="text-lg font-bold text-primary border-b border-white/10 pb-2 mb-2">
-                        معلومات المالك
+                        {t('owner_info_section')}
                       </h3>
                       <div className="flex justify-between">
-                        <span className="text-gray-400">الاسم:</span>
+                        <span className="text-gray-400">{t('full_name_label')}:</span>
                         <span className="font-medium">
                           {formData.ownerName}
                         </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-gray-400">
-                          البريد الإلكتروني:
+                          {t('email_label')}:
                         </span>
                         <span className="font-medium" dir="ltr">
                           {formData.email}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-400">رقم الهاتف:</span>
+                        <span className="text-gray-400">{t('phone_label')}:</span>
                         <span className="font-medium" dir="ltr">
                           {formData.phone}
                         </span>
@@ -485,14 +488,14 @@ export default function InitializationPage() {
 
                     <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-3">
                       <h3 className="text-lg font-bold text-primary border-b border-white/10 pb-2 mb-2">
-                        خطة الاشتراك
+                        {t('plan_section')}
                       </h3>
                       <div className="flex justify-between">
-                        <span className="text-gray-400">الخطة المختارة:</span>
+                        <span className="text-gray-400">{t('plan_section')}:</span>
                         <span className="font-medium">
-                          {formData.plan === "monthly" && "شهري"}
-                          {formData.plan === "yearly" && "سنوي"}
-                          {formData.plan === "trial" && "تجربة مجانية"}
+                          {formData.plan === "monthly" && t('plan_monthly')}
+                          {formData.plan === "yearly" && t('plan_yearly')}
+                          {formData.plan === "trial" && t('plan_trial')}
                         </span>
                       </div>
                     </div>
@@ -528,7 +531,7 @@ export default function InitializationPage() {
                         htmlFor="confirm-checkbox"
                         className="text-sm text-gray-300 cursor-pointer select-none"
                       >
-                        أقر بأن جميع البيانات المدخلة صحيحة .
+                        {t('confirm_statement')}
                       </label>
                     </div>
                   </div>
@@ -553,7 +556,7 @@ export default function InitializationPage() {
                     : "text-gray-300 hover:text-white hover:bg-white/5"
                     }`}
                 >
-                  رجوع
+                  {t('back_btn')}
                 </button>
 
                 {currentStep < 4 ? (
@@ -567,11 +570,16 @@ export default function InitializationPage() {
                         : "bg-primary hover:bg-primary/90 text-white shadow-primary/25 active:scale-95"
                       }`}
                   >
-                    متابعة
-                    <Icons.ChevronLeft
-                      className={`w-5 h-5 transition-transform ${isStepValid() ? "group-hover:-translate-x-1" : ""
-                        }`}
-                    />
+                    {t('next_btn')}
+                    {locale === 'ar' ? (
+                      <Icons.ChevronLeft
+                        className={`w-5 h-5 transition-transform ${isStepValid() ? "group-hover:-translate-x-1" : ""}`}
+                      />
+                    ) : (
+                      <Icons.ChevronRight
+                        className={`w-5 h-5 transition-transform ${isStepValid() ? "group-hover:translate-x-1" : ""}`}
+                      />
+                    )}
                   </button>
                 ) : (
                   <button
@@ -583,7 +591,7 @@ export default function InitializationPage() {
                         : "bg-white text-black hover:bg-gray-100 shadow-white/10 active:scale-95"
                       }`}
                   >
-                    {loading ? "جاري الإرسال..." : "إتمام الإعداد"}
+                    {loading ? t('sending_btn') : t('finish_btn')}
                     {!loading && <Icons.Check className="w-5 h-5" />}
                   </button>
                 )}
@@ -597,30 +605,30 @@ export default function InitializationPage() {
       {showRestore && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
-          dir="rtl"
+          dir={locale === 'ar' ? 'rtl' : 'ltr'}
         >
           <div className="glass-panel w-full max-w-md p-8 rounded-2xl border border-white/10 shadow-2xl relative">
             <button
               onClick={() => setShowRestore(false)}
-              className="absolute top-4 left-4 text-gray-400 hover:text-white"
+              className={`absolute top-4 ${locale === 'ar' ? 'left-4' : 'right-4'} text-gray-400 hover:text-white`}
             >
               <Icons.X />
             </button>
 
             <h2 className="text-2xl font-bold text-white mb-2 text-center">
-              استعادة الاشتراك
+              {t('restore_modal_title')}
             </h2>
             <p className="text-gray-400 text-center mb-6 text-sm">
-              أدخل بريدك الإلكتروني ورقم الهاتف لاسترجاع ترخيصك النشط.
+              {t('restore_modal_desc')}
             </p>
 
             <div className="space-y-4">
               <div>
-                <label className="label-text">البريد الإلكتروني</label>
+                <label className="label-text">{t('email_label')}</label>
                 <input
                   type="email"
                   placeholder="ahmed@example.com"
-                  className="input-field text-right"
+                  className={`input-field ${locale === 'ar' ? 'text-right' : 'text-left'}`}
                   dir="ltr"
                   value={restoreData.email}
                   onChange={(e) =>
@@ -632,11 +640,11 @@ export default function InitializationPage() {
                 />
               </div>
               <div>
-                <label className="label-text">رقم الهاتف</label>
+                <label className="label-text">{t('phone_label')}</label>
                 <input
                   type="tel"
                   placeholder="01000000000"
-                  className="input-field text-right"
+                  className={`input-field ${locale === 'ar' ? 'text-right' : 'text-left'}`}
                   dir="ltr"
                   value={restoreData.phone}
                   onChange={(e) =>
@@ -649,7 +657,7 @@ export default function InitializationPage() {
               </div>
 
               <div>
-                <label className="label-text">كلمة مرور الاستعادة</label>
+                <label className="label-text">{t('restore_password_label')}</label>
                 <input
                   type="text"
                   placeholder="XXXXXXXX"
@@ -711,10 +719,10 @@ export default function InitializationPage() {
                       await triggerPrecaching();
                     } else {
                       if (!response.ok) throw new Error(result.message);
-                      setError("لم يتم العثور على اشتراك نشط بهذه البيانات.");
+                      setError(t('restore_not_found'));
                     }
                   } catch (e) {
-                    setError("فشل الاستعادة. تأكد من صحة البيانات.");
+                    setError(t('restore_fail'));
                   } finally {
                     setLoading(false);
                   }
@@ -722,7 +730,7 @@ export default function InitializationPage() {
                 disabled={loading || !restoreData.email || !restoreData.phone || !restoreData.password}
                 className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-primary/25 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? "جاري البحث..." : "استعادة"}
+                {loading ? t('searching_btn') : t('restore_btn')}
               </button>
             </div>
           </div>
@@ -731,7 +739,7 @@ export default function InitializationPage() {
 
       {/* Preloading Overlay */}
       {preloading && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md animate-fade-in" dir="rtl">
+        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/90 backdrop-blur-md animate-fade-in" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
           <div className="flex flex-col items-center text-center space-y-6 max-w-sm px-6">
             <div className="relative">
               <div className="w-24 h-24 border-4 border-primary/20 rounded-full animate-spin border-t-primary" />
@@ -741,10 +749,10 @@ export default function InitializationPage() {
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold text-white">تم تسجيل الدخول بنجاح!</h2>
+              <h2 className="text-2xl font-bold text-white">{t('login_success')}</h2>
               <p className="text-gray-400 text-sm leading-relaxed">
-                جاري تحضير التطبيق للعمل بدون اتصال بالإنترنت...
-                <span className="block mt-1">يرجى الانتظار لحظات.</span>
+                {t('preparing_offline')}
+                <span className="block mt-1">{t('wait_moments')}</span>
               </p>
             </div>
 
@@ -752,13 +760,13 @@ export default function InitializationPage() {
             <div className="w-full space-y-4">
               {deferredPrompt ? (
                 <div className="p-4 bg-primary/10 border border-primary/20 rounded-2xl animate-scale-in">
-                  <p className="text-xs text-primary mb-3 font-bold">💡 نصيحة للوصول السريع</p>
+                  <p className="text-xs text-primary mb-3 font-bold">{t('install_tip')}</p>
                   <button
                     onClick={handleInstallApp}
-                    className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2 active:scale-95"
+                    className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2 active:scale-95"
                   >
                     <Icons.Download className="w-5 h-5" />
-                    تثبيت التطبيق على الجهاز
+                    {t('install_btn')}
                   </button>
                 </div>
               ) : (
@@ -766,7 +774,7 @@ export default function InitializationPage() {
                   <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
                     <div className="h-full bg-primary animate-[loading-progress_2s_ease-in-out_infinite]" />
                   </div>
-                  <p className="text-[10px] text-gray-500 text-center animate-pulse">جاري تحضير البيانات المحلية...</p>
+                  <p className="text-[10px] text-gray-500 text-center animate-pulse">{t('preparing_local')}</p>
                 </div>
               )}
 
@@ -774,8 +782,12 @@ export default function InitializationPage() {
                 onClick={() => router.replace("/dashboard")}
                 className="w-full text-xs text-gray-400 hover:text-primary transition-all py-2 border border-white/5 rounded-xl hover:bg-white/5 flex items-center justify-center gap-2"
               >
-                المتابعة للوحة التحكم
-                <Icons.ChevronLeft className="w-4 h-4" />
+                {t('continue_to_dashboard')}
+                {locale === 'ar' ? (
+                  <Icons.ChevronLeft className="w-4 h-4" />
+                ) : (
+                  <Icons.ChevronRight className="w-4 h-4" />
+                )}
               </button>
             </div>
           </div>
@@ -787,7 +799,7 @@ export default function InitializationPage() {
 
 // Sub-components
 
-function StepIndicator({ step, current, icon: Icon, title, subtitle }) {
+function StepIndicator({ step, current, icon: Icon, title, subtitle, locale }) {
   const isActive = current === step;
   const isCompleted = current > step;
 
@@ -797,30 +809,20 @@ function StepIndicator({ step, current, icon: Icon, title, subtitle }) {
         }`}
     >
       <div
-        className={`
-        relative flex items-center justify-center w-12 h-12 rounded-xl border transition-all duration-300 shrink-0
-        ${isActive
-            ? "bg-primary/20 border-primary text-primary shadow-[0_0_15px_rgba(124,58,237,0.3)]"
-            : isCompleted
-              ? "bg-primary border-primary text-white"
-              : "bg-white/5 border-white/10 text-gray-500"
-          }
-      `}
+        className={`w-12 h-12 rounded-xl border flex items-center justify-center transition-all duration-500 shadow-lg ${isCompleted
+          ? "bg-primary border-primary text-white shadow-primary/20 scale-110"
+          : isActive
+            ? "bg-primary/10 border-primary text-primary shadow-primary/10 scale-110"
+            : "bg-white/5 border-white/10 text-gray-500"
+          }`}
       >
-        {isCompleted ? (
-          <Icons.Check className="w-6 h-6" />
-        ) : (
-          <Icon className="w-6 h-6" />
-        )}
+        {isCompleted ? <Icons.Check className="w-6 h-6" /> : <Icon className="w-6 h-6" />}
       </div>
-      <div>
-        <p
-          className={`text-base font-bold transition-colors ${isActive ? "text-white" : "text-gray-300"
-            }`}
-        >
+      <div className="hidden sm:block">
+        <p className={`text-sm font-bold tracking-tight ${isActive ? "text-primary" : "text-gray-300"}`}>
           {title}
         </p>
-        <p className="text-sm text-gray-500">{subtitle}</p>
+        <p className="text-xs text-gray-600 font-medium">{subtitle}</p>
       </div>
     </div>
   );
@@ -828,48 +830,29 @@ function StepIndicator({ step, current, icon: Icon, title, subtitle }) {
 
 function PlanCard({ id, title, price, period, badge, selected, onClick }) {
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
-      className={`
-        relative flex items-center justify-between p-5 rounded-xl border cursor-pointer transition-all duration-200 group
-        ${selected
-          ? "bg-primary/10 border-primary shadow-[0_0_0_1px_rgba(124,58,237,1)]"
-          : "bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20"
-        }
-      `}
+      className={`relative p-5 rounded-2xl border transition-all duration-300 flex flex-col items-center gap-2 group overflow-hidden ${selected
+        ? "bg-primary/10 border-primary shadow-lg shadow-primary/10"
+        : "bg-white/5 border-white/10 hover:border-white/20 hover:bg-white/[0.07]"
+        }`}
     >
-      <div className="flex items-center gap-4">
-        <div
-          className={`
-          w-5 h-5 rounded-full border flex items-center justify-center transition-colors shrink-0
-          ${selected
-              ? "border-primary bg-primary"
-              : "border-gray-500 group-hover:border-gray-400"
-            }
-        `}
-        >
-          {selected && <div className="w-2 h-2 rounded-full bg-white" />}
-        </div>
-        <div>
-          <h3
-            className={`font-bold text-lg ${selected ? "text-primary" : "text-white"
-              }`}
-          >
-            {title}
-          </h3>
-          {badge && (
-            <span className="inline-block mt-1 text-[11px] bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full font-medium">
-              {badge}
-            </span>
-          )}
-        </div>
-      </div>
-      <div className="text-left rtl:text-left pl-2">
-        <span className="block text-xl font-bold text-white whitespace-nowrap">
-          {price}
+      {badge && (
+        <span className="absolute top-0 right-0 bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl shadow-md">
+          {badge}
         </span>
-        <span className="text-sm text-gray-500">{period}</span>
+      )}
+      <p className={`text-xs font-bold uppercase tracking-widest ${selected ? "text-primary" : "text-gray-500"}`}>
+        {title}
+      </p>
+      <div className="flex items-baseline gap-1">
+        <span className="text-2xl font-black text-white">{price}</span>
+        <span className="text-xs text-gray-500 font-medium">{period}</span>
       </div>
-    </div>
+      <div className={`mt-2 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${selected ? "bg-primary border-primary" : "border-gray-700"}`}>
+        {selected && <Icons.Check className="w-3.5 h-3.5 text-white" />}
+      </div>
+    </button>
   );
 }

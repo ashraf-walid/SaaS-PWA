@@ -2,8 +2,9 @@
 
 'use client';
 
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
 import { addSale } from "@/app/core/services/sale.service";
 import { getCustomers } from "@/app/core/services/customer.service";
@@ -14,10 +15,11 @@ import ItemSearchSelect from '@/app/components/ItemSearchSelect';
 import { useTranslations, useLocale } from 'next-intl';
 
 export default function AddSale() {
-  const t = useTranslations('Sales');
-  const tr = useTranslations('Transactions');
+  const t = useTranslations('AddSale');
   const ct = useTranslations('Common');
   const locale = useLocale();
+  const isRTL = locale === 'ar';
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const preSelectedCustomerId = searchParams.get('customerId');
@@ -31,7 +33,7 @@ export default function AddSale() {
 
   const [formData, setFormData] = useState({
     customerId: 'CASH',
-    customerName: t('cash_customer'),
+    customerName: t('customer.cash'),
     locationId: 'default',
     invoiceNumber: `SQ-${Math.floor(100000 + Math.random() * 900000)}`,
     invoiceDate: new Date().toISOString().split('T')[0],
@@ -59,7 +61,7 @@ export default function AddSale() {
 
         // Handle pre-selected customer from query param
         let initialCustomerId = 'CASH';
-        let initialCustomerName = t('cash_customer');
+        let initialCustomerName = t('customer.cash');
 
         if (preSelectedCustomerId) {
           const matched = activeCustomers.find(c => c.id === preSelectedCustomerId);
@@ -90,13 +92,13 @@ export default function AddSale() {
         setAvailableItems(itemsWithStock.filter(i => i.isActive));
       } catch (error) {
         console.error("Fetch Error:", error);
-        setErrors([ct('loading_error') || "Error loading data"]);
+        setErrors([t('errors.fetch')]);
       } finally {
         setIsLoading(false);
       }
     };
     fetchData();
-  }, [preSelectedCustomerId]);
+  }, [preSelectedCustomerId, t]);
 
   // Update item stock if location changes
   useEffect(() => {
@@ -115,7 +117,7 @@ export default function AddSale() {
       setAvailableItems(itemsWithStock.filter(i => i.isActive));
     };
     updateItemsStock();
-  }, [formData.locationId]);
+  }, [formData.locationId, isLoading]);
 
   // Derived Financials
   const stats = useMemo(() => {
@@ -201,7 +203,7 @@ export default function AddSale() {
 
     const validItems = formData.items.filter(item => item.itemId && parseFloat(item.quantity) > 0);
     if (validItems.length === 0) {
-      setErrors([t('error_no_items') || "Please add at least one item"]);
+      setErrors([t('items.min_one_error')]);
       return;
     }
 
@@ -229,12 +231,12 @@ export default function AddSale() {
       if (result.success) {
         router.push('/dashboard');
       } else {
-        setErrors(result.errors || [t('error_submit') || "Error processing sale"]);
+        setErrors(result.errors || [t('errors.process')]);
         setIsSubmitting(false);
       }
     } catch (error) {
       console.error("Submit Error:", error);
-      setErrors([ct('unexpected_error') || "Unexpected error"]);
+      setErrors([t('errors.unexpected')]);
       setIsSubmitting(false);
     }
   };
@@ -242,12 +244,12 @@ export default function AddSale() {
   if (isLoading) return (
     <div className="flex flex-col items-center justify-center min-h-100 text-muted-foreground">
       <Icons.RefreshCw className="w-10 h-10 animate-spin mb-4 text-primary" />
-      <p>{ct('loading')}</p>
+      <p>{t('errors.loading')}</p>
     </div>
   );
 
   return (
-    <div className="max-w-7xl mx-auto pb-24">
+    <div className="max-w-7xl mx-auto pb-24" dir={isRTL ? 'rtl' : 'ltr'}>
       {/* Header Area */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-10">
         <div className="animate-fade-in">
@@ -256,7 +258,7 @@ export default function AddSale() {
               <Icons.Receipt className="text-white w-8 h-8" />
             </div>
             <div>
-              <h1 className="text-4xl font-black text-foreground tracking-tight">{t('new_invoice_title')}</h1>
+              <h1 className="text-4xl font-black text-foreground tracking-tight">{t('title')}</h1>
               <div className="flex items-center gap-2 text-muted-foreground mt-1">
                 <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
                 <p className="text-sm">{t('pos_active')}</p>
@@ -266,10 +268,10 @@ export default function AddSale() {
         </div>
 
         <div className="flex gap-4 p-3 bg-secondary/30 dark:bg-white/5 backdrop-blur-md rounded-2xl border border-border/50 dark:border-white/10 shadow-lg animate-fade-in delay-100">
-          <div className={`px-4 ${locale === 'ar' ? 'border-l' : 'border-r'} border-border/50 dark:border-white/10`}>
-            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{tr('location')}</label>
+          <div className={`px-4 ${isRTL ? 'border-l' : 'border-r'} border-border/50 dark:border-white/10`}>
+            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('location_label')}</label>
             <select
-              className="bg-transparent text-foreground font-bold text-sm outline-none px-1"
+              className="bg-transparent text-foreground font-bold text-sm outline-none"
               value={formData.locationId}
               onChange={(e) => setFormData(prev => ({ ...prev, locationId: e.target.value }))}
             >
@@ -278,8 +280,8 @@ export default function AddSale() {
               ))}
             </select>
           </div>
-          <div className={`px-4 ${locale === 'ar' ? 'border-l' : 'border-r'} border-border/50 dark:border-white/10`}>
-            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{tr('date')}</label>
+          <div className={`px-4 ${isRTL ? 'border-l' : 'border-r'} border-border/50 dark:border-white/10`}>
+            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('date_label')}</label>
             <input
               type="date"
               className="bg-transparent text-foreground font-mono text-sm outline-none"
@@ -288,7 +290,7 @@ export default function AddSale() {
             />
           </div>
           <div className="px-4">
-            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{tr('invoice_no')}</label>
+            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('invoice_number')}</label>
             <input
               type="text"
               className="bg-transparent text-foreground font-mono text-sm outline-none w-24"
@@ -314,41 +316,41 @@ export default function AddSale() {
         <div className="lg:col-span-3 space-y-6">
           {/* Customer Selection */}
           <div className="bg-secondary/20 dark:bg-white/5 p-6 rounded-4xl border border-border/50 dark:border-white/5 overflow-hidden relative">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 blur-3xl rounded-full -mr-16 -mt-16"></div>
+            <div className={`absolute top-0 ${isRTL ? 'right-0' : 'left-0'} w-32 h-32 bg-primary/10 blur-3xl rounded-full ${isRTL ? '-mr-16' : '-ml-16'} -mt-16`}></div>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
                 <Icons.Users className="text-primary" />
-                {t('select_customer')}
+                {t('customer.select')}
               </h2>
               <div className={`px-4 py-1.5 rounded-full text-[10px] font-black tracking-widest uppercase ${formData.customerId === 'CASH' ? 'bg-green-500/20 text-green-600 dark:text-green-400' : 'bg-blue-500/20 text-blue-600 dark:text-blue-400'}`}>
-                {formData.customerId === 'CASH' ? t('cash_customer') : t('registered_customer')}
+                {formData.customerId === 'CASH' ? t('customer.cash') : t('customer.registered')}
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="md:col-span-2 relative group">
                 <select
-                  className="w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-xl px-4 pr-12 h-14 text-lg text-foreground outline-none focus:border-primary transition-all appearance-none"
+                  className={`w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-xl px-4 ${isRTL ? 'pr-12' : 'pl-12'} h-14 text-lg text-foreground outline-none focus:border-primary transition-all appearance-none`}
                   value={formData.customerId}
                   onChange={(e) => {
                     const cust = customers.find(c => c.id === e.target.value);
                     setFormData(prev => ({
                       ...prev,
                       customerId: e.target.value,
-                      customerName: e.target.value === 'CASH' ? t('cash_customer') : (cust ? cust.name : '')
+                      customerName: e.target.value === 'CASH' ? t('customer.cash') : (cust ? cust.name : '')
                     }))
                   }}
                 >
-                  <option value="CASH">{t('direct_cash')}</option>
+                  <option value="CASH">{t('customer.direct_cash')}</option>
                   {customers.map(c => (
                     <option key={c.id} value={c.id} className="bg-background dark:bg-gray-900 text-foreground">{c.name} {c.phone ? `(${c.phone})` : ''}</option>
                   ))}
                 </select>
-                <Icons.Users className="absolute left-4 top-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                <Icons.Users className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
               </div>
 
               <div className="bg-primary/5 rounded-xl border border-primary/20 p-4 flex flex-col justify-center">
-                <span className="text-[10px] text-muted-foreground font-bold uppercase mb-1">اسم العميل المطبوع</span>
+                <span className="text-[10px] text-muted-foreground font-bold uppercase mb-1">{t('customer.printed_name')}</span>
                 <input
                   type="text"
                   className="bg-transparent text-foreground font-bold outline-none"
@@ -364,7 +366,7 @@ export default function AddSale() {
             <div className="p-8 border-b border-border/50 dark:border-white/5 flex items-center justify-between bg-background dark:bg-white/2">
               <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
                 <Icons.Package className="text-primary" />
-                {t('items_and_categories') || tr('item')}
+                {t('items.title')}
               </h2>
               <button
                 type="button"
@@ -372,18 +374,18 @@ export default function AddSale() {
                 className="flex items-center gap-2 px-6 py-2.5 bg-primary/10 hover:bg-primary text-primary hover:text-white rounded-xl text-sm font-black transition-all active:scale-95 border border-primary/30"
               >
                 <Icons.Plus className="w-5 h-5" />
-                {tr('add_item')}
+                {t('items.add_row')}
               </button>
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-right border-collapse">
+              <table className={`w-full ${isRTL ? 'text-right' : 'text-left'} border-collapse`}>
                 <thead className="bg-secondary/50 dark:bg-white/5 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                   <tr>
-                    <th className="px-8 py-4">الصنف</th>
-                    <th className="px-4 py-4 w-28 text-center">الكمية</th>
-                    <th className="px-4 py-4 w-32 text-center">سعر الوحدة</th>
-                    <th className="px-4 py-4 w-32 text-center">الإجمالي</th>
+                    <th className="px-8 py-4">{t('items.column_item')}</th>
+                    <th className="px-4 py-4 w-28 text-center">{t('items.column_qty')}</th>
+                    <th className="px-4 py-4 w-32 text-center">{t('items.column_price')}</th>
+                    <th className="px-4 py-4 w-32 text-center">{t('items.column_total')}</th>
                     <th className="px-4 py-4 w-20"></th>
                   </tr>
                 </thead>
@@ -395,19 +397,19 @@ export default function AddSale() {
                           items={availableItems}
                           value={item.itemId}
                           onSelect={(val) => handleItemChange(index, 'itemId', val)}
-                          placeholder={tr('search_item')}
+                          placeholder={t('items.search_placeholder')}
                         />
                         {item.itemId && (
                           <div className="text-[10px] text-muted-foreground mt-2 uppercase font-bold tracking-tighter flex items-center gap-2">
                             <span className="w-1.5 h-1.5 rounded-full bg-primary/40"></span>
-                            {tr('max_available')}: {item.maxStock}
+                            {t('items.max_available', { qty: item.maxStock })}
                           </div>
                         )}
                       </td>
                       <td className="px-4 py-5">
                         <input
                           type="number"
-                          className="w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-lg px-3 py-2 text-center text-foreground font-mono font-bold focus:ring-1 focus:ring-primary outline-none"
+                          className="w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-lg px-3 py-2 text-center text-foreground font-mono font-bold focus:ring-1 focus:ring-primary outline-none"
                           value={item.quantity}
                           onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
                           min="1"
@@ -417,7 +419,7 @@ export default function AddSale() {
                         <input
                           type="number"
                           step="0.01"
-                          className="w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-lg px-3 py-2 text-center text-foreground font-mono font-bold focus:ring-1 focus:ring-primary outline-none"
+                          className="w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-lg px-3 py-2 text-center text-foreground font-mono font-bold focus:ring-1 focus:ring-primary outline-none"
                           value={item.unitPrice}
                           onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}
                           min="0"
@@ -443,10 +445,10 @@ export default function AddSale() {
           </div>
 
           <div className="bg-secondary/20 dark:bg-white/5 p-6 rounded-4xl border border-border/10 dark:border-white/5">
-            <label className={`text-sm font-bold text-muted-foreground ${locale === 'ar' ? 'mr-2' : 'ml-2'} mb-2 block uppercase`}>{tr('notes')}</label>
+            <label className={`text-sm font-bold text-muted-foreground ${isRTL ? 'mr-2' : 'ml-2'} mb-2 block uppercase`}>{t('notes.label')}</label>
             <textarea
               className="w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-xl px-4 py-4 text-foreground outline-none focus:border-primary transition-all min-h-20 resize-none"
-              placeholder={tr('notes_placeholder')}
+              placeholder={t('notes.placeholder')}
               value={formData.notes}
               onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
             ></textarea>
@@ -457,15 +459,15 @@ export default function AddSale() {
         <div className="lg:col-span-1">
           <div className="sticky top-6 space-y-6">
             <div className="bg-secondary/20 dark:bg-white/5 p-8 rounded-[2.5rem] border border-primary/20 bg-linear-to-b from-primary/5 to-transparent shadow-xl relative overflow-hidden">
-              <div className="absolute -top-10 -left-10 w-24 h-24 bg-primary/20 blur-2xl rounded-full"></div>
+              <div className={`absolute -top-10 ${isRTL ? '-left-10' : '-right-10'} w-24 h-24 bg-primary/20 blur-2xl rounded-full`}></div>
 
               <div className="mb-8 text-center relative">
                 <span className={`inline-block px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest mb-4 border ${stats.status === 'PAID' ? 'bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/20' :
                   stats.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20' : 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20'
                   }`}>
-                  {stats.status === 'PAID' ? t('status_paid') : stats.status === 'PARTIAL' ? t('status_partial') : t('status_open')}
+                  {stats.status === 'PAID' ? t('status.paid') : stats.status === 'PARTIAL' ? t('status.partial') : t('status.unpaid')}
                 </span>
-                <div className="text-[10px] text-muted-foreground font-bold uppercase mb-1 tracking-tighter">{tr('total')}</div>
+                <div className="text-[10px] text-muted-foreground font-bold uppercase mb-1 tracking-tighter">{t('checkout.amount_due')}</div>
                 <div className="text-5xl font-black text-foreground font-mono leading-none tracking-tight">
                   {stats.grandTotal.toLocaleString()}
                 </div>
@@ -474,23 +476,23 @@ export default function AddSale() {
 
               <div className="space-y-4 mb-10">
                 <div className="flex justify-between items-center text-xs font-bold px-2">
-                  <span className="text-muted-foreground">{tr('subtotal')}</span>
+                  <span className="text-muted-foreground">{t('checkout.subtotal')}</span>
                   <span className="text-foreground font-mono tracking-wider">{stats.subTotal.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs font-bold px-2">
-                  <span className="text-muted-foreground">{tr('discount')}</span>
+                  <span className="text-muted-foreground">{t('checkout.discount')}</span>
                   <input
                     type="number"
-                    className="bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-lg px-3 py-1.5 w-24 text-center text-foreground font-mono focus:ring-1 focus:ring-primary outline-none"
+                    className="bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-lg px-3 py-1.5 w-24 text-center text-foreground font-mono focus:ring-1 focus:ring-primary outline-none"
                     value={formData.discount}
                     onChange={(e) => setFormData(prev => ({ ...prev, discount: e.target.value }))}
                   />
                 </div>
                 <div className="flex justify-between items-center text-xs font-bold px-2">
-                  <span className="text-muted-foreground">{tr('tax')}</span>
+                  <span className="text-muted-foreground">{t('checkout.tax')}</span>
                   <input
                     type="number"
-                    className="bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-lg px-3 py-1.5 w-24 text-center text-foreground font-mono focus:ring-1 focus:ring-primary outline-none"
+                    className="bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-lg px-3 py-1.5 w-24 text-center text-foreground font-mono focus:ring-1 focus:ring-primary outline-none"
                     value={formData.tax}
                     onChange={(e) => setFormData(prev => ({ ...prev, tax: e.target.value }))}
                   />
@@ -498,7 +500,7 @@ export default function AddSale() {
                 <div className="h-px bg-border/50 dark:bg-white/10 my-4 shadow-sm"></div>
 
                 <div className="space-y-3 pt-2">
-                  <label className="text-sm font-black text-primary uppercase tracking-widest text-center block">{tr('paid')}</label>
+                  <label className="text-sm font-black text-primary uppercase tracking-widest text-center block">{t('checkout.amount_paid')}</label>
                   <div className="relative group">
                     <input
                       type="number"
@@ -507,20 +509,20 @@ export default function AddSale() {
                       onChange={(e) => setFormData(prev => ({ ...prev, paidAmount: e.target.value }))}
                       placeholder="0"
                     />
-                    <Icons.Wallet className={`absolute ${locale === 'ar' ? 'left-4' : 'right-4'} top-1/2 -translate-y-1/2 text-primary/30 group-focus-within:text-primary transition-colors`} />
+                    <Icons.Wallet className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-primary/30 group-focus-within:text-primary transition-colors`} />
                   </div>
                 </div>
 
                 {stats.change > 0 && (
                   <div className="flex flex-col items-center p-4 bg-green-500/5 rounded-2xl border border-green-500/20 animate-fade-in">
-                    <span className="text-[10px] text-green-600 dark:text-green-500/70 font-black uppercase mb-1">{tr('change')}</span>
+                    <span className="text-[10px] text-green-600 dark:text-green-500/70 font-black uppercase mb-1">{t('checkout.change')}</span>
                     <span className="text-2xl font-black text-green-600 dark:text-green-400 font-mono tracking-tighter">{stats.change.toLocaleString()}</span>
                   </div>
                 )}
 
                 {stats.remaining > 0 && (
                   <div className="flex flex-col items-center p-4 bg-red-500/5 rounded-2xl border border-red-500/20 animate-fade-in">
-                    <span className="text-[10px] text-red-600 dark:text-red-500/70 font-black uppercase mb-1">{tr('remaining_customer')}</span>
+                    <span className="text-[10px] text-red-600 dark:text-red-500/70 font-black uppercase mb-1">{t('checkout.debt')}</span>
                     <span className="text-2xl font-black text-red-600 dark:text-red-400 font-mono tracking-tighter">{stats.remaining.toLocaleString()}</span>
                   </div>
                 )}
@@ -536,13 +538,13 @@ export default function AddSale() {
                 ) : (
                   <>
                     <Icons.Check className="w-8 h-8" />
-                    {tr('submit_sale')}
+                    {t('checkout.submit')}
                   </>
                 )}
               </button>
 
               <p className="text-[10px] text-muted-foreground text-center mt-6 font-bold leading-relaxed px-4">
-                {tr('footer_msg_sale')}
+                {t('checkout.disclaimer')}
               </p>
             </div>
 
@@ -550,17 +552,17 @@ export default function AddSale() {
             <div className="bg-secondary/30 dark:bg-white/5 rounded-3xl p-6 border border-border/50 dark:border-white/10 hidden lg:block">
               <h4 className="text-xs font-bold text-foreground mb-4 flex items-center gap-2">
                 <Icons.Home className="w-4 h-4 text-primary" />
-                {tr('quick_review')}
+                {t('quick_review.title')}
               </h4>
               <ul className="space-y-3">
-                <li className="flex items-start gap-2 text-[10px] text-muted-foreground leading-relaxed font-bold">
-                  <span className="text-primary">•</span> {t('tip_1')}
+                <li className={`flex items-start gap-2 text-[10px] text-muted-foreground leading-relaxed font-bold`}>
+                  <span className="text-primary">•</span> {t('quick_review.tip1')}
                 </li>
-                <li className="flex items-start gap-2 text-[10px] text-muted-foreground leading-relaxed font-bold">
-                  <span className="text-primary">•</span> {t('tip_2')}
+                <li className={`flex items-start gap-2 text-[10px] text-muted-foreground leading-relaxed font-bold`}>
+                  <span className="text-primary">•</span> {t('quick_review.tip2')}
                 </li>
-                <li className="flex items-start gap-2 text-[10px] text-muted-foreground leading-relaxed font-bold">
-                  <span className="text-primary">•</span> {t('tip_3')}
+                <li className={`flex items-start gap-2 text-[10px] text-muted-foreground leading-relaxed font-bold`}>
+                  <span className="text-primary">•</span> {t('quick_review.tip3')}
                 </li>
               </ul>
             </div>

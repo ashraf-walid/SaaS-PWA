@@ -1,275 +1,304 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import DashboardLayout from '@/app/components/DashboardLayout';
 import Icons from '@/components/Icons';
-import { getAllLocations, addLocation, updateLocation, deleteLocation, setDefaultLocation, getDefaultLocationId } from '@/app/core/services/location.service';
+import {
+    getAllLocations,
+    addLocation,
+    updateLocation,
+    deleteLocation,
+    setDefaultLocation,
+    getDefaultLocationId
+} from '@/app/core/services/location.service';
+import { Link, useRouter } from '@/i18n/navigation';
+import { useTranslations, useLocale } from 'next-intl';
 
 export default function LocationsPage() {
+    const t = useTranslations('Locations');
+    const ct = useTranslations('Common');
+    const locale = useLocale();
     const router = useRouter();
+
     const [locations, setLocations] = useState([]);
+    const [defaultId, setDefaultId] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [searchQuery, setSearchQuery] = useState('');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-    const [activeMenuId, setActiveMenuId] = useState(null);
-    const [defaultLocId, setDefaultLocId] = useState(null);
-    const [editingLocation, setEditingLocation] = useState(null);
-    const [newLocation, setNewLocation] = useState({ name: '', type: 'STORE' });
-    const [loading, setLoading] = useState(true);
+    const [selectedLocation, setSelectedLocation] = useState(null);
 
-    useEffect(() => {
-        loadLocations();
-    }, []);
+    const [formData, setFormData] = useState({
+        name: '',
+        type: 'STORE', // STORE or WAREHOUSE
+        isActive: true
+    });
 
-    const loadLocations = async () => {
+    const loadData = async () => {
         setLoading(true);
-        const [data, defId] = await Promise.all([
-            getAllLocations(),
-            getDefaultLocationId()
-        ]);
-        setLocations(data);
-        setDefaultLocId(defId);
-        setLoading(false);
-    };
-
-    const handleAddLocation = async (e) => {
-        e.preventDefault();
-        const result = await addLocation(newLocation);
-        if (result.success) {
-            setNewLocation({ name: '', type: 'STORE' });
-            setIsAddModalOpen(false);
-            loadLocations();
-        } else {
-            alert(result.errors.join('\n'));
+        try {
+            const [allLocs, defId] = await Promise.all([
+                getAllLocations(),
+                getDefaultLocationId()
+            ]);
+            setLocations(allLocs);
+            setDefaultId(defId);
+        } catch (error) {
+            console.error("Failed to load locations:", error);
+        } finally {
+            setLoading(false);
         }
     };
 
-    const handleToggleActive = async (loc) => {
-        const result = await updateLocation(loc.id, { isActive: !loc.isActive });
+    useEffect(() => {
+        loadData();
+    }, []);
+
+    const filteredLocations = locations.filter(loc =>
+        loc.name.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    const handleSave = async (e) => {
+        e.preventDefault();
+        if (!formData.name) return;
+
+        let result;
+        if (isEditModalOpen && selectedLocation) {
+            result = await updateLocation(selectedLocation.id, formData);
+        } else {
+            result = await addLocation(formData);
+        }
+
         if (result.success) {
-            setActiveMenuId(null);
-            loadLocations();
+            setIsAddModalOpen(false);
+            setIsEditModalOpen(false);
+            setFormData({ name: '', type: 'STORE', isActive: true });
+            loadData();
+        } else {
+            alert(result.errors.join(', '));
         }
     };
 
     const handleSetDefault = async (id) => {
         const result = await setDefaultLocation(id);
         if (result.success) {
-            setActiveMenuId(null);
-            loadLocations();
+            setDefaultId(id);
+            loadData();
         }
     };
 
     const handleDelete = async (id) => {
-        if (!confirm('هل أنت متأكد من حذف هذا المخزن نهائياً؟')) return;
-        const result = await deleteLocation(id);
-        if (result.success) {
-            setActiveMenuId(null);
-            loadLocations();
-        } else {
-            alert(result.errors.join('\n'));
+        if (confirm(t('delete_confirm'))) {
+            const result = await deleteLocation(id);
+            if (result.success) {
+                loadData();
+            } else {
+                alert(result.errors.join(', '));
+            }
         }
     };
 
-    const handleEdit = (loc) => {
-        setEditingLocation({ ...loc });
-        setIsEditModalOpen(true);
-        setActiveMenuId(null);
-    };
-
-    const handleUpdateLocation = async (e) => {
-        e.preventDefault();
-        const result = await updateLocation(editingLocation.id, {
-            name: editingLocation.name,
-            type: editingLocation.type
+    const openEditModal = (loc) => {
+        setSelectedLocation(loc);
+        setFormData({
+            name: loc.name,
+            type: loc.type,
+            isActive: loc.isActive
         });
-        if (result.success) {
-            setIsEditModalOpen(false);
-            loadLocations();
-        } else {
-            alert(result.errors.join('\n'));
-        }
+        setIsEditModalOpen(true);
     };
 
     return (
         <DashboardLayout>
-            <div className="space-y-6">
+            <div className="max-w-7xl mx-auto space-y-8 animate-fade-in" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
                 {/* Header */}
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center">
-                            <Icons.MapPin className="text-primary w-6 h-6" />
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+                    <div className="flex items-center gap-5">
+                        <div className="w-14 h-14 bg-linear-to-tr from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-white shadow-xl -rotate-3 transition-transform hover:rotate-0">
+                            <Icons.MapPin className="w-8 h-8" />
                         </div>
                         <div>
-                            <h1 className="text-3xl font-bold text-foreground">إدارة المخازن</h1>
-                            <p className="text-sm text-muted-foreground">إجمالي المواقع المسجلة: {locations.length}</p>
+                            <h1 className="text-4xl font-black text-foreground tracking-tight">{t('title')}</h1>
+                            <p className="text-sm text-muted-foreground font-black uppercase tracking-widest mt-1">{t('subtitle')}</p>
                         </div>
                     </div>
 
-                    <button
-                        onClick={() => setIsAddModalOpen(true)}
-                        className="px-6 py-3 bg-primary hover:bg-primary/90 text-foreground rounded-lg font-bold transition-all shadow-lg shadow-primary/25 flex items-center gap-2"
-                    >
-                        <Icons.Plus className="w-5 h-5" />
-                        إضافة مخزن / محل
-                    </button>
+                    <div className="flex flex-wrap items-center gap-4">
+                        <div className="relative">
+                            <Icons.Search className={`absolute ${locale === 'ar' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
+                            <input
+                                type="text"
+                                placeholder={ct('search')}
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className={`bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 rounded-2xl ${locale === 'ar' ? 'pr-12 pl-6' : 'pl-12 pr-6'} py-4 text-sm focus:border-indigo-500 outline-none transition-all w-64 shadow-lg backdrop-blur-md`}
+                            />
+                        </div>
+                        <button
+                            onClick={() => {
+                                setFormData({ name: '', type: 'STORE', isActive: true });
+                                setIsAddModalOpen(true);
+                            }}
+                            className="px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-black transition-all shadow-xl shadow-indigo-500/30 flex items-center gap-3 text-sm transform hover:scale-[1.02] active:scale-95"
+                        >
+                            <Icons.Plus className="w-6 h-6" />
+                            {t('add_new')}
+                        </button>
+                    </div>
                 </div>
 
-                {/* Locations Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {loading ? (
-                        <p className="text-muted-foreground">جاري التحميل...</p>
-                    ) : locations.length === 0 ? (
-                        <div className="col-span-full py-20 text-center bg-secondary/20 dark:bg-white/5 border border-dashed border-border/50 dark:border-white/10 rounded-2xl">
-                            <Icons.MapPin className="w-16 h-16 text-muted-foreground/30 mx-auto mb-4" />
-                            <p className="text-muted-foreground">لا توجد مخازن مضافة بعد</p>
+                {/* Stats Summary */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="bg-secondary/20 dark:bg-white/5 p-6 rounded-4xl border border-border/50 dark:border-white/10 flex items-center gap-4 shadow-sm group hover:shadow-indigo-500/10 transition-all">
+                        <div className="w-12 h-12 bg-indigo-500/10 rounded-xl flex items-center justify-center text-indigo-500 group-hover:scale-110 transition-transform">
+                            <Icons.Box className="w-6 h-6" />
                         </div>
-                    ) : (
-                        locations.map(loc => (
-                            <div key={loc.id} className={`bg-secondary/20 dark:bg-white/5 border p-6 rounded-2xl transition-all group relative ${loc.isActive ? 'border-border/50 dark:border-white/10 hover:border-primary/30' : 'border-red-500/20 opacity-75'}`}>
-                                <div className="flex items-start justify-between mb-4">
-                                    <div className="flex items-center gap-2">
-                                        <div className={`p-3 rounded-xl ${loc.type === 'STORE' ? 'bg-blue-500/10 text-blue-400' : 'bg-orange-500/10 text-orange-400'}`}>
-                                            {loc.type === 'STORE' ? '🏪 محل' : '🏗️ مخزن'}
-                                        </div>
-                                        {defaultLocId === loc.id && (
-                                            <span className="bg-primary/20 text-primary text-[10px] px-2 py-1 rounded-full border border-primary/30 font-bold">الافتراضي</span>
-                                        )}
+                        <div>
+                            <p className="text-[10px] text-muted-foreground font-black uppercase tracking-widest leading-none mb-1">{t('total_locations')}</p>
+                            <h3 className="text-2xl font-black text-foreground">{locations.length}</h3>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Grid View */}
+                {loading ? (
+                    <div className="flex flex-col items-center justify-center py-32 space-y-4">
+                        <Icons.RefreshCw className="w-12 h-12 text-indigo-500 animate-spin" />
+                        <p className="text-muted-foreground font-bold animate-pulse uppercase tracking-widest text-xs">{ct('loading')}</p>
+                    </div>
+                ) : filteredLocations.length === 0 ? (
+                    <div className="bg-secondary/10 dark:bg-white/5 rounded-[3rem] border-2 border-dashed border-border/50 dark:border-white/10 py-32 text-center">
+                        <Icons.MapPin className="w-20 h-20 text-muted-foreground/20 mx-auto mb-6" />
+                        <p className="text-xl font-black text-muted-foreground">{t('no_locations')}</p>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {filteredLocations.map(loc => (
+                            <div
+                                key={loc.id}
+                                className={`relative bg-secondary/20 dark:bg-white/5 border-2 ${loc.isActive ? 'border-border/50 dark:border-white/10' : 'border-red-500/20 opacity-60'} rounded-[2.5rem] p-8 transition-all hover:scale-[1.02] hover:shadow-2xl hover:border-indigo-500/30 group`}
+                            >
+                                {defaultId === loc.id && (
+                                    <div className={`absolute top-6 ${locale === 'ar' ? 'left-6' : 'right-6'} flex items-center gap-1 bg-amber-500/10 text-amber-500 text-[10px] font-black px-3 py-1.5 rounded-full border border-amber-500/30 shadow-lg shadow-amber-500/20`}>
+                                        <Icons.Star className="w-3 h-3 fill-current" />
+                                        {t('default_label')}
                                     </div>
+                                )}
 
-                                    <div className="relative">
-                                        <button
-                                            onClick={() => setActiveMenuId(activeMenuId === loc.id ? null : loc.id)}
-                                            className="p-2 rounded-lg bg-background dark:bg-white/5 text-muted-foreground hover:text-foreground transition-colors"
-                                        >
-                                            <Icons.Settings className="w-4 h-4" />
-                                        </button>
-
-                                        {activeMenuId === loc.id && (
-                                            <>
-                                                <div className="fixed inset-0 z-10" onClick={() => setActiveMenuId(null)}></div>
-                                                <div className="absolute left-0 mt-2 w-48 bg-background dark:bg-gray-900 border border-border dark:border-white/10 rounded-xl shadow-2xl z-20 overflow-hidden">
-                                                    <button onClick={() => handleEdit(loc)} className="w-full px-4 py-2.5 text-right text-sm text-foreground hover:bg-secondary flex items-center gap-2">
-                                                        <Icons.Edit className="w-4 h-4" /> تعديل البيانات
-                                                    </button>
-                                                    <button onClick={() => handleToggleActive(loc)} className="w-full px-4 py-2.5 text-right text-sm text-foreground hover:bg-secondary flex items-center gap-2">
-                                                        {loc.isActive ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
-                                                        {loc.isActive ? 'تعطيل المخزن' : 'تفعيل المخزن'}
-                                                    </button>
-                                                    {defaultLocId !== loc.id && (
-                                                        <button onClick={() => handleSetDefault(loc.id)} className="w-full px-4 py-2.5 text-right text-sm text-primary hover:bg-primary/5 flex items-center gap-2 font-bold">
-                                                            <Icons.Check className="w-4 h-4" /> تعيين كالرئيسي
-                                                        </button>
-                                                    )}
-                                                    <div className="border-t border-border/50 dark:border-white/5 my-1"></div>
-                                                    <button onClick={() => handleDelete(loc.id)} className="w-full px-4 py-2.5 text-right text-sm text-red-400 hover:bg-red-500/5 flex items-center gap-2">
-                                                        <Icons.Trash className="w-4 h-4" /> حذف نهائي
-                                                    </button>
-                                                </div>
-                                            </>
-                                        )}
+                                <div className="flex items-start gap-5 mb-8">
+                                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 shadow-lg ${loc.type === 'STORE'
+                                        ? 'bg-blue-500/10 text-blue-500'
+                                        : 'bg-indigo-500/10 text-indigo-500'
+                                        }`}>
+                                        {loc.type === 'STORE' ? <Icons.Building className="w-8 h-8" /> : <Icons.Warehouse className="w-8 h-8" />}
+                                    </div>
+                                    <div className="flex-1 min-w-0 pr-12">
+                                        <h3 className="text-xl font-black text-foreground truncate mb-1">
+                                            {loc.name}
+                                        </h3>
+                                        <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground bg-background dark:bg-black/30 px-2 py-1 rounded-md border border-border/50 dark:border-white/5">
+                                            {loc.type === 'STORE' ? t('store_label') : t('warehouse_label')}
+                                        </span>
                                     </div>
                                 </div>
-                                <h3 className={`text-xl font-bold mb-1 ${loc.isActive ? 'text-foreground' : 'text-muted-foreground'}`}>{loc.name}</h3>
-                                <p className="text-sm text-muted-foreground mb-4 tracking-wider font-mono uppercase">{loc.id.split('-')[0]}</p>
 
-                                <div className="pt-4 border-t border-border/50 dark:border-white/5 flex gap-2">
+                                <div className="grid grid-cols-2 gap-3">
+                                    <Link
+                                        href={`/locations/${loc.id}/inventory`}
+                                        className="col-span-2 flex items-center justify-center gap-2 py-4 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-black text-sm transition-all shadow-lg active:scale-95 mb-2"
+                                    >
+                                        <Icons.ClipboardList className="w-5 h-5" />
+                                        {t('view_inventory')}
+                                    </Link>
+
                                     <button
-                                        disabled={!loc.isActive}
-                                        onClick={() => router.push(`/locations/${loc.id}/inventory`)}
-                                        className={`flex-1 py-2 rounded-lg text-sm transition-colors ${loc.isActive
-                                            ? 'bg-secondary/50 dark:bg-white/5 text-foreground hover:bg-secondary dark:hover:bg-white/10'
-                                            : 'bg-transparent text-muted-foreground cursor-not-allowed'
-                                            }`}
+                                        onClick={() => openEditModal(loc)}
+                                        className="flex items-center justify-center gap-2 py-3 bg-secondary/50 dark:bg-white/5 hover:bg-secondary dark:hover:bg-white/10 text-foreground rounded-2xl font-bold text-xs transition-all border border-border/50 dark:border-white/10 active:scale-95"
                                     >
-                                        عرض الجرد
+                                        <Icons.Edit className="w-4 h-4" />
+                                        {t('edit_data')}
                                     </button>
-                                </div>
-                            </div>
-                        ))
-                    )}
-                </div>
 
-                {/* Add Modal */}
-                {isAddModalOpen && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-                        <div className="bg-background dark:bg-gray-900 border border-border dark:border-white/10 w-full max-w-md rounded-2xl overflow-hidden shadow-2xl">
-                            <div className="p-6 border-b border-border dark:border-white/10 flex justify-between items-center">
-                                <h2 className="text-xl font-bold text-foreground">إضافة موقع جديد</h2>
-                                <button onClick={() => setIsAddModalOpen(false)} className="text-muted-foreground hover:text-foreground">
-                                    <Icons.X />
-                                </button>
-                            </div>
-                            <form onSubmit={handleAddLocation} className="p-6 space-y-4">
-                                <div>
-                                    <label className="block text-sm text-muted-foreground mb-2">اسم المخزن / المحل</label>
-                                    <input
-                                        type="text"
-                                        required
-                                        value={newLocation.name}
-                                        onChange={e => setNewLocation({ ...newLocation, name: e.target.value })}
-                                        className="w-full bg-secondary/30 dark:bg-black/40 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary outline-none transition-all"
-                                        placeholder="مثلاً: مخزن أكتوبر الرئيسي"
-                                    />
-                                </div>
-                                <div>
-                                    <label className="block text-sm text-muted-foreground mb-2">نوع الموقع</label>
-                                    <select
-                                        value={newLocation.type}
-                                        onChange={e => setNewLocation({ ...newLocation, type: e.target.value })}
-                                        className="w-full bg-secondary/30 dark:bg-black/40 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary outline-none transition-all"
+                                    {defaultId !== loc.id && loc.isActive && (
+                                        <button
+                                            onClick={() => handleSetDefault(loc.id)}
+                                            className="flex items-center justify-center gap-2 py-3 bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-500 rounded-2xl font-bold text-xs transition-all border border-amber-500/20 active:scale-95"
+                                        >
+                                            <Icons.Star className="w-4 h-4" />
+                                            {t('set_default')}
+                                        </button>
+                                    )}
+
+                                    <button
+                                        onClick={() => handleDelete(loc.id)}
+                                        className="flex items-center justify-center gap-2 py-3 bg-red-500/10 hover:bg-red-500 text-red-600 hover:text-white dark:text-red-400 rounded-2xl font-bold text-xs transition-all border border-red-500/20 active:scale-95"
                                     >
-                                        <option value="STORE" className="bg-background text-foreground">محل (معرض)</option>
-                                        <option value="WAREHOUSE" className="bg-background text-foreground">مخزن (تخزين)</option>
-                                    </select>
-                                </div>
-                                <div className="pt-4 text-left">
-                                    <button type="submit" className="w-full py-4 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all hover:bg-primary/90">
-                                        حفظ الموقع
+                                        <Icons.Trash className="w-4 h-4" />
+                                        {t('delete_permanently')}
                                     </button>
                                 </div>
-                            </form>
-                        </div>
+                            </div>
+                        ))}
                     </div>
                 )}
 
-                {/* Edit Modal */}
-                {isEditModalOpen && (
-                    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-                        <div className="bg-background dark:bg-gray-900 border border-border dark:border-white/10 w-full max-w-md rounded-2xl overflow-hidden shadow-2xl">
-                            <div className="p-6 border-b border-border dark:border-white/10 flex justify-between items-center">
-                                <h2 className="text-xl font-bold text-foreground">تعديل بيانات الموقع</h2>
-                                <button onClick={() => setIsEditModalOpen(false)} className="text-muted-foreground hover:text-foreground">
-                                    <Icons.X />
+                {/* Modals */}
+                {(isAddModalOpen || isEditModalOpen) && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/90 backdrop-blur-md animate-in fade-in duration-300" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+                        <div className="bg-background dark:bg-gray-950 border border-border dark:border-white/10 rounded-[3rem] w-full max-w-lg overflow-hidden shadow-[0_0_100px_rgba(0,0,0,0.5)] relative">
+                            <div className="p-10 border-b border-border dark:border-white/10 flex justify-between items-center">
+                                <h2 className="text-3xl font-black text-foreground tracking-tight">
+                                    {isAddModalOpen ? t('add_modal.title') : t('edit_modal.title')}
+                                </h2>
+                                <button onClick={() => { setIsAddModalOpen(false); setIsEditModalOpen(false); }} className="text-muted-foreground hover:text-foreground p-2 hover:bg-secondary rounded-2xl transition-all">
+                                    <Icons.X className="w-8 h-8" />
                                 </button>
                             </div>
-                            <form onSubmit={handleUpdateLocation} className="p-6 space-y-4">
-                                <div>
-                                    <label className="block text-sm text-muted-foreground mb-2">اسم المخزن / المحل</label>
+
+                            <form onSubmit={handleSave} className="p-10 space-y-8">
+                                <div className="space-y-3">
+                                    <label className="text-xs font-black text-muted-foreground uppercase tracking-widest block ml-1">{t('add_modal.name_label')}</label>
                                     <input
                                         type="text"
                                         required
-                                        value={editingLocation.name}
-                                        onChange={e => setEditingLocation({ ...editingLocation, name: e.target.value })}
-                                        className="w-full bg-secondary/30 dark:bg-black/40 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary outline-none transition-all"
+                                        value={formData.name}
+                                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                        className={`w-full bg-secondary/30 dark:bg-white/5 border border-border dark:border-white/10 rounded-2xl px-6 py-4 text-lg font-bold text-foreground focus:border-indigo-500 outline-none transition-all ${locale === 'ar' ? 'text-right' : 'text-left'}`}
+                                        placeholder={t('add_modal.name_placeholder')}
                                     />
                                 </div>
-                                <div>
-                                    <label className="block text-sm text-muted-foreground mb-2">نوع الموقع</label>
-                                    <select
-                                        value={editingLocation.type}
-                                        onChange={e => setEditingLocation({ ...editingLocation, type: e.target.value })}
-                                        className="w-full bg-secondary/30 dark:bg-black/40 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary outline-none transition-all"
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <button
+                                        type="button"
+                                        onClick={() => setFormData({ ...formData, type: 'STORE' })}
+                                        className={`flex flex-col items-center justify-center p-6 rounded-3xl border-2 transition-all gap-3 ${formData.type === 'STORE'
+                                            ? 'bg-blue-500/10 border-blue-500/50 text-blue-500 ring-4 ring-blue-500/5'
+                                            : 'bg-secondary/30 border-transparent text-muted-foreground hover:border-border'
+                                            }`}
                                     >
-                                        <option value="STORE" className="bg-background text-foreground">محل (معرض)</option>
-                                        <option value="WAREHOUSE" className="bg-background text-foreground">مخزن (تخزين)</option>
-                                    </select>
-                                </div>
-                                <div className="pt-4">
-                                    <button type="submit" className="w-full py-4 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/20 transition-all hover:bg-primary/90">
-                                        تحديث البيانات
+                                        <Icons.Building className="w-8 h-8" />
+                                        <span className="text-xs font-black uppercase tracking-widest">{t('store_label')}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setFormData({ ...formData, type: 'WAREHOUSE' })}
+                                        className={`flex flex-col items-center justify-center p-6 rounded-3xl border-2 transition-all gap-3 ${formData.type === 'WAREHOUSE'
+                                            ? 'bg-indigo-500/10 border-indigo-500/50 text-indigo-500 ring-4 ring-indigo-500/5'
+                                            : 'bg-secondary/30 border-transparent text-muted-foreground hover:border-border'
+                                            }`}
+                                    >
+                                        <Icons.Warehouse className="w-8 h-8" />
+                                        <span className="text-xs font-black uppercase tracking-widest">{t('warehouse_label')}</span>
                                     </button>
                                 </div>
+
+                                <button
+                                    type="submit"
+                                    className="w-full py-6 bg-indigo-600 text-white font-black text-2xl rounded-3xl shadow-2xl shadow-indigo-500/30 transition-all hover:bg-indigo-500 hover:scale-[1.02] active:scale-95"
+                                >
+                                    {isAddModalOpen ? t('add_modal.submit') : t('edit_modal.submit')}
+                                </button>
                             </form>
                         </div>
                     </div>

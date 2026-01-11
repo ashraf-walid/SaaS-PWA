@@ -2,13 +2,11 @@ import { Suspense } from 'react';
 import AddPurchase from '@/app/features/purchases/AddPurchase';
 import { getTranslations } from 'next-intl/server';
 
-export async function generateMetadata({ params }) {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'Purchases' });
-
+export async function generateMetadata({ params: { locale } }) {
+  const t = await getTranslations({ locale, namespace: 'AddPurchase' });
   return {
-    title: t('new_invoice_title'),
-    description: t('desc'),
+    title: `${t('title')} | نظام POS`,
+    description: t('description'),
   };
 }
 

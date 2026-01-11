@@ -3,7 +3,8 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
 import { addPurchase } from "@/app/core/services/purchase.service";
 import { getSuppliers } from "@/app/core/services/supplier.service";
@@ -13,10 +14,10 @@ import ItemSearchSelect from '@/app/components/ItemSearchSelect';
 import { useTranslations, useLocale } from 'next-intl';
 
 export default function AddPurchase() {
-  const t = useTranslations('Purchases');
-  const tr = useTranslations('Transactions');
-  const ct = useTranslations('Common');
+  const t = useTranslations('AddPurchase');
   const locale = useLocale();
+  const isRTL = locale === 'ar';
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const preSelectedSupplierId = searchParams.get('supplierId');
@@ -73,13 +74,13 @@ export default function AddPurchase() {
 
       } catch (error) {
         console.error("Fetch Error:", error);
-        setErrors([ct('loading_error') || "Error loading dynamic data"]);
+        setErrors([t('errors.fetch_data')]);
       } finally {
         setIsLoading(false);
       }
     };
     fetchData();
-  }, [preSelectedSupplierId]);
+  }, [preSelectedSupplierId, t]);
 
   // Totals Calculation
   const totals = useMemo(() => {
@@ -140,7 +141,7 @@ export default function AddPurchase() {
     setErrors([]);
 
     if (!formData.supplierId) {
-      setErrors([t('error_no_supplier') || "Please select a supplier"]);
+      setErrors([t('errors.select_supplier')]);
       return;
     }
 
@@ -154,7 +155,7 @@ export default function AddPurchase() {
       }));
 
     if (validItems.length === 0) {
-      setErrors([tr('error_no_items') || "Please add at least one item"]);
+      setErrors([t('items.min_one_error')]);
       return;
     }
 
@@ -181,12 +182,12 @@ export default function AddPurchase() {
       if (result.success) {
         router.push('/dashboard');
       } else {
-        setErrors(result.errors || [ct('error_save') || "Failed to save invoice"]);
+        setErrors(result.errors || [t('errors.save_failed')]);
         setIsSubmitting(false);
       }
     } catch (error) {
       console.error("Submit Error:", error);
-      setErrors([ct('unexpected_error') || "Unexpected error"]);
+      setErrors([t('errors.unexpected')]);
       setIsSubmitting(false);
     }
   };
@@ -195,13 +196,13 @@ export default function AddPurchase() {
     return (
       <div className="flex flex-col items-center justify-center min-h-100 text-muted-foreground">
         <Icons.RefreshCw className="w-10 h-10 animate-spin mb-4" />
-        <p>{ct('loading')}</p>
+        <p>{t('errors.loading')}</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto pb-20">
+    <div className="max-w-7xl mx-auto pb-20" dir={isRTL ? 'rtl' : 'ltr'}>
       {/* Header */}
       <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
@@ -210,15 +211,15 @@ export default function AddPurchase() {
               <div className="w-12 h-12 bg-primary/20 rounded-2xl flex items-center justify-center">
                 <Icons.ShoppingCart className="text-primary w-7 h-7" />
               </div>
-              <h1 className="text-4xl font-black text-foreground tracking-tight">{t('new_invoice_title')}</h1>
+              <h1 className="text-4xl font-black text-foreground tracking-tight">{t('title')}</h1>
             </div>
-            <p className="text-muted-foreground">{t('desc')}</p>
+            <p className={`text-muted-foreground ${isRTL ? 'mr-15' : 'ml-15'}`}>{t('description')}</p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4 bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 p-2 rounded-2xl backdrop-blur-md">
-          <div className={`px-4 py-2 ${locale === 'ar' ? 'border-l' : 'border-r'} border-border/50 dark:border-white/10 font-bold`}>
-            <span className="block text-[10px] text-muted-foreground uppercase font-bold mb-1">{tr('location')}</span>
+        <div className="flex items-center gap-4 bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 p-2 rounded-2xl backdrop-blur-md">
+          <div className={`px-4 py-2 ${isRTL ? 'border-l' : 'border-r'} border-border/50 dark:border-white/10 font-bold`}>
+            <span className="block text-[10px] text-muted-foreground uppercase font-bold mb-1">{t('location_label')}</span>
             <select
               value={formData.locationId}
               onChange={(e) => setFormData(prev => ({ ...prev, locationId: e.target.value }))}
@@ -229,8 +230,8 @@ export default function AddPurchase() {
               ))}
             </select>
           </div>
-          <div className={`px-4 py-2 ${locale === 'ar' ? 'border-l' : 'border-r'} border-border/50 dark:border-white/10 font-bold`}>
-            <span className="block text-[10px] text-muted-foreground uppercase font-bold mb-1">{tr('date')}</span>
+          <div className={`px-4 py-2 ${isRTL ? 'border-l' : 'border-r'} border-border/50 dark:border-white/10`}>
+            <span className="block text-[10px] text-muted-foreground uppercase font-bold mb-1">{t('date_label')}</span>
             <input
               type="date"
               value={formData.invoiceDate}
@@ -239,7 +240,7 @@ export default function AddPurchase() {
             />
           </div>
           <div className="px-4 py-2">
-            <span className="block text-[10px] text-muted-foreground uppercase font-bold mb-1">{tr('invoice_no')}</span>
+            <span className="block text-[10px] text-muted-foreground uppercase font-bold mb-1">{t('reference_number')}</span>
             <input
               type="text"
               value={formData.invoiceNumber}
@@ -258,7 +259,7 @@ export default function AddPurchase() {
               <Icons.X className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-red-400 font-bold mb-1">{ct('error_title') || "Problem Detected"}</h3>
+              <h3 className="text-red-400 font-bold mb-1">{t('errors.data_problem')}</h3>
               <ul className="list-disc list-inside space-y-0.5">
                 {errors.map((err, i) => (
                   <li key={i} className="text-sm text-red-300/80">{err}</li>
@@ -276,21 +277,21 @@ export default function AddPurchase() {
           <div className="bg-secondary/20 dark:bg-white/5 p-6 rounded-3xl border border-border/50 dark:border-white/5">
             <h2 className="text-lg font-bold text-foreground mb-5 flex items-center gap-2">
               <Icons.User className="w-5 h-5 text-primary" />
-              {t('supplier')}
+              {t('supplier.title')}
             </h2>
             <div className="relative group">
               <select
                 value={formData.supplierId}
                 onChange={(e) => setFormData(prev => ({ ...prev, supplierId: e.target.value }))}
-                className={`w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-xl ${locale === 'ar' ? 'pr-12 pl-4' : 'pl-12 pr-4'} py-4 h-14 text-lg text-foreground outline-none focus:border-primary transition-all appearance-none`}
+                className={`w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-xl px-4 ${isRTL ? 'pr-12' : 'pl-12'} py-4 h-14 text-lg text-foreground outline-none focus:border-primary transition-all appearance-none`}
                 required
               >
-                <option value="">{t('select_supplier')}</option>
+                <option value="">{t('supplier.option_none')}</option>
                 {suppliers.map(s => (
                   <option key={s.id} value={s.id} className="bg-background dark:bg-gray-900 text-foreground">{s.companyName || s.name}</option>
                 ))}
               </select>
-              <Icons.User className={`absolute ${locale === 'ar' ? 'right-4' : 'left-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
+              <Icons.User className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
             </div>
           </div>
 
@@ -299,7 +300,7 @@ export default function AddPurchase() {
             <div className="p-6 border-b border-border/50 dark:border-white/5 flex items-center justify-between bg-background dark:bg-white/2">
               <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <Icons.Package className="w-5 h-5 text-primary" />
-                {tr('items_label') || t('items_purchased') || "Items"}
+                {t('items.title')}
               </h2>
               <button
                 type="button"
@@ -307,18 +308,18 @@ export default function AddPurchase() {
                 className="flex items-center gap-2 px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-sm font-bold transition-all active:scale-95 border border-primary/20"
               >
                 <Icons.Plus className="w-4 h-4" />
-                {tr('add_item')}
+                {t('items.add_row')}
               </button>
             </div>
 
             <div className="overflow-x-auto">
-              <table className={`w-full ${locale === 'ar' ? 'text-right' : 'text-left'} border-collapse`}>
+              <table className={`w-full ${isRTL ? 'text-right' : 'text-left'} border-collapse`}>
                 <thead className="bg-secondary/50 dark:bg-white/5 text-muted-foreground text-xs font-bold uppercase tracking-wider">
                   <tr>
-                    <th className="px-6 py-4">{tr('item')}</th>
-                    <th className="px-4 py-4 w-28">{tr('qty')}</th>
-                    <th className="px-4 py-4 w-36">{tr('price')}</th>
-                    <th className="px-4 py-4 w-36">{tr('total')}</th>
+                    <th className="px-6 py-4">{t('items.column_item')}</th>
+                    <th className="px-4 py-4 w-28">{t('items.column_qty')}</th>
+                    <th className="px-4 py-4 w-36">{t('items.column_price')}</th>
+                    <th className="px-4 py-4 w-36">{t('items.column_total')}</th>
                     <th className="px-4 py-4 w-12"></th>
                   </tr>
                 </thead>
@@ -330,7 +331,7 @@ export default function AddPurchase() {
                           items={availableItems}
                           value={item.itemId}
                           onSelect={(val) => handleItemChange(index, 'itemId', val)}
-                          placeholder={tr('search_item')}
+                          placeholder={t('items.search_placeholder')}
                         />
                       </td>
                       <td className="px-4 py-4">
@@ -338,7 +339,7 @@ export default function AddPurchase() {
                           type="number"
                           value={item.quantity}
                           onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
-                          className={`w-full bg-transparent text-foreground font-mono focus:outline-none ${locale === 'ar' ? 'text-right' : 'text-left'}`}
+                          className={`w-full bg-transparent text-foreground font-mono focus:outline-none ${isRTL ? 'text-right' : 'text-left'}`}
                           min="1"
                         />
                       </td>
@@ -347,12 +348,12 @@ export default function AddPurchase() {
                           type="number"
                           value={item.purchasePrice}
                           onChange={(e) => handleItemChange(index, 'purchasePrice', e.target.value)}
-                          className={`w-full bg-transparent text-foreground font-mono focus:outline-none ${locale === 'ar' ? 'text-right' : 'text-left'}`}
+                          className={`w-full bg-transparent text-foreground font-mono focus:outline-none ${isRTL ? 'text-right' : 'text-left'}`}
                           min="0"
                           step="1"
                         />
                       </td>
-                      <td className={`px-4 py-4 font-mono font-bold text-muted-foreground ${locale === 'ar' ? 'text-right' : 'text-left'}`}>
+                      <td className={`px-4 py-4 font-mono font-bold text-muted-foreground ${isRTL ? 'text-right' : 'text-left'}`}>
                         {(item.total || 0).toLocaleString()}
                       </td>
                       <td className="px-4 py-4">
@@ -360,7 +361,6 @@ export default function AddPurchase() {
                           type="button"
                           onClick={() => removeItemRow(index)}
                           className="text-gray-600 hover:text-red-500 transition-colors p-1"
-                          title={ct('delete')}
                         >
                           <Icons.X className="w-5 h-5" />
                         </button>
@@ -374,11 +374,11 @@ export default function AddPurchase() {
 
           {/* Notes */}
           <div className="bg-secondary/20 dark:bg-white/5 p-6 rounded-3xl border border-border/50 dark:border-white/5">
-            <label className={`text-xs font-bold text-muted-foreground ${locale === 'ar' ? 'mr-0' : 'ml-0'} mb-2 block uppercase`}>{tr('notes')}</label>
+            <label className="text-xs font-bold text-muted-foreground mb-2 block uppercase">{t('notes.label')}</label>
             <textarea
               value={formData.notes}
               onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
-              placeholder={tr('notes_placeholder')}
+              placeholder={t('notes.placeholder')}
               className="w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground outline-none focus:border-primary transition-all min-h-25 resize-none"
             />
           </div>
@@ -389,60 +389,60 @@ export default function AddPurchase() {
           <div className="bg-secondary/20 dark:bg-white/5 p-8 rounded-4xl border border-border/50 dark:border-primary/10 shadow-primary/5 sticky top-6">
             <div className="mb-8 p-4 bg-primary/5 dark:bg-primary/5 rounded-2xl border border-primary/20 dark:border-primary/10">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-muted-foreground text-sm">{ct('status') || "Status"}</span>
+                <span className="text-muted-foreground text-sm">{t('checkout.estimated_status')}</span>
                 <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${totals.status === 'PAID' ? 'bg-green-500/20 text-green-600 dark:text-green-400' :
                   totals.status === 'PARTIAL' ? 'bg-orange-500/20 text-orange-600 dark:text-orange-400' : 'bg-red-500/20 text-red-600 dark:text-red-400'
                   }`}>
-                  {totals.status === 'PAID' ? (locale === 'ar' ? 'مدفوع' : 'Paid') : totals.status === 'PARTIAL' ? (locale === 'ar' ? 'دفع جزئي' : 'Partial') : (locale === 'ar' ? 'غير مدفوع' : 'Unpaid')}
+                  {totals.status === 'PAID' ? t('status.paid') : totals.status === 'PARTIAL' ? t('status.partial') : t('status.unpaid')}
                 </span>
               </div>
               <div className="text-3xl font-black text-foreground font-mono text-center py-2">
-                {totals.grandTotal.toLocaleString()} <span className="text-sm font-normal text-muted-foreground">{ct('currency_egp')}</span>
+                {totals.grandTotal.toLocaleString()} <span className="text-sm font-normal text-muted-foreground">EGP</span>
               </div>
             </div>
 
             <div className="space-y-4 mb-8">
               <div className="flex justify-between items-center text-sm">
-                <span className="text-muted-foreground">{tr('subtotal')}</span>
+                <span className="text-muted-foreground">{t('checkout.subtotal')}</span>
                 <span className="text-foreground font-mono">{totals.subTotal.toLocaleString()}</span>
               </div>
               <div className="flex justify-between items-center text-sm gap-4">
-                <span className="text-muted-foreground shrink-0">{tr('discount')}</span>
+                <span className="text-muted-foreground shrink-0">{t('checkout.discount')}</span>
                 <input
                   type="number"
                   value={formData.discount}
                   onChange={(e) => setFormData(prev => ({ ...prev, discount: e.target.value }))}
-                  className={`bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-lg px-3 py-1 w-24 ${locale === 'ar' ? 'text-right' : 'text-left'} text-foreground font-mono text-sm focus:ring-1 focus:ring-primary/40 outline-none`}
+                  className={`bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-lg px-3 py-1 w-24 text-foreground font-mono text-sm focus:ring-1 focus:ring-primary/40 outline-none ${isRTL ? 'text-right' : 'text-left'}`}
                 />
               </div>
               <div className="flex justify-between items-center text-sm gap-4">
-                <span className="text-muted-foreground shrink-0">{tr('tax')}</span>
+                <span className="text-muted-foreground shrink-0">{t('checkout.tax')}</span>
                 <input
                   type="number"
                   value={formData.tax}
                   onChange={(e) => setFormData(prev => ({ ...prev, tax: e.target.value }))}
-                  className={`bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-lg px-3 py-1 w-24 ${locale === 'ar' ? 'text-right' : 'text-left'} text-foreground font-mono text-sm focus:ring-1 focus:ring-primary/40 outline-none`}
+                  className={`bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-lg px-3 py-1 w-24 text-foreground font-mono text-sm focus:ring-1 focus:ring-primary/40 outline-none ${isRTL ? 'text-right' : 'text-left'}`}
                 />
               </div>
               <div className="h-px bg-border/50 dark:bg-white/5 my-2"></div>
 
               {/* Payment Section */}
               <div className="pt-2">
-                <label className="text-sm font-bold text-primary mb-2 block uppercase">{tr('paid')}</label>
+                <label className="text-sm font-bold text-primary mb-2 block uppercase">{t('checkout.amount_paid')}</label>
                 <div className="relative">
                   <input
                     type="number"
                     value={formData.paidAmount}
                     onChange={(e) => setFormData(prev => ({ ...prev, paidAmount: e.target.value }))}
-                    className={`w-full bg-primary/10 border-2 border-primary/30 dark:border-primary/20 rounded-2xl px-4 py-4 text-2xl font-black text-foreground focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/20 ${locale === 'ar' ? 'text-right' : 'text-left'} font-mono transition-all`}
+                    className={`w-full bg-primary/10 border-2 border-primary/30 dark:border-primary/20 rounded-2xl px-4 py-4 text-2xl font-black text-foreground focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/20 font-mono transition-all ${isRTL ? 'text-right' : 'text-left'}`}
                     placeholder="0"
                   />
-                  <Icons.Wallet className={`absolute ${locale === 'ar' ? 'left-4' : 'right-4'} top-1/2 -translate-y-1/2 text-primary/50`} />
+                  <Icons.Wallet className={`absolute ${isRTL ? 'left-4' : 'right-4'} top-1/2 -translate-y-1/2 text-primary/50`} />
                 </div>
               </div>
 
               <div className="flex justify-between items-center p-4 bg-red-500/5 border border-red-500/20 dark:border-red-500/10 rounded-2xl mt-4">
-                <span className="text-red-600 dark:text-red-400/80 text-xs font-bold">{tr('remaining_supplier')}</span>
+                <span className="text-red-600 dark:text-red-400/80 text-xs font-bold">{t('checkout.remaining_to_supplier')}</span>
                 <span className="text-red-600 dark:text-red-400 font-mono font-bold text-lg">{totals.remainingAmount.toLocaleString()}</span>
               </div>
             </div>
@@ -455,18 +455,18 @@ export default function AddPurchase() {
               {isSubmitting ? (
                 <>
                   <Icons.RefreshCw className="w-6 h-6 animate-spin" />
-                  {ct('loading')}
+                  {t('errors.loading')}
                 </>
               ) : (
                 <>
                   <Icons.Check className="w-7 h-7" />
-                  {tr('submit_purchase')}
+                  {t('checkout.submit')}
                 </>
               )}
             </button>
 
             <p className="text-[10px] text-muted-foreground text-center mt-6 leading-relaxed">
-              {tr('footer_msg_purchase')}
+              {t('checkout.disclaimer')}
             </p>
           </div>
         </div>

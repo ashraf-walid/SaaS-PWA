@@ -1,18 +1,15 @@
-// src/app/[locale]/dashboard/purchases/page.jsx
+// src/app/dashboard/purchases/page.jsx
 
 'use client';
 
 import { useState, useEffect } from 'react';
-import { getPurchases } from '@/app/core/services/purchase.service';
-import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
+import { getPurchases } from '@/app/core/services/purchase.service';
+import { useTranslations, useLocale } from 'next-intl';
 
 export default function PurchasesPage() {
   const t = useTranslations('Purchases');
-  const tr = useTranslations('Returns');
-  const ttr = useTranslations('Transactions');
-  const ct = useTranslations('Common');
   const locale = useLocale();
   const [purchases, setPurchases] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -33,22 +30,22 @@ export default function PurchasesPage() {
 
   return (
     <div className="max-w-7xl mx-auto">
-      <div className="flex flex-col md:flex-row items-center justify-between mb-10 gap-4">
-        <div className="animate-fade-in text-center md:text-start">
+      <div className="flex flex-col md:flex-row items-center justify-between mb-10 gap-6">
+        <div className="animate-fade-in w-full md:w-auto">
           <h1 className="text-4xl font-black text-foreground mb-2">{t('title')}</h1>
-          <p className="text-muted-foreground">{t('desc')}</p>
+          <p className="text-muted-foreground">{t('description')}</p>
         </div>
-        <div className="flex flex-wrap gap-4">
+        <div className="flex gap-4 w-full md:w-auto">
           <Link
             href="/dashboard/purchases/return"
-            className="flex items-center gap-3 px-8 py-4 bg-amber-500/10 hover:bg-amber-500 text-amber-500 hover:text-white rounded-2xl font-black transition-all border border-amber-500/20 active:scale-95"
+            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-4 bg-amber-500/10 hover:bg-amber-500 text-amber-500 hover:text-white rounded-2xl font-black transition-all border border-amber-500/20 active:scale-95 text-center"
           >
             <Icons.CornerUpRight className="w-6 h-6" />
-            {ttr('submit_return')}
+            {t('create_return')}
           </Link>
           <Link
             href="/dashboard/purchases/new"
-            className="flex items-center gap-3 px-8 py-4 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black transition-all shadow-xl shadow-primary/20 scale-100 active:scale-95"
+            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-4 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black transition-all shadow-xl shadow-primary/20 scale-100 active:scale-95 text-center"
           >
             <Icons.Plus className="w-6 h-6" />
             {t('new_invoice')}
@@ -59,7 +56,7 @@ export default function PurchasesPage() {
       {isLoading ? (
         <div className="flex flex-col items-center py-24 gap-4">
           <Icons.RefreshCw className="w-12 h-12 animate-spin text-primary/50" />
-          <span className="text-muted-foreground font-bold">{ct('loading')}</span>
+          <span className="text-muted-foreground font-bold">{t('loading_records')}</span>
         </div>
       ) : purchases.length === 0 ? (
         <div className="bg-secondary/20 dark:bg-white/5 p-20 rounded-4xl text-center border-dashed border-2 border-border/50 dark:border-white/5 animate-fade-in">
@@ -67,25 +64,25 @@ export default function PurchasesPage() {
             <Icons.ShoppingCart className="w-10 h-10 text-muted-foreground" />
           </div>
           <h3 className="text-2xl font-black text-foreground mb-3">{t('no_purchases')}</h3>
-          <p className="text-muted-foreground mb-10 max-w-sm mx-auto font-medium leading-relaxed">{t('no_purchases_desc')}</p>
+          <p className="text-muted-foreground mb-10 max-w-sm mx-auto font-medium leading-relaxed">{t('start_buying_desc')}</p>
           <Link
             href="/dashboard/purchases/new"
             className="bg-primary/10 hover:bg-primary text-primary hover:text-white px-10 py-4 rounded-2xl font-black transition-all border border-primary/20 inline-block"
           >
-            {t('first_invoice')}
+            {t('add_invoice_now')}
           </Link>
         </div>
       ) : (
-        <div className="bg-secondary/20 dark:bg-white/5 rounded-4xl overflow-hidden border border-border/50 dark:border-white/5 shadow-2xl animate-fade-in">
-          <table className={`w-full ${locale === 'ar' ? 'text-right' : 'text-left'} border-collapse`}>
+        <div className="bg-secondary/20 dark:bg-white/5 rounded-4xl overflow-hidden border border-border/50 dark:border-white/5 shadow-2xl animate-fade-in overflow-x-auto">
+          <table className="w-full text-start border-collapse min-w-200">
             <thead className="bg-background dark:bg-white/5 text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">
               <tr>
-                <th className="px-8 py-6">{ttr('invoice_no')}</th>
-                <th className="px-8 py-6">{ct('date')}</th>
-                <th className="px-8 py-6">{t('supplier')}</th>
-                <th className="px-8 py-6 text-center">{ttr('total')}</th>
-                <th className="px-8 py-6 text-center">{ttr('paid')}</th>
-                <th className="px-8 py-6 text-center">{ct('status')}</th>
+                <th className="px-8 py-6 text-start">{t('invoice_number')}</th>
+                <th className="px-8 py-6 text-start">{t('date')}</th>
+                <th className="px-8 py-6 text-start">{t('supplier')}</th>
+                <th className="px-8 py-6 text-center">{t('total')}</th>
+                <th className="px-8 py-6 text-center">{t('paid')}</th>
+                <th className="px-8 py-6 text-center">{t('status')}</th>
                 <th className="px-8 py-6"></th>
               </tr>
             </thead>
@@ -102,10 +99,10 @@ export default function PurchasesPage() {
                   </td>
                   <td className="px-8 py-6">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-black bg-secondary/50 dark:bg-white/5 text-muted-foreground">
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-black bg-secondary/50 dark:bg-white/5 text-muted-foreground shrink-0">
                         {purchase.supplierName ? purchase.supplierName.charAt(0) : '?'}
                       </div>
-                      <span className="text-foreground/90 font-bold">{purchase.supplierName || (locale === 'ar' ? 'مورد غير معروف' : 'Unknown Supplier')}</span>
+                      <span className="text-foreground/90 font-bold whitespace-nowrap">{purchase.supplierName || t('unknown_supplier')}</span>
                     </div>
                   </td>
                   <td className="px-8 py-6 text-center font-mono font-black text-foreground">
@@ -115,25 +112,25 @@ export default function PurchasesPage() {
                     {purchase.paidAmount.toLocaleString()}
                   </td>
                   <td className="px-8 py-6 text-center">
-                    <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest ${purchase.status === 'PAID' ? 'bg-green-500/10 text-green-600 dark:text-green-400' :
-                      purchase.status === 'PARTIAL' ? 'bg-orange-500/10 text-orange-600 dark:text-orange-400' : 'bg-red-500/10 text-red-600 dark:text-red-400'
+                    <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest ${purchase.status === 'PAID' ? 'bg-green-500/10 text-green-400' :
+                      purchase.status === 'PARTIAL' ? 'bg-orange-500/10 text-orange-400' : 'bg-red-500/10 text-red-400'
                       }`}>
-                      {purchase.status === 'PAID' ? (locale === 'ar' ? 'مدفوع' : 'Paid') : purchase.status === 'PARTIAL' ? (locale === 'ar' ? 'جزئي' : 'Partial') : (locale === 'ar' ? 'مفتوح' : 'Open')}
+                      {purchase.status === 'PAID' ? t('status_paid') : purchase.status === 'PARTIAL' ? t('status_partial') : t('status_open')}
                     </span>
                   </td>
-                  <td className={`px-8 py-6 ${locale === 'ar' ? 'text-left' : 'text-right'} whitespace-nowrap`}>
-                    <div className="flex items-center gap-2 justify-end">
+                  <td className="px-8 py-6 text-end">
+                    <div className="flex justify-end gap-2">
                       <Link
                         href={`/dashboard/purchases/return?purchaseId=${purchase.id}`}
                         className="w-10 h-10 rounded-xl bg-background dark:bg-white/5 hover:bg-amber-500/20 text-muted-foreground hover:text-amber-500 border border-border/50 dark:border-white/5 transition-all flex items-center justify-center"
-                        title={tr('title_purchases')}
+                        title={t('create_return')}
                       >
                         <Icons.CornerUpRight className="w-5 h-5" />
                       </Link>
                       <Link
                         href={`/dashboard/purchases/${purchase.id}`}
                         className="w-10 h-10 rounded-xl bg-background dark:bg-white/5 hover:bg-primary/20 text-muted-foreground hover:text-primary border border-border/50 dark:border-white/5 transition-all flex items-center justify-center"
-                        title={ct('details')}
+                        title={t('invoice_details')}
                       >
                         <Icons.Eye className="w-5 h-5" />
                       </Link>

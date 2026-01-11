@@ -3,7 +3,8 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
+import { useSearchParams } from 'next/navigation';
 import Icons from '@/components/Icons';
 import { addSaleReturn, getSaleReturnsBySaleId } from "@/app/core/services/saleReturn.service";
 import { getSaleById, getSales } from "@/app/core/services/sale.service";
@@ -15,8 +16,6 @@ import { useTranslations, useLocale } from 'next-intl';
 
 export default function SaleReturn() {
   const t = useTranslations('Sales');
-  const tr = useTranslations('Returns');
-  const ttr = useTranslations('Transactions');
   const ct = useTranslations('Common');
   const locale = useLocale();
   const router = useRouter();
@@ -34,7 +33,7 @@ export default function SaleReturn() {
   const [formData, setFormData] = useState({
     saleId: '',
     customerId: 'CASH',
-    customerName: t('cash_customer'),
+    customerName: locale === 'ar' ? 'عميل نقدي' : 'Cash Customer',
     locationId: 'default',
     returnNumber: `SR-${Math.floor(100000 + Math.random() * 900000)}`,
     returnDate: new Date().toISOString().split('T')[0],
@@ -82,13 +81,13 @@ export default function SaleReturn() {
 
       } catch (error) {
         console.error("Fetch Error:", error);
-        setErrors([ct('loading_error') || "Error loading data"]);
+        setErrors([t('errors.load_data')]);
       } finally {
         setIsLoading(false);
       }
     };
     fetchData();
-  }, [preSelectedSaleId]);
+  }, [preSelectedSaleId, locale]);
 
   const loadSale = async (saleId) => {
     try {
@@ -122,7 +121,7 @@ export default function SaleReturn() {
         }).filter(item => item.maxReturnQty > 0);
 
         if (returnableItems.length === 0) {
-          setErrors([tr('error_all_returned')]);
+          setErrors([t('errors.already_returned')]);
           setFormData(prev => ({ ...prev, saleId: '', items: [] }));
           return;
         }
@@ -137,14 +136,14 @@ export default function SaleReturn() {
           discount: 0,
           tax: 0,
           refundedAmount: 0,
-          notes: `${t('sales_return')} ${ttr('invoice_no')} ${sale.invoiceNumber}`
+          notes: `${t('return_title')} - ${sale.invoiceNumber}`
         }));
       } else {
-        setErrors([tr('error_not_found')]);
+        setErrors([t('errors.invoice_not_found')]);
       }
     } catch (e) {
       console.error(e);
-      setErrors([ct('unexpected_error') || "Error loading invoice data"]);
+      setErrors([t('errors.load_invoice')]);
     }
   };
 
@@ -155,7 +154,7 @@ export default function SaleReturn() {
     if (found) {
       loadSale(found.id);
     } else {
-      setErrors([tr('error_not_found')]);
+      setErrors([t('errors.not_found_by_number')]);
     }
   };
 
@@ -230,13 +229,13 @@ export default function SaleReturn() {
     setErrors([]);
 
     if (!formData.saleId) {
-      setErrors([tr('error_no_invoice')]);
+      setErrors([t('errors.must_link_invoice')]);
       return;
     }
 
     const validItems = formData.items.filter(item => item.itemId && parseFloat(item.quantity) > 0);
     if (validItems.length === 0) {
-      setErrors([t('error_no_items') || "Please select at least one item"]);
+      setErrors([t('errors.min_one_item')]);
       return;
     }
 
@@ -261,14 +260,14 @@ export default function SaleReturn() {
       const result = await addSaleReturn(returnData);
 
       if (result.success) {
-        router.push('/dashboard');
+        router.push('/dashboard/sales');
       } else {
-        setErrors(result.errors || [t('error_submit') || "Error processing return"]);
+        setErrors(result.errors || [t('errors.process_error')]);
         setIsSubmitting(false);
       }
     } catch (error) {
       console.error("Submit Error:", error);
-      setErrors([ct('unexpected_error') || "Unexpected error"]);
+      setErrors([t('errors.unexpected_error')]);
       setIsSubmitting(false);
     }
   };
@@ -290,10 +289,10 @@ export default function SaleReturn() {
               <Icons.CornerUpLeft className="text-white w-8 h-8" />
             </div>
             <div>
-              <h1 className="text-4xl font-black text-foreground tracking-tight">{tr('title_sales')}</h1>
+              <h1 className="text-4xl font-black text-foreground tracking-tight">{t('return_title')}</h1>
               <div className="flex items-center gap-2 text-muted-foreground mt-1">
                 <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
-                <p className="text-sm">{tr('search_invoice_desc')}</p>
+                <p className="text-sm">{t('return_subtitle')}</p>
               </div>
             </div>
           </div>
@@ -301,25 +300,25 @@ export default function SaleReturn() {
 
         <div className="flex flex-wrap gap-4 p-3 bg-secondary/30 dark:bg-white/5 backdrop-blur-md rounded-2xl border border-border/50 dark:border-white/10 shadow-2xl animate-fade-in delay-100">
           <div className={`px-4 ${locale === 'ar' ? 'border-l' : 'border-r'} border-border/50 dark:border-white/10`}>
-            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{ttr('location')}</label>
-            <div className="text-foreground font-bold text-sm bg-transparent py-1 px-1">
+            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('location')}</label>
+            <div className="text-foreground font-bold text-sm bg-transparent py-1">
               {locations.find(l => l.id === formData.locationId)?.name || '---'}
             </div>
           </div>
           <div className={`px-4 ${locale === 'ar' ? 'border-l' : 'border-r'} border-border/50 dark:border-white/10`}>
-            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{tr('return_date')}</label>
+            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('return_date')}</label>
             <input
               type="date"
-              className="bg-transparent text-foreground font-mono text-sm outline-none px-1"
+              className="bg-transparent text-foreground font-mono text-sm outline-none"
               value={formData.returnDate}
               onChange={(e) => setFormData(prev => ({ ...prev, returnDate: e.target.value }))}
             />
           </div>
           <div className="px-4">
-            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{tr('return_no')}</label>
+            <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('return_number')}</label>
             <input
               type="text"
-              className="bg-transparent text-foreground font-mono text-sm outline-none w-24 px-1"
+              className="bg-transparent text-foreground font-mono text-sm outline-none w-24"
               value={formData.returnNumber}
               onChange={(e) => setFormData(prev => ({ ...prev, returnNumber: e.target.value }))}
             />
@@ -330,10 +329,10 @@ export default function SaleReturn() {
       {/* Invoice Search Bar */}
       <div className={`glass-panel p-6 mb-8 rounded-2xl border border-border/50 dark:border-white/5 flex flex-col md:flex-row items-center gap-4 transition-all duration-500 ${!formData.saleId ? 'scale-105 shadow-2xl border-red-500/30' : ''}`}>
         <div className="flex-1 w-full relative">
-          <Icons.Search className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5" />
+          <Icons.Search className={`absolute ${locale === 'ar' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
           <input
             type="text"
-            placeholder={tr('search_placeholder')}
+            placeholder={t('search_placeholder')}
             className={`w-full bg-background dark:bg-black/30 border-2 border-border dark:border-white/10 focus:border-red-500/50 rounded-xl py-4 ${locale === 'ar' ? 'pr-12 pl-4' : 'pl-12 pr-4'} text-foreground font-bold outline-none transition-all placeholder-muted-foreground`}
             value={searchInvoice}
             onChange={(e) => setSearchInvoice(e.target.value)}
@@ -345,7 +344,7 @@ export default function SaleReturn() {
           className="w-full md:w-auto px-8 py-4 bg-red-600 hover:bg-red-500 text-white rounded-xl font-bold transition-all shadow-lg shadow-red-600/20 flex items-center justify-center gap-2"
         >
           <Icons.Search className="w-5 h-5" />
-          {tr('search_btn')}
+          {ct('search')}
         </button>
       </div>
 
@@ -366,20 +365,20 @@ export default function SaleReturn() {
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
                 <Icons.Users className="text-red-500" />
-                {tr('customer_info')}
+                {t('customer_info')}
               </h2>
               {!formData.saleId && (
-                <span className="text-xs text-red-400 bg-red-500/10 px-3 py-1 rounded-full">{tr('waiting_invoice')}</span>
+                <span className="text-xs text-red-400 bg-red-500/10 px-3 py-1 rounded-full">{t('waiting_invoice')}</span>
               )}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="bg-background dark:bg-white/5 rounded-xl p-4 border border-border dark:border-white/5">
-                <span className="text-[10px] text-muted-foreground font-bold uppercase mb-1">{t('customer_label')}</span>
+                <span className="text-[10px] text-muted-foreground font-bold uppercase mb-1">{t('customer')}</span>
                 <div className="text-foreground font-bold text-lg">{formData.customerName || '---'}</div>
               </div>
               <div className="bg-background dark:bg-white/5 rounded-xl p-4 border border-border dark:border-white/5">
-                <span className="text-[10px] text-muted-foreground font-bold uppercase mb-1">{ttr('invoice_no')}</span>
-                <div className="text-foreground font-bold text-lg font-mono tracking-wider">{formData.saleId ? searchInvoice || '---' : '---'}</div>
+                <span className="text-[10px] text-muted-foreground font-bold uppercase mb-1">{t('original_invoice_no')}</span>
+                <div className="text-foreground font-bold text-lg font-mono tracking-wider">{formData.saleId ? searchInvoice || t('invoice_selected') : '---'}</div>
               </div>
             </div>
           </div>
@@ -389,7 +388,7 @@ export default function SaleReturn() {
             <div className="p-8 border-b border-border/50 dark:border-white/5 flex items-center justify-between bg-background dark:bg-white/2">
               <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
                 <Icons.Package className="text-red-500" />
-                {tr('returned_items')}
+                {t('returned_items')}
               </h2>
               {!formData.saleId && (
                 <button
@@ -398,19 +397,19 @@ export default function SaleReturn() {
                   className="flex items-center gap-2 px-6 py-2.5 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white rounded-xl text-sm font-black transition-all border border-red-500/30"
                 >
                   <Icons.Plus className="w-5 h-5" />
-                  {tr('add_manual')}
+                  {t('manual_add')}
                 </button>
               )}
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-right border-collapse">
+              <table className="w-full text-start border-collapse">
                 <thead className="bg-secondary/50 dark:bg-white/5 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                   <tr>
-                    <th className={`px-8 py-4 ${locale === 'ar' ? 'text-right' : 'text-left'}`}>{ttr('item')}</th>
-                    <th className="px-4 py-4 w-28 text-center">{ttr('qty')}</th>
-                    <th className="px-4 py-4 w-32 text-center">{ttr('price')}</th>
-                    <th className="px-4 py-4 w-32 text-center">{ttr('total')}</th>
+                    <th className="px-8 py-4 text-start">{t('item_column')}</th>
+                    <th className="px-4 py-4 w-28 text-center">{t('qty_column')}</th>
+                    <th className="px-4 py-4 w-32 text-center">{t('price_column')}</th>
+                    <th className="px-4 py-4 w-32 text-center">{t('total_column')}</th>
                     <th className="px-4 py-4 w-20"></th>
                   </tr>
                 </thead>
@@ -424,14 +423,14 @@ export default function SaleReturn() {
                           onChange={(e) => handleItemChange(index, 'itemId', e.target.value)}
                           disabled={!!formData.saleId}
                         >
-                          <option value="" className="bg-background dark:bg-gray-900 text-foreground">{locale === 'ar' ? 'اختر الصنف...' : 'Select item...'}</option>
+                          <option value="" className="bg-background dark:bg-gray-900 text-foreground">{t('select_item')}</option>
                           {availableItems.map(ai => (
                             <option key={ai.id} value={ai.id} className="bg-background dark:bg-gray-900 text-foreground">{ai.name}</option>
                           ))}
                         </select>
                         {item.maxReturnQty && item.maxReturnQty !== 999999 && (
                           <div className="text-[10px] text-muted-foreground mt-1 uppercase font-bold tracking-tighter">
-                            {tr('original_qty_label')}: {item.maxReturnQty}
+                            {t('original_qty')}: {item.maxReturnQty}
                           </div>
                         )}
                       </td>
@@ -475,10 +474,10 @@ export default function SaleReturn() {
           </div>
 
           <div className="bg-secondary/20 dark:bg-white/5 p-6 rounded-4xl border border-border/50 dark:border-white/10">
-            <label className={`text-sm font-bold text-muted-foreground ${locale === 'ar' ? 'mr-2' : 'ml-2'} mb-2 block uppercase`}>{tr('notes_label')}</label>
+            <label className={`text-sm font-bold text-muted-foreground ${locale === 'ar' ? 'mr-2' : 'ml-2'} mb-2 block uppercase`}>{t('return_notes')}</label>
             <textarea
               className="w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-xl px-4 py-4 text-foreground outline-none focus:border-red-500 transition-all min-h-20 resize-none"
-              placeholder={tr('notes_placeholder')}
+              placeholder={t('notes_placeholder')}
               value={formData.notes}
               onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
             ></textarea>
@@ -489,7 +488,7 @@ export default function SaleReturn() {
           <div className="sticky top-6 space-y-6">
             <div className="bg-secondary/20 dark:bg-white/5 p-8 rounded-[2.5rem] border border-red-500/20 bg-linear-to-b from-red-500/5 to-transparent shadow-2xl relative overflow-hidden">
               <div className="mb-8 text-center relative">
-                <div className="text-[10px] text-muted-foreground font-bold uppercase mb-1 tracking-tighter">{ttr('total')}</div>
+                <div className="text-[10px] text-muted-foreground font-bold uppercase mb-1 tracking-tighter">{t('total_return')}</div>
                 <div className="text-5xl font-black text-foreground font-mono leading-none tracking-tight">
                   {stats.grandTotal.toLocaleString()}
                 </div>
@@ -497,11 +496,11 @@ export default function SaleReturn() {
 
               <div className="space-y-4 mb-10">
                 <div className="flex justify-between items-center text-xs font-bold px-2">
-                  <span className="text-muted-foreground">{ttr('subtotal')}</span>
+                  <span className="text-muted-foreground">{t('subtotal')}</span>
                   <span className="text-foreground font-mono tracking-wider">{stats.subTotal.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between items-center text-xs font-bold px-2">
-                  <span className="text-muted-foreground">{ttr('discount')}</span>
+                  <span className="text-muted-foreground">{t('recovered_discount')}</span>
                   <input
                     type="number"
                     className="bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-lg px-3 py-1.5 w-24 text-center text-foreground font-mono outline-none"
@@ -512,7 +511,7 @@ export default function SaleReturn() {
                 <div className="h-px bg-border/50 dark:bg-white/10 my-4 shadow-sm"></div>
 
                 <div className="space-y-3 pt-2">
-                  <label className="text-sm font-black text-red-500 uppercase tracking-widest text-center block">{tr('refunded_amount')}</label>
+                  <label className="text-sm font-black text-red-500 uppercase tracking-widest text-center block">{t('refunded_amount')}</label>
                   <div className="relative group">
                     <input
                       type="number"
@@ -526,7 +525,7 @@ export default function SaleReturn() {
 
                 {stats.remaining > 0 && (
                   <div className="flex flex-col items-center p-4 bg-blue-500/5 rounded-2xl border border-blue-500/20 animate-fade-in">
-                    <span className="text-[10px] text-blue-500/70 font-black uppercase mb-1">{tr('deduct_from_debt')}</span>
+                    <span className="text-[10px] text-blue-500/70 font-black uppercase mb-1">{t('deduct_from_debt')}</span>
                     <span className="text-2xl font-black text-blue-400 font-mono tracking-tighter">{stats.remaining.toLocaleString()}</span>
                   </div>
                 )}
@@ -542,7 +541,7 @@ export default function SaleReturn() {
                 ) : (
                   <>
                     <Icons.Check className="w-8 h-8" />
-                    {tr('submit_return_btn')}
+                    {t('confirm_return')}
                   </>
                 )}
               </button>

@@ -3,11 +3,16 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
 import { addSupplier } from "@/app/core/services/supplier.service";
+import { useTranslations, useLocale } from 'next-intl';
 
 export default function AddSupplier() {
+    const t = useTranslations('AddSupplier');
+    const locale = useLocale();
+    const isRTL = locale === 'ar';
+
     const router = useRouter();
     const [formData, setFormData] = useState({
         name: '',
@@ -16,7 +21,7 @@ export default function AddSupplier() {
         email: '',
         address: '',
         openingBalance: '',
-        balanceType: 'CREDIT', 
+        balanceType: 'CREDIT',
         isActive: true
     });
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -61,7 +66,7 @@ export default function AddSupplier() {
 
         } catch (error) {
             console.error('Unexpected error:', error);
-            setErrors(['حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى.']);
+            setErrors([t('errors.unexpected')]);
             setIsSubmitting(false);
         }
     };
@@ -71,16 +76,16 @@ export default function AddSupplier() {
     };
 
     return (
-        <div className="max-w-4xl mx-auto" dir="rtl">
+        <div className="max-w-4xl mx-auto" dir={isRTL ? 'rtl' : 'ltr'}>
             {/* Header */}
             <div className="mb-6">
                 <div className="flex items-center gap-3 mb-2">
                     <div className="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center">
                         <Icons.Factory className="text-primary w-6 h-6" />
                     </div>
-                    <h1 className="text-3xl font-bold text-white">إضافة مورد جديد</h1>
+                    <h1 className="text-3xl font-bold text-white">{t('title')}</h1>
                 </div>
-                <p className="text-gray-400 mr-13">قم بتسجيل بيانات المورد الجديد وتحديد المديونية السابقة</p>
+                <p className={`text-gray-400 ${isRTL ? 'mr-13' : 'ml-13'}`}>{t('subtitle')}</p>
             </div>
 
             {/* Error Display */}
@@ -89,7 +94,7 @@ export default function AddSupplier() {
                     <div className="flex items-start gap-3">
                         <span className="text-2xl">⚠️</span>
                         <div className="flex-1">
-                            <h3 className="font-bold text-red-400 mb-2">يوجد أخطاء في النموذج</h3>
+                            <h3 className="font-bold text-red-400 mb-2">{t('errors.form_errors')}</h3>
                             <ul className="list-disc list-inside space-y-1">
                                 {errors.map((error, index) => (
                                     <li key={index} className="text-sm text-red-300">{error}</li>
@@ -105,64 +110,64 @@ export default function AddSupplier() {
                 <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
                     <h2 className="text-xl font-bold text-white flex items-center gap-2 border-b border-white/5 pb-4">
                         <Icons.Building className="text-primary w-5 h-5" />
-                        معلومات المورد
+                        {t('sections.supplier_info')}
                     </h2>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div className="md:col-span-2">
-                            <label className="label-text">اسم المورد (أو المسؤول) *</label>
+                            <label className="label-text">{t('form.name_label')}</label>
                             <div className="relative">
                                 <input
                                     type="text"
                                     name="name"
                                     value={formData.name}
                                     onChange={handleChange}
-                                    placeholder="مثال: م/ أحمد علي"
-                                    className="input-field pr-10"
+                                    placeholder={t('form.name_placeholder')}
+                                    className={`input-field ${isRTL ? 'pr-10' : 'pl-10'}`}
                                     required
                                 />
-                                <Icons.User className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+                                <Icons.User className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-gray-500`} />
                             </div>
                         </div>
 
                         <div className="md:col-span-2">
-                            <label className="label-text">اسم الشركة / المصنع</label>
+                            <label className="label-text">{t('form.company_label')}</label>
                             <div className="relative">
                                 <input
                                     type="text"
                                     name="companyName"
                                     value={formData.companyName}
                                     onChange={handleChange}
-                                    placeholder="مثال: شركة الهدى للاستيراد"
-                                    className="input-field pr-10"
+                                    placeholder={t('form.company_placeholder')}
+                                    className={`input-field ${isRTL ? 'pr-10' : 'pl-10'}`}
                                 />
-                                <Icons.Factory className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5" />
+                                <Icons.Factory className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5`} />
                             </div>
                         </div>
 
                         <div>
-                            <label className="label-text">رقم الهاتف</label>
+                            <label className="label-text">{t('form.phone_label')}</label>
                             <div className="relative">
                                 <input
                                     type="text"
                                     name="phone"
                                     value={formData.phone}
                                     onChange={handleChange}
-                                    placeholder="01xxxxxxxxx"
+                                    placeholder={t('form.phone_placeholder')}
                                     className="input-field"
                                 />
                             </div>
                         </div>
 
                         <div>
-                            <label className="label-text">البريد الإلكتروني</label>
+                            <label className="label-text">{t('form.email_label')}</label>
                             <div className="relative">
                                 <input
                                     type="email"
                                     name="email"
                                     value={formData.email}
                                     onChange={handleChange}
-                                    placeholder="supplier@example.com"
+                                    placeholder={t('form.email_placeholder')}
                                     className="input-field text-left font-mono"
                                     dir="ltr"
                                 />
@@ -170,12 +175,12 @@ export default function AddSupplier() {
                         </div>
 
                         <div className="md:col-span-2">
-                            <label className="label-text">العنوان</label>
+                            <label className="label-text">{t('form.address_label')}</label>
                             <textarea
                                 name="address"
                                 value={formData.address}
                                 onChange={handleChange}
-                                placeholder="أدخل عنوان المورد بالتفصيل..."
+                                placeholder={t('form.address_placeholder')}
                                 className="input-field min-h-[100px] py-3 resize-none"
                             />
                         </div>
@@ -186,12 +191,12 @@ export default function AddSupplier() {
                 <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
                     <h2 className="text-xl font-bold text-white flex items-center gap-2 border-b border-white/5 pb-4">
                         <Icons.Wallet className="text-primary w-5 h-5" />
-                        الرصيد الافتتاحي
+                        {t('sections.opening_balance')}
                     </h2>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                         <div>
-                            <label className="label-text">قيمة الرصيد</label>
+                            <label className="label-text">{t('form.balance_amount_label')}</label>
                             <div className="relative">
                                 <input
                                     type="number"
@@ -209,20 +214,20 @@ export default function AddSupplier() {
                         </div>
 
                         <div>
-                            <label className="label-text">نوع الرصيد</label>
+                            <label className="label-text">{t('form.balance_type_label')}</label>
                             <select
                                 name="balanceType"
                                 value={formData.balanceType}
                                 onChange={handleChange}
                                 className="input-field font-bold"
                             >
-                                <option value="DEBIT" className="bg-gray-900 text-red-400">لك فلوس عنده (مدين - لنا لديه)</option>
-                                <option value="CREDIT" className="bg-gray-900 text-green-400">عليك فلوس له (دائن - له مستحقات مالية)</option>
+                                <option value="DEBIT" className="bg-gray-900 text-red-400">{t('form.balance_type_debit')}</option>
+                                <option value="CREDIT" className="bg-gray-900 text-green-400">{t('form.balance_type_credit')}</option>
                             </select>
                             <p className="text-xs text-gray-500 mt-2 px-1">
                                 {formData.balanceType === 'DEBIT'
-                                    ? 'المورد يبدأ بمديونية لصالحنا (نحن نطالبه بهذا المبلغ)'
-                                    : 'المورد يطالبنا بهذا المبلغ كمديونية سابقة له علينا'}
+                                    ? t('form.balance_type_debit_hint')
+                                    : t('form.balance_type_credit_hint')}
                             </p>
                         </div>
                     </div>
@@ -231,8 +236,8 @@ export default function AddSupplier() {
                 {/* Status Toggle */}
                 <div className="glass-panel p-6 rounded-2xl border border-white/10 flex items-center justify-between">
                     <div>
-                        <h3 className="text-lg font-bold text-white">حالة المورد</h3>
-                        <p className="text-sm text-gray-400">الموردون المعطلون لا يظهرون في طلبات الشراء</p>
+                        <h3 className="text-lg font-bold text-white">{t('form.status_title')}</h3>
+                        <p className="text-sm text-gray-400">{t('form.status_description')}</p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                         <input
@@ -242,7 +247,7 @@ export default function AddSupplier() {
                             onChange={handleChange}
                             className="sr-only peer"
                         />
-                        <div className="w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg"></div>
+                        <div className={`w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg`}></div>
                     </label>
                 </div>
 
@@ -254,7 +259,7 @@ export default function AddSupplier() {
                         disabled={isSubmitting}
                         className="px-8 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-colors font-bold disabled:opacity-50"
                     >
-                        إلغاء
+                        {t('actions.cancel')}
                     </button>
                     <button
                         type="submit"
@@ -264,12 +269,12 @@ export default function AddSupplier() {
                         {isSubmitting ? (
                             <>
                                 <Icons.RefreshCw className="w-5 h-5 animate-spin" />
-                                جاري الحفظ...
+                                {t('actions.saving')}
                             </>
                         ) : (
                             <>
                                 <Icons.Check className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                                حفظ المورد
+                                {t('actions.save')}
                             </>
                         )}
                     </button>

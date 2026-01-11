@@ -6,10 +6,13 @@ import Icons from '@/components/Icons';
 import { getLocationStock } from '@/app/core/services/stock.service';
 import { getAllLocations } from '@/app/core/services/location.service';
 import { getCategories } from '@/app/core/services/category.service';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { useRouter, Link } from '@/i18n/navigation';
+import { useTranslations, useLocale } from 'next-intl';
 
 export default function LocationInventoryPage({ params: paramsPromise }) {
+    const t = useTranslations('Inventory');
+    const ct = useTranslations('Common');
+    const locale = useLocale();
     const params = use(paramsPromise);
     const locationId = params.id;
     const router = useRouter();
@@ -58,9 +61,9 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
     });
 
     const getStockStatus = (stock) => {
-        if (stock.quantity <= 0) return { text: 'نفاد', color: 'text-red-400', bgColor: 'bg-red-500/10' };
-        if (stock.quantity <= (stock.minQuantity || 0)) return { text: 'منخفض', color: 'text-yellow-400', bgColor: 'bg-yellow-500/10' };
-        return { text: 'متوفر', color: 'text-green-400', bgColor: 'bg-green-500/10' };
+        if (stock.quantity <= 0) return { text: t('status_out'), color: 'text-red-400', bgColor: 'bg-red-500/10' };
+        if (stock.quantity <= (stock.minQuantity || 0)) return { text: t('status_low'), color: 'text-yellow-400', bgColor: 'bg-yellow-500/10' };
+        return { text: t('status_ok'), color: 'text-green-400', bgColor: 'bg-green-500/10' };
     };
 
     if (loading) {
@@ -73,23 +76,31 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
         );
     }
 
+    if (!location) return null;
+
     return (
         <DashboardLayout>
-            <div className="space-y-6">
+            <div className="space-y-6" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
                         <Link href="/locations" className="p-2 bg-white/5 hover:bg-white/10 rounded-lg transition-colors">
-                            <Icons.ArrowRight className="w-5 h-5 text-gray-400" />
+                            {locale === 'ar' ? (
+                                <Icons.ArrowRight className="w-5 h-5 text-gray-400" />
+                            ) : (
+                                <Icons.ArrowLeft className="w-5 h-5 text-gray-400" />
+                            )}
                         </Link>
                         <div>
                             <div className="flex items-center gap-2 mb-1">
                                 <span className="text-primary text-xl">
                                     {location.type === 'STORE' ? '🏪' : '🏗️'}
                                 </span>
-                                <h1 className="text-2xl font-bold text-white">جرد: {location.name}</h1>
+                                <h1 className="text-2xl font-bold text-white">
+                                    {t('title')}: {location.name}
+                                </h1>
                             </div>
-                            <p className="text-sm text-gray-400">إجمالي الأصناف في هذا الموقع: {stocks.length}</p>
+                            <p className="text-sm text-gray-400">{t('subtitle')}: {stocks.length}</p>
                         </div>
                     </div>
 
@@ -97,7 +108,7 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
                         <button
                             onClick={loadData}
                             className="p-3 bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white rounded-xl transition-all"
-                            title="تحديث"
+                            title={ct('loading')}
                         >
                             <Icons.RefreshCw className="w-5 h-5" />
                         </button>
@@ -107,13 +118,13 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
                 {/* Filters */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white/5 border border-white/10 p-4 rounded-2xl">
                     <div className="relative">
-                        <Icons.Search className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5" />
+                        <Icons.Search className={`absolute ${locale === 'ar' ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5`} />
                         <input
                             type="text"
-                            placeholder="ابحث بالاسم أو الموديل..."
+                            placeholder={t('search_placeholder')}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 pr-10 text-white focus:border-primary outline-none transition-all"
+                            className={`w-full bg-black/40 border border-white/10 rounded-xl px-4 py-3 ${locale === 'ar' ? 'pr-10' : 'pl-10'} text-white focus:border-primary outline-none transition-all`}
                         />
                     </div>
                     <select
@@ -121,7 +132,7 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
                         onChange={(e) => setFilterCategory(e.target.value)}
                         className="bg-black/40 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none transition-all"
                     >
-                        <option value="all">كل الفئات</option>
+                        <option value="all">{t('all_categories')}</option>
                         {categories.map(cat => (
                             <option key={cat.id} value={cat.id}>{cat.name}</option>
                         ))}
@@ -129,23 +140,23 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
                 </div>
 
                 {/* Table */}
-                <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
+                <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-right border-collapse">
+                        <table className={`w-full ${locale === 'ar' ? 'text-right' : 'text-left'} border-collapse`}>
                             <thead>
                                 <tr className="bg-white/5 border-b border-white/10">
-                                    <th className="px-6 py-4 text-gray-400 font-bold">الصنف</th>
-                                    <th className="px-6 py-4 text-gray-400 font-bold">الموديل (SKU)</th>
-                                    <th className="px-6 py-4 text-gray-400 font-bold">الكمية</th>
-                                    <th className="px-6 py-4 text-gray-400 font-bold">سعر البيع</th>
-                                    <th className="px-6 py-4 text-gray-400 font-bold">الحالة</th>
+                                    <th className="px-6 py-4 text-gray-400 font-bold">{t('table_item')}</th>
+                                    <th className="px-6 py-4 text-gray-400 font-bold">{t('table_sku')}</th>
+                                    <th className="px-6 py-4 text-gray-400 font-bold">{t('table_qty')}</th>
+                                    <th className="px-6 py-4 text-gray-400 font-bold">{t('table_price')}</th>
+                                    <th className="px-6 py-4 text-gray-400 font-bold">{t('table_status')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-white/5">
                                 {filteredStocks.length === 0 ? (
                                     <tr>
                                         <td colSpan="5" className="px-6 py-12 text-center text-gray-500">
-                                            لا توجد بيانات تطابق البحث
+                                            {t('no_results')}
                                         </td>
                                     </tr>
                                 ) : (
@@ -165,10 +176,10 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
                                                     <span className={`text-lg font-bold ${status.color}`}>
                                                         {stock.quantity}
                                                     </span>
-                                                    <span className="text-xs text-gray-500 mr-1">{stock.itemUnit}</span>
+                                                    <span className={`text-xs text-gray-500 ${locale === 'ar' ? 'mr-1' : 'ml-1'}`}>{stock.itemUnit}</span>
                                                 </td>
                                                 <td className="px-6 py-4 text-white font-bold">
-                                                    {stock.sellPrice?.toLocaleString()} <small className="text-gray-500">EGP</small>
+                                                    {stock.sellPrice?.toLocaleString()} <small className="text-gray-500">{ct('currency_egp')}</small>
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <span className={`px-3 py-1 rounded-full text-xs font-bold ${status.bgColor} ${status.color}`}>

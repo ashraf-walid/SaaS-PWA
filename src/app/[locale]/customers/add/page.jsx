@@ -1,10 +1,14 @@
 import AddCustomer from '@/app/features/customers/AddCustomer';
 import DashboardLayout from '@/app/components/DashboardLayout';
+import { getTranslations } from 'next-intl/server';
 
-export const metadata = {
-    title: 'إضافة عميل جديد | نظام المبيعات',
-    description: 'قم بإضافة عميل جديد إلى قاعدة البيانات وتحديد الرصيد الافتتاحي',
-};
+export async function generateMetadata({ params: { locale } }) {
+    const t = await getTranslations({ locale, namespace: 'AddCustomer' });
+    return {
+        title: `${t('title')} | نظام POS`,
+        description: t('description'),
+    };
+}
 
 export default function AddCustomerPage() {
     return (

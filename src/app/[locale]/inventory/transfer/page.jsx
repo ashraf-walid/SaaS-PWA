@@ -1,3 +1,5 @@
+// src/app/[locale]/inventory/transfer/page.jsx
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -7,8 +9,13 @@ import { getLocations } from '@/app/core/services/location.service';
 import { getItems } from '@/app/core/services/item.service';
 import { transferStock, getItemStock } from '@/app/core/services/stock.service';
 import ItemSearchSelect from '@/app/components/ItemSearchSelect';
+import { useTranslations, useLocale } from 'next-intl';
 
 export default function TransferPage() {
+    const t = useTranslations('StockTransfer');
+    const ct = useTranslations('Common');
+    const locale = useLocale();
+
     const [locations, setLocations] = useState([]);
     const [items, setItems] = useState([]);
     const [selectedItem, setSelectedItem] = useState(null);
@@ -46,7 +53,7 @@ export default function TransferPage() {
     const handleTransfer = async (e) => {
         e.preventDefault();
         if (transferData.fromLocationId === transferData.toLocationId) {
-            alert("لا يمكن التحويل لنفس المخزن");
+            alert(t('same_location_error'));
             return;
         }
 
@@ -55,7 +62,7 @@ export default function TransferPage() {
         setLoading(false);
 
         if (result.success) {
-            alert("تم التحويل بنجاح");
+            alert(t('success_msg'));
             setTransferData({
                 itemId: '',
                 fromLocationId: '',
@@ -72,22 +79,22 @@ export default function TransferPage() {
         <DashboardLayout>
             <div className="max-w-4xl mx-auto space-y-6">
                 <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center text-primary">
+                    <div className="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center text-primary shrink-0">
                         <Icons.Truck className="w-6 h-6" />
                     </div>
                     <div>
-                        <h1 className="text-3xl font-bold text-foreground">تحويل مخزني داخلي</h1>
-                        <p className="text-sm text-muted-foreground">نقل الأصناف بين الفروع والمستودعات</p>
+                        <h1 className="text-3xl font-bold text-foreground">{t('title')}</h1>
+                        <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
                     </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
                     {/* Form Side */}
                     <div className="md:col-span-3">
-                        <form onSubmit={handleTransfer} className="bg-secondary/20 dark:bg-secondary/20 border border-border/50 dark:border-border/50 p-8 rounded-2xl space-y-6">
+                        <form onSubmit={handleTransfer} className="bg-secondary/20 dark:bg-white/5 border border-border/50 dark:border-white/5 p-8 rounded-2xl space-y-6 shadow-sm">
                             <div className="space-y-4">
                                 <div>
-                                    <label className="block text-sm text-muted-foreground mb-2">الصنف المراد تحويله</label>
+                                    <label className={`block text-sm font-bold text-muted-foreground mb-2 ${locale === 'ar' ? 'mr-1' : 'ml-1'}`}>{t('item_label')}</label>
                                     <ItemSearchSelect
                                         items={items}
                                         value={transferData.itemId}
@@ -96,30 +103,30 @@ export default function TransferPage() {
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-sm text-muted-foreground mb-2">من (المخزن الحالي)</label>
+                                        <label className={`block text-sm font-bold text-muted-foreground mb-2 ${locale === 'ar' ? 'mr-1' : 'ml-1'}`}>{t('from_location')}</label>
                                         <select
                                             value={transferData.fromLocationId}
                                             onChange={e => setTransferData({ ...transferData, fromLocationId: e.target.value })}
-                                            className="w-full bg-background dark:bg-black/40 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary outline-none"
+                                            className="w-full bg-background dark:bg-black/40 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary outline-none transition-colors font-medium"
                                             required
                                         >
-                                            <option value="">اختر المصدر...</option>
+                                            <option value="">{t('select_source')}</option>
                                             {locations.map(loc => (
                                                 <option key={loc.id} value={loc.id}>{loc.name}</option>
                                             ))}
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-sm text-muted-foreground mb-2">إلى (الوجهة)</label>
+                                        <label className={`block text-sm font-bold text-muted-foreground mb-2 ${locale === 'ar' ? 'mr-1' : 'ml-1'}`}>{t('to_location')}</label>
                                         <select
                                             value={transferData.toLocationId}
                                             onChange={e => setTransferData({ ...transferData, toLocationId: e.target.value })}
-                                            className="w-full bg-background dark:bg-black/40 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary outline-none"
+                                            className="w-full bg-background dark:bg-black/40 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary outline-none transition-colors font-medium"
                                             required
                                         >
-                                            <option value="">اختر الوجهة...</option>
+                                            <option value="">{t('select_destination')}</option>
                                             {locations.map(loc => (
                                                 <option key={loc.id} value={loc.id}>{loc.name}</option>
                                             ))}
@@ -128,29 +135,29 @@ export default function TransferPage() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm text-muted-foreground mb-2">الكمية المحولة</label>
+                                    <label className={`block text-sm font-bold text-muted-foreground mb-2 ${locale === 'ar' ? 'mr-1' : 'ml-1'}`}>{t('quantity_label')}</label>
                                     <div className="relative">
                                         <input
                                             type="number"
                                             step="any"
-                                            min="0.1"
+                                            min="1"
                                             required
                                             value={transferData.quantity || ''}
                                             onChange={e => setTransferData({ ...transferData, quantity: parseFloat(e.target.value) })}
-                                            className="w-full bg-background dark:bg-black/40 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary outline-none"
-                                            placeholder="0.00"
+                                            className={`w-full bg-background dark:bg-black/40 border border-border dark:border-white/10 rounded-xl py-3 ${locale === 'ar' ? 'pr-4 pl-12' : 'pl-4 pr-12'} text-foreground focus:border-primary outline-none transition-colors font-mono font-bold`}
+                                            placeholder="0"
                                         />
-                                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground font-bold">{selectedItem?.unit || ''}</span>
+                                        <span className={`absolute ${locale === 'ar' ? 'left-4' : 'right-4'} top-1/2 -translate-y-1/2 text-muted-foreground font-bold text-xs uppercase`}>{selectedItem?.unit || ''}</span>
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm text-muted-foreground mb-2">ملاحظات التحويل</label>
+                                    <label className={`block text-sm font-bold text-muted-foreground mb-2 ${locale === 'ar' ? 'mr-1' : 'ml-1'}`}>{t('notes_label')}</label>
                                     <textarea
                                         value={transferData.description}
                                         onChange={e => setTransferData({ ...transferData, description: e.target.value })}
-                                        className="w-full bg-background dark:bg-black/40 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary outline-none min-h-25"
-                                        placeholder="سبب التحويل أو تعليمات إضافية..."
+                                        className="w-full bg-background dark:bg-black/40 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary outline-none min-h-25 transition-colors font-medium resize-none"
+                                        placeholder={t('notes_placeholder')}
                                     />
                                 </div>
                             </div>
@@ -158,14 +165,17 @@ export default function TransferPage() {
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className={`w-full py-4 bg-primary text-white font-bold rounded-xl shadow-lg shadow-primary/20 flex items-center justify-center gap-2 transition-all ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:scale-[1.01]'}`}
+                                className={`w-full py-4 bg-primary hover:bg-primary/90 text-white font-black rounded-xl shadow-lg shadow-primary/20 flex items-center justify-center gap-2 transition-all ${loading ? 'opacity-50 cursor-wait' : 'hover:scale-[1.01] active:scale-95'}`}
                             >
                                 {loading ? (
-                                    'جاري المعالجة...'
+                                    <>
+                                        <Icons.RefreshCw className="w-5 h-5 animate-spin" />
+                                        {t('processing')}
+                                    </>
                                 ) : (
                                     <>
                                         <Icons.Truck className="w-5 h-5" />
-                                        إتمام عملية التحويل
+                                        {t('submit_btn')}
                                     </>
                                 )}
                             </button>
@@ -174,30 +184,33 @@ export default function TransferPage() {
 
                     {/* Stock View Side */}
                     <div className="md:col-span-2 space-y-6">
-                        <div className="bg-secondary/20 dark:bg-white/5 border border-border/50 dark:border-white/10 p-6 rounded-2xl h-full">
+                        <div className="bg-secondary/20 dark:bg-white/5 border border-border/50 dark:border-white/10 p-6 rounded-2xl h-full shadow-sm">
                             <h3 className="text-lg font-bold text-foreground mb-6 border-b border-border/50 dark:border-white/5 pb-4 flex items-center gap-2">
                                 <Icons.MapPin className="text-primary w-5 h-5" />
-                                تواجد الصنف الحالي
+                                {t('current_stock')}
                             </h3>
 
                             {!transferData.itemId ? (
-                                <div className="text-center py-10">
-                                    <p className="text-muted-foreground text-sm">حدد صنفاً لعرض الكميات المتوفرة في المخازن</p>
+                                <div className="text-center py-20 bg-background/30 dark:bg-black/20 rounded-xl border border-dashed border-border/50">
+                                    <Icons.Package className="w-10 h-10 text-muted-foreground/30 mx-auto mb-4" />
+                                    <p className="text-muted-foreground text-sm font-medium px-4">{t('select_item_hint')}</p>
                                 </div>
                             ) : (
-                                <div className="space-y-4">
+                                <div className="space-y-3">
                                     {itemStocks.map(stock => (
-                                        <div key={stock.locationId} className={`p-4 rounded-xl border transition-all ${transferData.fromLocationId === stock.locationId ? 'bg-primary/10 border-primary/30' : 'bg-background/20 dark:bg-black/20 border-border dark:border-white/5'}`}>
-                                            <div className="flex justify-between items-center">
-                                                <span className="text-foreground dark:text-white font-medium">{stock.locationName}</span>
-                                                <span className={`text-lg font-bold ${stock.quantity > 0 ? 'text-primary' : 'text-red-400'}`}>
-                                                    {stock.quantity} <span className="text-xs text-muted-foreground font-normal">{selectedItem?.unit}</span>
+                                        <div key={stock.locationId} className={`p-4 rounded-xl border transition-all ${transferData.fromLocationId === stock.locationId ? 'bg-primary/10 border-primary/30' : 'bg-background/40 dark:bg-black/20 border-border/50 dark:border-white/5'}`}>
+                                            <div className="flex justify-between items-center gap-2">
+                                                <span className="text-foreground dark:text-white font-bold text-sm truncate">{stock.locationName}</span>
+                                                <span className={`text-lg font-black shrink-0 ${stock.quantity > 0 ? 'text-primary' : 'text-red-400'}`}>
+                                                    {stock.quantity} <span className="text-[10px] text-muted-foreground font-bold uppercase">{selectedItem?.unit}</span>
                                                 </span>
                                             </div>
                                         </div>
                                     ))}
                                     {itemStocks.length === 0 && (
-                                        <p className="text-center text-muted-foreground py-6">لا يوجد مخزون مسجل لهذا الصنف في أي مكان</p>
+                                        <div className="text-center py-10 bg-background/30 dark:bg-black/20 rounded-xl border border-dashed border-border/50">
+                                            <p className="text-muted-foreground text-sm font-medium">{t('no_stock_found')}</p>
+                                        </div>
                                     )}
                                 </div>
                             )}

@@ -4,11 +4,16 @@ import { useEffect, useState, use } from 'react';
 import { updateItem, getItemById, getItems } from '@/app/core/services/item.service';
 import { getCategories, getOrCreateCategoryByName } from '@/app/core/services/category.service';
 import { getLocations } from '@/app/core/services/location.service';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import DashboardLayout from '@/app/components/DashboardLayout';
 import Icons from '@/components/Icons';
+import { useTranslations, useLocale } from 'next-intl';
 
 export default function EditItemPage({ params }) {
+    const t = useTranslations('EditItem');
+    const locale = useLocale();
+    const isRTL = locale === 'ar';
+
     const router = useRouter();
     const { id: itemId } = use(params);
 
@@ -134,7 +139,7 @@ export default function EditItemPage({ params }) {
             // ✅ Handle Category (Get ID for the name)
             const categoryObj = await getOrCreateCategoryByName(categoryName);
             if (!categoryObj) {
-                setErrors(['فئة الصنف غير صالحة.']);
+                setErrors([t('errors.invalid_category')]);
                 setSaving(false);
                 return;
             }
@@ -154,14 +159,14 @@ export default function EditItemPage({ params }) {
 
             router.push('/items');
         } catch (err) {
-            setErrors(['حدث خطأ أثناء الحفظ.']);
+            setErrors([t('errors.save_failed')]);
             setSaving(false);
         }
     };
 
 
     const handleDelete = async () => {
-        if (!confirm('هل أنت متأكد من حذف هذا الصنف؟ لا يمكن التراجع عن هذا الإجراء.')) return;
+        if (!confirm(t('delete_confirm'))) return;
 
         setSaving(true);
         const { deleteItem } = await import('@/app/core/services/item.service');
@@ -179,8 +184,9 @@ export default function EditItemPage({ params }) {
     if (loading) {
         return (
             <DashboardLayout>
-                <div className="flex items-center justify-center min-h-[400px]">
+                <div className="flex items-center justify-center min-h-[400px] flex-col gap-4">
                     <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
+                    <p className="text-muted-foreground animate-pulse">{t('loading')}</p>
                 </div>
             </DashboardLayout>
         );
@@ -188,22 +194,22 @@ export default function EditItemPage({ params }) {
 
     return (
         <DashboardLayout>
-            <div className="max-w-4xl mx-auto space-y-6 animate-fade-in" dir="rtl">
+            <div className="max-w-4xl mx-auto space-y-6 animate-fade-in" dir={isRTL ? 'rtl' : 'ltr'}>
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <div>
                         <h1 className="text-3xl font-bold text-white flex items-center gap-3">
                             <Icons.Edit className="w-8 h-8 text-primary" />
-                            تعديل الصنف
+                            {t('title')}
                         </h1>
-                        <p className="text-gray-400 mt-1">تحديث معلومات المنتج في المخزون</p>
+                        <p className="text-gray-400 mt-1">{t('subtitle')}</p>
                     </div>
                     <div className="flex gap-2">
                         <button
                             onClick={handleDelete}
                             disabled={saving}
                             className="p-2 hover:bg-red-500/10 rounded-full text-red-500 transition-colors disabled:opacity-50"
-                            title="حذف الصنف"
+                            title={t('delete_title')}
                         >
                             <Icons.Trash className="w-6 h-6" />
                         </button>
@@ -221,9 +227,9 @@ export default function EditItemPage({ params }) {
                     <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 space-y-2">
                         <div className="flex items-center gap-2 text-red-500 font-bold mb-1">
                             <Icons.X className="w-5 h-5" />
-                            توجد أخطاء في البيانات:
+                            {t('errors.title')}
                         </div>
-                        <ul className="list-disc list-inside text-sm text-red-400/90 mr-4">
+                        <ul className={`list-disc list-inside text-sm text-red-400/90 ${isRTL ? 'mr-4' : 'ml-4'}`}>
                             {errors.map((error, idx) => (
                                 <li key={idx}>{error}</li>
                             ))}
@@ -234,44 +240,44 @@ export default function EditItemPage({ params }) {
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Main Info Section */}
                     <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
-                        <h2 className="text-xl font-bold text-white border-b border-white/5 pb-4">المعلومات الأساسية</h2>
+                        <h2 className="text-xl font-bold text-white border-b border-white/5 pb-4">{t('sections.basic_info')}</h2>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-sm font-medium text-gray-400 mr-1">اسم الصنف *</label>
+                                <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.name_label')}</label>
                                 <input
                                     type="text"
                                     name="name"
                                     value={formData.name}
                                     onChange={handleChange}
-                                    placeholder="مثال: لابتوب Dell XPS"
+                                    placeholder={t('form.name_placeholder')}
                                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
                                     required
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-sm font-medium text-gray-400 mr-1">الباركود (SKU) *</label>
+                                <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.sku_label')}</label>
                                 <input
                                     type="text"
                                     name="sku"
                                     value={formData.sku}
                                     onChange={handleChange}
-                                    placeholder="SKU-001"
+                                    placeholder={t('form.sku_placeholder')}
                                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono"
                                     required
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-sm font-medium text-gray-400 mr-1">الفئة *</label>
+                                <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.category_label')}</label>
                                 <div className="relative group">
                                     <input
                                         list="categories-list"
                                         name="categoryName"
                                         value={categoryName}
                                         onChange={(e) => setCategoryName(e.target.value)}
-                                        placeholder="اختر أو اكتب فئة جديدة"
+                                        placeholder={t('form.category_placeholder')}
                                         className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
                                         required
                                     />
@@ -284,7 +290,7 @@ export default function EditItemPage({ params }) {
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-sm font-medium text-gray-400 mr-1">وحدة القياس *</label>
+                                <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.unit_label')}</label>
                                 <select
                                     name="unit"
                                     value={formData.unit}
@@ -292,25 +298,25 @@ export default function EditItemPage({ params }) {
                                     className="w-full bg-gray-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all appearance-none"
                                     required
                                 >
-                                    <option value="pcs">قطعة</option>
-                                    <option value="kg">كيلوجرام</option>
-                                    <option value="carton">كرتونة</option>
-                                    <option value="meter">متر</option>
-                                    <option value="can">علبة</option>
-                                    <option value="liter">لتر</option>
-                                    <option value="both">طقم</option>
+                                    <option value="pcs">{t('form.unit_pcs')}</option>
+                                    <option value="kg">{t('form.unit_kg')}</option>
+                                    <option value="carton">{t('form.unit_carton')}</option>
+                                    <option value="meter">{t('form.unit_meter')}</option>
+                                    <option value="can">{t('form.unit_can')}</option>
+                                    <option value="liter">{t('form.unit_liter')}</option>
+                                    <option value="both">{t('form.unit_both')}</option>
                                 </select>
                             </div>
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-medium text-gray-400 mr-1">وصف الصنف</label>
+                            <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.description_label')}</label>
                             <textarea
                                 name="description"
                                 value={formData.description || ''}
                                 onChange={handleChange}
                                 rows="3"
-                                placeholder="وصف مختصر للمنتج..."
+                                placeholder={t('form.description_placeholder')}
                                 className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all resize-none"
                             />
                         </div>
@@ -321,12 +327,12 @@ export default function EditItemPage({ params }) {
                         <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
                             <h2 className="text-xl font-bold text-white border-b border-white/5 pb-4 flex items-center gap-2">
                                 <Icons.CreditCard className="w-5 h-5 text-green-400" />
-                                الأسعار (EGP)
+                                {t('sections.pricing')}
                             </h2>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <label className="text-sm font-medium text-gray-400 mr-1">سعر التكلفة</label>
+                                    <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.cost_price_label')}</label>
                                     <input
                                         type="number"
                                         name="costPrice"
@@ -338,7 +344,7 @@ export default function EditItemPage({ params }) {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-sm font-medium text-gray-400 mr-1">سعر البيع</label>
+                                    <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.sell_price_label')}</label>
                                     <input
                                         type="number"
                                         name="sellPrice"
@@ -355,12 +361,12 @@ export default function EditItemPage({ params }) {
                         <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
                             <h2 className="text-xl font-bold text-white border-b border-white/5 pb-4 flex items-center gap-2">
                                 <Icons.Package className="w-5 h-5 text-blue-400" />
-                                المخزون
+                                {t('sections.inventory')}
                             </h2>
 
                             <div className="space-y-4">
                                 <div className="space-y-2">
-                                    <label className="text-sm font-medium text-gray-400 mr-1">مكان التخزين (الموقع)</label>
+                                    <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.location_label')}</label>
                                     <select
                                         value={selectedLocationId}
                                         onChange={(e) => setSelectedLocationId(e.target.value)}
@@ -375,7 +381,7 @@ export default function EditItemPage({ params }) {
 
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-2">
-                                        <label className="text-sm font-medium text-gray-400 mr-1">الكمية الحالية</label>
+                                        <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.quantity_label')}</label>
                                         <input
                                             type="number"
                                             name="quantity"
@@ -386,7 +392,7 @@ export default function EditItemPage({ params }) {
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-sm font-medium text-gray-400 mr-1">حد إعادة الطلب</label>
+                                        <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.min_quantity_label')}</label>
                                         <input
                                             type="number"
                                             name="minQuantity"
@@ -404,8 +410,8 @@ export default function EditItemPage({ params }) {
                     {/* Status Toggle */}
                     <div className="glass-panel p-6 rounded-2xl border border-white/10 flex items-center justify-between">
                         <div>
-                            <h3 className="text-lg font-bold text-white">حالة الصنف</h3>
-                            <p className="text-sm text-gray-400">تحويل حالة الصنف بين نشط وغير نشط</p>
+                            <h3 className="text-lg font-bold text-white">{t('form.status_title')}</h3>
+                            <p className="text-sm text-gray-400">{t('form.status_description')}</p>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">
                             <input
@@ -415,7 +421,7 @@ export default function EditItemPage({ params }) {
                                 checked={formData.isActive}
                                 onChange={handleChange}
                             />
-                            <div className="w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg"></div>
+                            <div className={`w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg`}></div>
                         </label>
                     </div>
 
@@ -431,7 +437,7 @@ export default function EditItemPage({ params }) {
                             ) : (
                                 <>
                                     <Icons.Check className="w-6 h-6 transition-transform group-hover:scale-110" />
-                                    حفظ التغييرات
+                                    {t('actions.save')}
                                 </>
                             )}
                         </button>
@@ -440,7 +446,7 @@ export default function EditItemPage({ params }) {
                             onClick={() => router.push('/items')}
                             className="px-8 bg-white/5 hover:bg-white/10 text-white font-bold py-4 rounded-xl transition-all border border-white/10"
                         >
-                            إلغاء
+                            {t('actions.cancel')}
                         </button>
                     </div>
                 </form>

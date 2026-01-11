@@ -1,12 +1,17 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
 import { getSuppliers } from '@/app/core/services/supplier.service';
 import { addSupplierPayment } from '@/app/core/services/supplierPayment.service';
+import { useTranslations, useLocale } from 'next-intl';
 
 export default function GeneralSupplierPaymentPage() {
+    const t = useTranslations('SupplierPayment');
+    const locale = useLocale();
+    const isRTL = locale === 'ar';
+
     const router = useRouter();
     const [suppliers, setSuppliers] = useState([]);
     const [selectedSupplierId, setSelectedSupplierId] = useState('');
@@ -36,13 +41,13 @@ export default function GeneralSupplierPaymentPage() {
                 setSuppliers(data.filter(s => s.isActive));
             } catch (error) {
                 console.error("Error loading suppliers:", error);
-                setErrors(["حدث خطأ أثناء تحميل بيانات الموردين"]);
+                setErrors([t('errors.load_failed')]);
             } finally {
                 setLoading(false);
             }
         };
         loadSuppliers();
-    }, []);
+    }, [t]);
 
     useEffect(() => {
         if (selectedSupplierId) {
@@ -65,7 +70,7 @@ export default function GeneralSupplierPaymentPage() {
         setSuccessMessage('');
 
         if (!supplier) {
-            setErrors(["يرجى اختيار المورد أولاً"]);
+            setErrors([t('messages.select_supplier_first')]);
             return;
         }
 
@@ -93,42 +98,43 @@ export default function GeneralSupplierPaymentPage() {
             const result = await addSupplierPayment(paymentData);
 
             if (result.success) {
-                setSuccessMessage('تم تسجيل الدفعة بنجاح');
+                setSuccessMessage(t('messages.success'));
                 setTimeout(() => {
                     router.push(`/suppliers/${supplier.id}`);
                 }, 1500);
             } else {
-                setErrors(result.errors || ['حدث خطأ أثناء تسجيل الدفعة']);
+                setErrors(result.errors || [t('errors.submit_failed')]);
                 setIsSubmitting(false);
             }
         } catch (error) {
             console.error("Submit Error:", error);
-            setErrors(['حدث خطأ غير متوقع']);
+            setErrors([t('errors.unexpected')]);
             setIsSubmitting(false);
         }
     };
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center min-h-[400px]">
+            <div className="flex items-center justify-center min-h-[400px] flex-col gap-4">
                 <Icons.RefreshCw className="w-10 h-10 animate-spin text-primary/50" />
+                <p className="text-muted-foreground animate-pulse">{t('loading')}</p>
             </div>
         );
     }
 
     return (
-        <div className="max-w-4xl mx-auto space-y-6" dir="rtl">
+        <div className="max-w-4xl mx-auto space-y-6" dir={isRTL ? 'rtl' : 'ltr'}>
             {/* Header */}
             <div className="flex items-center gap-4 mb-8">
                 <button
                     onClick={() => router.back()}
                     className="w-10 h-10 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-center text-gray-400 transition-colors"
                 >
-                    <Icons.ArrowRight className="w-6 h-6" />
+                    {isRTL ? <Icons.ArrowRight className="w-6 h-6" /> : <Icons.ArrowLeft className="w-6 h-6" />}
                 </button>
                 <div>
-                    <h1 className="text-3xl font-bold text-white">تسجيل سداد لمورد</h1>
-                    <p className="text-sm text-gray-400">سداد مستحقات لمورد وتسجيل عملية دفع خارجة</p>
+                    <h1 className="text-3xl font-bold text-white">{t('title')}</h1>
+                    <p className="text-sm text-gray-400">{t('subtitle')}</p>
                 </div>
             </div>
 
@@ -137,19 +143,19 @@ export default function GeneralSupplierPaymentPage() {
                 <div className="md:col-span-1 space-y-4">
                     {/* 1. Select Supplier */}
                     <div className="glass-panel p-6 rounded-2xl border border-white/10">
-                        <label className="block text-sm font-bold text-gray-400 mb-2">اختر المورد</label>
+                        <label className="block text-sm font-bold text-gray-400 mb-2">{t('select_supplier.label')}</label>
                         <div className="relative">
                             <select
                                 className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500/50 appearance-none"
                                 value={selectedSupplierId}
                                 onChange={(e) => setSelectedSupplierId(e.target.value)}
                             >
-                                <option value="">اختر مورد</option>
+                                <option value="">{t('select_supplier.placeholder')}</option>
                                 {suppliers.map(s => (
                                     <option key={s.id} value={s.id}>{s.name}</option>
                                 ))}
                             </select>
-                            <Icons.ChevronLeft className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4 -rotate-90" />
+                            <Icons.ChevronLeft className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-gray-500 w-4 h-4 -rotate-90`} />
                         </div>
                     </div>
 
@@ -160,17 +166,17 @@ export default function GeneralSupplierPaymentPage() {
                                 <Icons.Factory className="w-8 h-8" />
                             </div>
                             <h2 className="text-xl font-bold text-white text-center mb-1">{supplier.name}</h2>
-                            <p className="text-sm text-gray-400 text-center mb-6">{supplier.phone}</p>
+                            <p className="text-sm text-gray-400 text-center mb-6 font-mono">{supplier.phone}</p>
 
                             <div className="space-y-3 pt-4 border-t border-white/5">
                                 <div className="text-center">
-                                    <span className="text-xs font-bold text-gray-500 uppercase block mb-1">الرصيد الحالي</span>
+                                    <span className="text-xs font-bold text-gray-500 uppercase block mb-1">{t('select_supplier.current_balance')}</span>
                                     <div className="flex flex-col items-center">
                                         <span className={`text-2xl font-black font-mono ${supplier.balanceType === 'CREDIT' ? 'text-red-400' : 'text-green-400'}`}>
                                             {supplier.currentBalance.toLocaleString()}
                                         </span>
                                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full mt-1 ${supplier.balanceType === 'CREDIT' ? 'bg-red-500/10 text-red-400' : 'bg-green-500/10 text-green-400'}`}>
-                                            {supplier.balanceType === 'DEBIT' ? 'لنا عنده (مدين)' : 'له عندنا (دائن)'}
+                                            {supplier.balanceType === 'DEBIT' ? t('select_supplier.balance_debit') : t('select_supplier.balance_credit')}
                                         </span>
                                     </div>
                                 </div>
@@ -187,7 +193,7 @@ export default function GeneralSupplierPaymentPage() {
                                 {/* Amount & Date */}
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-2">
-                                        <label className="text-sm font-bold text-gray-400 block">مبلغ الدفعة</label>
+                                        <label className="text-sm font-bold text-gray-400 block">{t('form.amount_label')}</label>
                                         <div className="relative group">
                                             <input
                                                 type="number"
@@ -196,14 +202,14 @@ export default function GeneralSupplierPaymentPage() {
                                                 className="w-full bg-black/20 border-2 border-white/5 focus:border-amber-500 rounded-2xl px-4 py-3 text-2xl font-mono font-bold text-white transition-all outline-none pl-12"
                                                 value={formData.amount}
                                                 onChange={(e) => setFormData(prev => ({ ...prev, amount: e.target.value }))}
-                                                placeholder="0.00"
+                                                placeholder={t('form.amount_placeholder')}
                                             />
                                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 font-bold">EGP</span>
                                         </div>
                                     </div>
 
                                     <div className="space-y-2">
-                                        <label className="text-sm font-bold text-gray-400 block">تاريخ الدفع</label>
+                                        <label className="text-sm font-bold text-gray-400 block">{t('form.date_label')}</label>
                                         <input
                                             type="date"
                                             required
@@ -216,12 +222,12 @@ export default function GeneralSupplierPaymentPage() {
 
                                 {/* Payment Method */}
                                 <div className="space-y-3">
-                                    <label className="text-sm font-bold text-gray-400 block">طريقة الدفع</label>
+                                    <label className="text-sm font-bold text-gray-400 block">{t('form.method_label')}</label>
                                     <div className="grid grid-cols-3 gap-4">
                                         {[
-                                            { id: 'CASH', label: 'نقدي', icon: Icons.Banknote },
-                                            { id: 'BANK_TRANSFER', label: 'تحويل بنكي', icon: Icons.Building },
-                                            { id: 'CHECK', label: 'شيك', icon: Icons.Receipt }
+                                            { id: 'CASH', label: t('form.method_cash'), icon: Icons.Banknote },
+                                            { id: 'BANK_TRANSFER', label: t('form.method_bank'), icon: Icons.Building },
+                                            { id: 'CHECK', label: t('form.method_check'), icon: Icons.Receipt }
                                         ].map((method) => (
                                             <button
                                                 key={method.id}
@@ -243,25 +249,25 @@ export default function GeneralSupplierPaymentPage() {
                                 {formData.paymentMethod === 'BANK_TRANSFER' && (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in bg-white/5 p-6 rounded-2xl border border-dashed border-white/10">
                                         <div className="space-y-2">
-                                            <label className="text-sm font-bold text-gray-400 block">اسم البنك</label>
+                                            <label className="text-sm font-bold text-gray-400 block">{t('form.bank_name_label')}</label>
                                             <input
                                                 type="text"
                                                 required
                                                 className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500/50"
                                                 value={formData.bankName}
                                                 onChange={(e) => setFormData(prev => ({ ...prev, bankName: e.target.value }))}
-                                                placeholder="مثال: البنك الأهلي"
+                                                placeholder={t('form.bank_name_placeholder')}
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-sm font-bold text-gray-400 block">رقم الحوالة / المرجع</label>
+                                            <label className="text-sm font-bold text-gray-400 block">{t('form.transfer_ref_label')}</label>
                                             <input
                                                 type="text"
                                                 required
                                                 className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500/50 font-mono"
                                                 value={formData.transferReference}
                                                 onChange={(e) => setFormData(prev => ({ ...prev, transferReference: e.target.value }))}
-                                                placeholder="REF-123456"
+                                                placeholder={t('form.transfer_ref_placeholder')}
                                             />
                                         </div>
                                     </div>
@@ -270,18 +276,18 @@ export default function GeneralSupplierPaymentPage() {
                                 {formData.paymentMethod === 'CHECK' && (
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in bg-white/5 p-6 rounded-2xl border border-dashed border-white/10">
                                         <div className="space-y-2">
-                                            <label className="text-sm font-bold text-gray-400 block">رقم الشيك</label>
+                                            <label className="text-sm font-bold text-gray-400 block">{t('form.check_number_label')}</label>
                                             <input
                                                 type="text"
                                                 required
                                                 className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500/50 font-mono"
                                                 value={formData.checkNumber}
                                                 onChange={(e) => setFormData(prev => ({ ...prev, checkNumber: e.target.value }))}
-                                                placeholder="CHK-0000"
+                                                placeholder={t('form.check_number_placeholder')}
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <label className="text-sm font-bold text-gray-400 block">تاريخ استحقاق الشيك</label>
+                                            <label className="text-sm font-bold text-gray-400 block">{t('form.check_date_label')}</label>
                                             <input
                                                 type="date"
                                                 required
@@ -295,12 +301,12 @@ export default function GeneralSupplierPaymentPage() {
 
                                 {/* Notes */}
                                 <div className="space-y-2">
-                                    <label className="text-sm font-bold text-gray-400 block">ملاحظات (اختياري)</label>
+                                    <label className="text-sm font-bold text-gray-400 block">{t('form.notes_label')}</label>
                                     <textarea
                                         className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-500/50 min-h-[100px] resize-none"
                                         value={formData.notes}
                                         onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
-                                        placeholder="أي تفاصيل إضافية حول الدفعة..."
+                                        placeholder={t('form.notes_placeholder')}
                                     ></textarea>
                                 </div>
 
@@ -328,11 +334,14 @@ export default function GeneralSupplierPaymentPage() {
                                     className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-4 rounded-xl shadow-lg shadow-primary/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:grayscale"
                                 >
                                     {isSubmitting ? (
-                                        <Icons.RefreshCw className="w-6 h-6 animate-spin" />
+                                        <>
+                                            <Icons.RefreshCw className="w-6 h-6 animate-spin" />
+                                            {t('actions.submitting')}
+                                        </>
                                     ) : (
                                         <>
                                             <Icons.Check className="w-5 h-5" />
-                                            تأكيد تسجيل الدفعة
+                                            {t('actions.submit')}
                                         </>
                                     )}
                                 </button>
@@ -343,8 +352,8 @@ export default function GeneralSupplierPaymentPage() {
                             <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mb-6">
                                 <Icons.Factory className="w-10 h-10 text-gray-600" />
                             </div>
-                            <h3 className="text-xl font-bold text-white mb-2">اختر المورد أولاً</h3>
-                            <p className="text-gray-400">لعرض الرصيد وتسجيل سداد جديد</p>
+                            <h3 className="text-xl font-bold text-white mb-2">{t('empty_state.title')}</h3>
+                            <p className="text-gray-400">{t('empty_state.subtitle')}</p>
                         </div>
                     )}
                 </div>
@@ -352,3 +361,4 @@ export default function GeneralSupplierPaymentPage() {
         </div>
     );
 }
+
