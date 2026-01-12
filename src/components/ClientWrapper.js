@@ -17,7 +17,7 @@ export default function ClientWrapper({ children }) {
     if ("serviceWorker" in navigator) {
       // Register the Service Worker
       navigator.serviceWorker
-        .register("/sw.js?v=1.1.3")
+        .register("/sw.js?v1.1.4")
         .then((registration) => {
           console.log("✅ Service Worker Registered");
           // Check for updates

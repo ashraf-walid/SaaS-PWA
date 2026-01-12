@@ -39,7 +39,16 @@
     "currency_egp": "EGP",
     "day_unit": "day",
     "no_results": "No results found",
-    "no_sku": "No SKU"
+    "no_sku": "No SKU",
+    "last_sync": "Last Sync",
+    "not_yet": "Not yet",
+    "version": "Version",
+    "sales_quick": {
+      "new_invoice": "New Sale",
+      "history": "Invoices",
+      "collection": "Collection",
+      "return": "Return"
+    }
   },
   "Settings": {
     "title": "Settings",
@@ -1087,6 +1096,118 @@
       "save": "Save Changes",
       "saving": "Saving...",
       "cancel": "Cancel"
+    }
+  },
+  "ImportItems": {
+    "title": "Import Items",
+    "subtitle": "Upload item data from Excel file",
+    "upload": {
+      "choose_file": "Choose Excel File",
+      "description": "The file must contain the following columns:",
+      "columns": "name, sku, unit, description, categoryId, quantity, minQuantity, costPrice, sellPrice, locationId",
+      "button": "Upload File"
+    },
+    "location": {
+      "label": "Target Warehouse",
+      "description": "All items and their quantities will be added to the selected warehouse"
+    },
+    "preview": {
+      "title": "Data Preview",
+      "items_count": "items",
+      "confirm_import": "Confirm Import",
+      "importing": "Importing...",
+      "showing_first": "... Showing first 50 records out of",
+      "table": {
+        "name": "Name",
+        "sku": "SKU",
+        "unit": "Unit",
+        "quantity": "Quantity",
+        "cost_price": "Cost Price",
+        "sell_price": "Sell Price"
+      }
+    },
+    "results": {
+      "success_label": "Successfully Added",
+      "success_items": "items",
+      "failed_label": "Failed to Add",
+      "failed_items": "items",
+      "errors_title": "Import Errors",
+      "import_another": "Import Another File"
+    }
+  },
+  "ItemDetails": {
+    "loading": "Loading...",
+    "not_found": "Item not found",
+    "back_to_items": "Back to Items",
+    "total_stock": "Total Stock",
+    "warehouse_availability": "Availability in Warehouses",
+    "pricing_details": "Pricing Details",
+    "cost_price_avg": "Cost Price (Avg)",
+    "sell_price": "Sell Price",
+    "ledger": {
+      "title": "Stock Movement Ledger",
+      "subtitle": "Precise tracking of each movement",
+      "date": "Date",
+      "type": "Type",
+      "route": "Route (From → To)",
+      "quantity": "Quantity",
+      "warehouse": "Warehouse",
+      "no_movements": "No recorded movements",
+      "types": {
+        "SALE": "Sale",
+        "PURCHASE": "Purchase",
+        "TRANSFER": "Transfer",
+        "ADJUSTMENT": "Adjustment",
+        "RETURN": "Return"
+      }
+    }
+  },
+  "AddPurchase": {
+    "title": "New Purchase Invoice",
+    "description": "Register a new purchase invoice and update stock levels",
+    "location_label": "Location",
+    "date_label": "Invoice Date",
+    "reference_number": "Reference #",
+    "supplier": {
+      "title": "Supplier Details",
+      "option_none": "Select a supplier..."
+    },
+    "items": {
+      "title": "Purchased Items",
+      "add_row": "Add Item",
+      "column_item": "Item",
+      "column_qty": "Qty",
+      "column_price": "Unit Price",
+      "column_total": "Total",
+      "search_placeholder": "Search for an item..."
+    },
+    "notes": {
+      "label": "Additional Notes",
+      "placeholder": "Enter any additional notes or terms for this invoice..."
+    },
+    "checkout": {
+      "estimated_status": "Status",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "tax": "Tax (VAT)",
+      "amount_paid": "Amount Paid",
+      "remaining_to_supplier": "Remaining Balance",
+      "submit": "Save Invoice",
+      "disclaimer": "Saving this invoice will automatically increase stock quantities in the selected warehouse and update supplier actions."
+    },
+    "status": {
+      "paid": "Paid",
+      "partial": "Partial",
+      "unpaid": "Unpaid"
+    },
+    "errors": {
+      "fetch_data": "Failed to load helper data",
+      "select_supplier": "Please select a supplier",
+      "items_min_error": "Add at least one item with valid quantity",
+      "save_failed": "Failed to save invoice",
+      "unexpected": "Unexpected error occurred",
+      "data_problem": "Please check the following errors",
+      "loading": "Processing..."
     }
   }
 }

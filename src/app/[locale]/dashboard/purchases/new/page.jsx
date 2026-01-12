@@ -4,8 +4,9 @@ import { getTranslations } from 'next-intl/server';
 
 export async function generateMetadata({ params: { locale } }) {
   const t = await getTranslations({ locale, namespace: 'AddPurchase' });
+  const appName = locale === 'ar' ? 'نظام POS' : 'POS System';
   return {
-    title: `${t('title')} | نظام POS`,
+    title: `${t('title')} | ${appName}`,
     description: t('description'),
   };
 }

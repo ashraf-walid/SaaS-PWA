@@ -181,7 +181,7 @@ export default function AddSupplier() {
                                 value={formData.address}
                                 onChange={handleChange}
                                 placeholder={t('form.address_placeholder')}
-                                className="input-field min-h-[100px] py-3 resize-none"
+                                className="input-field min-h-25 py-3 resize-none"
                             />
                         </div>
                     </div>

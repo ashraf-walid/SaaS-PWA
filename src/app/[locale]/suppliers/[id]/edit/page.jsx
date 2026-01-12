@@ -175,7 +175,7 @@ export default function EditSupplierPage({ params }) {
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">
                             <input type="checkbox" name="isActive" checked={formData.isActive} onChange={handleChange} className="sr-only peer" />
-                            <div className={`w-14 h-7 bg-white/10 rounded-full peer peer-checked:after:-translate-x-full after:content-[''] after:absolute after:top-[2px] ${isRTL ? 'after:right-[2px]' : 'after:left-[2px]'} after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary`}></div>
+                            <div className={`w-14 h-7 bg-white/10 rounded-full peer peer-checked:after:-translate-x-full after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary`}></div>
                         </label>
                     </div>
 

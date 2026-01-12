@@ -128,8 +128,8 @@ export default function GeneralCollectionPage() {
                     {isRTL ? <Icons.ArrowRight className="w-6 h-6" /> : <Icons.ArrowLeft className="w-6 h-6" />}
                 </button>
                 <div>
-                    <h1 className="text-3xl font-bold text-white">{t('title')}</h1>
-                    <p className="text-sm text-gray-400">{t('subtitle')}</p>
+                    <h1 className="text-3xl font-bold text-foreground">{t('title')}</h1>
+                    <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
                 </div>
             </div>
 
@@ -138,7 +138,7 @@ export default function GeneralCollectionPage() {
                 <div className="md:col-span-1 space-y-4">
                     {/* 1. Select Customer */}
                     <div className="glass-panel p-6 rounded-2xl border border-white/10">
-                        <label className="block text-sm font-bold text-gray-400 mb-2">{t('select_customer.label')}</label>
+                        <label className="block text-sm font-bold text-muted-foreground mb-2">{t('select_customer.label')}</label>
                         <div className="relative">
                             <select
                                 className="w-full bg-black/30 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-green-500/50 appearance-none"
@@ -160,16 +160,16 @@ export default function GeneralCollectionPage() {
                             <div className="w-16 h-16 bg-blue-500/20 text-blue-400 rounded-2xl flex items-center justify-center mb-4 mx-auto">
                                 <Icons.Users className="w-8 h-8" />
                             </div>
-                            <h2 className="text-xl font-bold text-white text-center mb-1">{customer.name}</h2>
-                            <p className="text-sm text-gray-400 text-center mb-6 font-mono">{customer.phone}</p>
+                            <h2 className="text-xl font-bold text-foreground text-center mb-1">{customer.name}</h2>
+                            <p className="text-sm text-muted-foreground text-center mb-6 font-mono">{customer.phone}</p>
 
                             <div className="space-y-3 pt-4 border-t border-white/5">
                                 <div className="text-center">
-                                    <span className="text-xs font-bold text-gray-500 uppercase block mb-1">{t('select_customer.current_balance')}</span>
+                                    <span className="text-xs font-bold text-muted-foreground uppercase block mb-1">{t('select_customer.current_balance')}</span>
                                     <span className={`text-2xl font-black font-mono ${balanceDisplay.color}`}>
                                         {balanceDisplay.text}
                                     </span>
-                                    <div className="text-[10px] text-gray-500 font-bold mt-1">{balanceDisplay.label}</div>
+                                    <div className="text-[10px] text-muted-foreground font-bold mt-1">{balanceDisplay.label}</div>
                                 </div>
                             </div>
                         </div>
@@ -194,7 +194,7 @@ export default function GeneralCollectionPage() {
                             <form onSubmit={handleSubmit} className="space-y-6">
                                 {/* Amount Input */}
                                 <div>
-                                    <label className="block text-sm font-bold text-gray-400 mb-2">{t('form.amount_label')}</label>
+                                    <label className="block text-sm font-bold text-muted-foreground mb-2">{t('form.amount_label')}</label>
                                     <div className="relative group">
                                         <input
                                             type="number"
@@ -238,10 +238,10 @@ export default function GeneralCollectionPage() {
                                 <div className="bg-white/5 rounded-2xl p-4 space-y-4 animate-fade-in">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-xs font-bold text-gray-500 mb-1">{t('form.date_label')}</label>
+                                            <label className="block text-xs font-bold text-muted-foreground mb-1">{t('form.date_label')}</label>
                                             <input
                                                 type="date"
-                                                className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-green-500/50"
+                                                className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-foreground outline-none focus:border-green-500/50"
                                                 value={form.paymentDate}
                                                 onChange={(e) => setForm({ ...form, paymentDate: e.target.value })}
                                             />
@@ -252,20 +252,20 @@ export default function GeneralCollectionPage() {
                                             <>
                                                 <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in">
                                                     <div>
-                                                        <label className="block text-xs font-bold text-gray-500 mb-1">{t('form.bank_name_label')}</label>
+                                                        <label className="block text-xs font-bold text-muted-foreground mb-1">{t('form.bank_name_label')}</label>
                                                         <input
                                                             type="text"
-                                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-green-500/50"
+                                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-foreground outline-none focus:border-green-500/50"
                                                             placeholder={t('form.bank_name_placeholder')}
                                                             value={form.bankName}
                                                             onChange={(e) => setForm({ ...form, bankName: e.target.value })}
                                                         />
                                                     </div>
                                                     <div>
-                                                        <label className="block text-xs font-bold text-gray-500 mb-1">{t('form.transfer_ref_label')}</label>
+                                                        <label className="block text-xs font-bold text-muted-foreground mb-1">{t('form.transfer_ref_label')}</label>
                                                         <input
                                                             type="text"
-                                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-green-500/50"
+                                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-foreground outline-none focus:border-green-500/50"
                                                             value={form.transferReference}
                                                             onChange={(e) => setForm({ ...form, transferReference: e.target.value })}
                                                         />
@@ -279,19 +279,19 @@ export default function GeneralCollectionPage() {
                                             <>
                                                 <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in">
                                                     <div>
-                                                        <label className="block text-xs font-bold text-gray-500 mb-1">{t('form.check_number_label')}</label>
+                                                        <label className="block text-xs font-bold text-muted-foreground mb-1">{t('form.check_number_label')}</label>
                                                         <input
                                                             type="text"
-                                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-green-500/50"
+                                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-foreground outline-none focus:border-green-500/50"
                                                             value={form.checkNumber}
                                                             onChange={(e) => setForm({ ...form, checkNumber: e.target.value })}
                                                         />
                                                     </div>
                                                     <div>
-                                                        <label className="block text-xs font-bold text-gray-500 mb-1">{t('form.check_date_label')}</label>
+                                                        <label className="block text-xs font-bold text-muted-foreground mb-1">{t('form.check_date_label')}</label>
                                                         <input
                                                             type="date"
-                                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-green-500/50"
+                                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-foreground outline-none focus:border-green-500/50"
                                                             value={form.checkDate}
                                                             onChange={(e) => setForm({ ...form, checkDate: e.target.value })}
                                                         />
@@ -302,9 +302,9 @@ export default function GeneralCollectionPage() {
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-500 mb-1">{t('form.notes_label')}</label>
+                                        <label className="block text-xs font-bold text-muted-foreground mb-1">{t('form.notes_label')}</label>
                                         <textarea
-                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-green-500/50 min-h-[80px]"
+                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-foreground outline-none focus:border-green-500/50 min-h-[80px]"
                                             placeholder={t('form.notes_placeholder')}
                                             value={form.notes}
                                             onChange={(e) => setForm({ ...form, notes: e.target.value })}
@@ -326,7 +326,7 @@ export default function GeneralCollectionPage() {
                                 <button
                                     type="submit"
                                     disabled={submitting}
-                                    className="w-full bg-green-600 hover:bg-green-500 text-white py-4 rounded-xl font-bold text-lg shadow-lg shadow-green-600/20 flex items-center justify-center gap-3 transition-all hover:scale-[1.02] active:scale-95 disabled:grayscale disabled:opacity-50"
+                                    className="w-full bg-green-600 hover:bg-green-500 text-foreground py-4 rounded-xl font-bold text-lg shadow-lg shadow-green-600/20 flex items-center justify-center gap-3 transition-all hover:scale-[1.02] active:scale-95 disabled:grayscale disabled:opacity-50"
                                 >
                                     {submitting ? <Icons.RefreshCw className="w-6 h-6 animate-spin" /> : <Icons.Banknote className="w-6 h-6" />}
                                     {t('actions.submit')}
@@ -338,8 +338,8 @@ export default function GeneralCollectionPage() {
                             <div className="w-20 h-20 bg-white/5 rounded-full flex items-center justify-center mb-6">
                                 <Icons.Banknote className="w-10 h-10 text-gray-600" />
                             </div>
-                            <h3 className="text-xl font-bold text-white mb-2">{t('empty_state.title')}</h3>
-                            <p className="text-gray-400">{t('empty_state.subtitle')}</p>
+                            <h3 className="text-xl font-bold text-foreground mb-2">{t('empty_state.title')}</h3>
+                            <p className="text-muted-foreground">{t('empty_state.subtitle')}</p>
                         </div>
                     )}
                 </div>

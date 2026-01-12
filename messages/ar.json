@@ -39,7 +39,16 @@
     "currency_egp": "EGP",
     "day_unit": "يوم",
     "no_results": "لم يتم العثور على نتائج",
-    "no_sku": "بدون SKU"
+    "no_sku": "بدون SKU",
+    "last_sync": "آخر مزامنة",
+    "not_yet": "لم يتم بعد",
+    "version": "إصدار",
+    "sales_quick": {
+      "new_invoice": "بيع جديد",
+      "history": "الفواتير",
+      "collection": "تحصيل",
+      "return": "مرتجع"
+    }
   },
   "Settings": {
     "title": "الإعدادات",
@@ -1087,6 +1096,118 @@
       "save": "حفظ التغييرات",
       "saving": "جاري الحفظ...",
       "cancel": "إلغاء"
+    }
+  },
+  "ImportItems": {
+    "title": "استيراد أصناف",
+    "subtitle": "رفع بيانات الأصناف من ملف Excel",
+    "upload": {
+      "choose_file": "اختر ملف Excel",
+      "description": "يجب أن يحتوي الملف على الأعمدة التالية:",
+      "columns": "name, sku, unit, description, categoryId, quantity, minQuantity, costPrice, sellPrice, locationId",
+      "button": "رفع ملف"
+    },
+    "location": {
+      "label": "المخزن المستهدف",
+      "description": "سيتم إضافة جميع الأصناف وكمياتها إلى المخزن المختار"
+    },
+    "preview": {
+      "title": "معاينة البيانات",
+      "items_count": "صنف",
+      "confirm_import": "تأكيد الاستيراد",
+      "importing": "جاري الاستيراد...",
+      "showing_first": "... إظهار أول 50 سجل فقط من",
+      "table": {
+        "name": "الاسم",
+        "sku": "SKU",
+        "unit": "الوحدة",
+        "quantity": "الكمية",
+        "cost_price": "سعر الشراء",
+        "sell_price": "سعر البيع"
+      }
+    },
+    "results": {
+      "success_label": "تمت الإضافة بنجاح",
+      "success_items": "صنف",
+      "failed_label": "فشل في الإضافة",
+      "failed_items": "صنف",
+      "errors_title": "أخطاء الاستيراد",
+      "import_another": "استيراد ملف آخر"
+    }
+  },
+  "ItemDetails": {
+    "loading": "جاري التحميل...",
+    "not_found": "الصنف غير موجود",
+    "back_to_items": "العودة للأصناف",
+    "total_stock": "إجمالي المخزون",
+    "warehouse_availability": "تواجد الصنف بالمخازن",
+    "pricing_details": "بيانات التسعير",
+    "cost_price_avg": "سعر التكلفة (متوسط)",
+    "sell_price": "سعر البيع",
+    "ledger": {
+      "title": "سجل حركة المخزون",
+      "subtitle": "تتبع دقيق لكل حركة",
+      "date": "التاريخ",
+      "type": "النوع",
+      "route": "المسار (من ← إلى)",
+      "quantity": "الكمية",
+      "warehouse": "مخزن",
+      "no_movements": "لا توجد حركات مسجلة",
+      "types": {
+        "SALE": "بيع",
+        "PURCHASE": "شراء",
+        "TRANSFER": "نقل",
+        "ADJUSTMENT": "تسويه",
+        "RETURN": "مرتجع"
+      }
+    }
+  },
+  "AddPurchase": {
+    "title": "فاتورة شراء جديدة",
+    "description": "تسجيل فاتورة شراء جديدة وتحديث المخزون",
+    "location_label": "المخزن",
+    "date_label": "تاريخ الفاتورة",
+    "reference_number": "رقم المرجع",
+    "supplier": {
+      "title": "بيانات المورد",
+      "option_none": "اختر مورداً..."
+    },
+    "items": {
+      "title": "الأصناف المشتراة",
+      "add_row": "إضافة صنف",
+      "column_item": "الصنف",
+      "column_qty": "الكمية",
+      "column_price": "سعر الوحدة",
+      "column_total": "الإجمالي",
+      "search_placeholder": "ابحث عن صنف..."
+    },
+    "notes": {
+      "label": "ملاحظات إضافية",
+      "placeholder": "أدخل أي ملاحظات أو شروط إضافية لهذه الفاتورة..."
+    },
+    "checkout": {
+      "estimated_status": "الحالة",
+      "subtotal": "الإجمالي الفرعي",
+      "discount": "الخصم",
+      "tax": "الضريبة (VAT)",
+      "amount_paid": "المبلغ المدفوع",
+      "remaining_to_supplier": "الباقي للمورد",
+      "submit": "حفظ الفاتورة",
+      "disclaimer": "حفظ هذه الفاتورة سيقوم تلقائياً بزيادة كميات المخزون في المخزن المختار وتحديث حساب المورد."
+    },
+    "status": {
+      "paid": "مدفوع",
+      "partial": "جزئي",
+      "unpaid": "غير مدفوع"
+    },
+    "errors": {
+      "fetch_data": "فشل في تحميل البيانات المساعدة",
+      "select_supplier": "الرجاء اختيار مورد",
+      "items_min_error": "أضف صنفاً واحداً على الأقل بكمية صحيحة",
+      "save_failed": "فشل في حفظ الفاتورة",
+      "unexpected": "حدث خطأ غير متوقع",
+      "data_problem": "يرجى مراجعة الأخطاء التالية",
+      "loading": "جاري المعالجة..."
     }
   }
 }
