@@ -13,19 +13,40 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
     const isSyncing = false; // TODO: Implement sync logic later
     const [isSalesMenuOpen, setIsSalesMenuOpen] = useState(false);
     const salesMenuRef = useRef(null);
+    const [isPurchasesMenuOpen, setIsPurchasesMenuOpen] = useState(false);
+    const purchasesMenuRef = useRef(null);
+    const [isItemsMenuOpen, setIsItemsMenuOpen] = useState(false);
+    const itemsMenuRef = useRef(null);
+    const [isCustomersMenuOpen, setIsCustomersMenuOpen] = useState(false);
+    const customersMenuRef = useRef(null);
+    const [isSuppliersMenuOpen, setIsSuppliersMenuOpen] = useState(false);
+    const suppliersMenuRef = useRef(null);
 
+    // Close menu when clicking outside
     // Close menu when clicking outside
     useEffect(() => {
         function handleClickOutside(event) {
             if (salesMenuRef.current && !salesMenuRef.current.contains(event.target)) {
                 setIsSalesMenuOpen(false);
             }
+            if (purchasesMenuRef.current && !purchasesMenuRef.current.contains(event.target)) {
+                setIsPurchasesMenuOpen(false);
+            }
+            if (itemsMenuRef.current && !itemsMenuRef.current.contains(event.target)) {
+                setIsItemsMenuOpen(false);
+            }
+            if (customersMenuRef.current && !customersMenuRef.current.contains(event.target)) {
+                setIsCustomersMenuOpen(false);
+            }
+            if (suppliersMenuRef.current && !suppliersMenuRef.current.contains(event.target)) {
+                setIsSuppliersMenuOpen(false);
+            }
         }
         document.addEventListener("mousedown", handleClickOutside);
         return () => {
             document.removeEventListener("mousedown", handleClickOutside);
         };
-    }, [salesMenuRef]);
+    }, [salesMenuRef, purchasesMenuRef, itemsMenuRef, customersMenuRef, suppliersMenuRef]);
 
     const getLicenseDisplay = () => {
         switch (licenseStatus) {
@@ -55,7 +76,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
             </button>
 
             {isSalesMenuOpen && (
-                <div className={`absolute top-full mt-2 w-56 bg-white dark:bg-gray-900 rounded-xl shadow-xl border border-gray-100 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === 'ar' ? 'left-0' : 'right-0'}`}>
+                <div className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === 'ar' ? 'left-0' : 'right-0'}`}>
                     <div className="p-1">
                         <Link href="/dashboard/sales/new" onClick={() => setIsSalesMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
                             <div className="w-8 h-8 rounded-lg bg-green-500/10 text-green-600 flex items-center justify-center group-hover:bg-green-500 group-hover:text-white transition-colors">
@@ -92,6 +113,187 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             <div>
                                 <div className="font-bold">{t('sales_quick.return')}</div>
                                 <div className="text-[10px] text-red-500/70">Return items</div>
+                            </div>
+                        </Link>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+
+    const PurchasesMenu = () => (
+        <div className="relative" ref={purchasesMenuRef}>
+            <button
+                onClick={() => setIsPurchasesMenuOpen(!isPurchasesMenuOpen)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 border border-transparent ${isPurchasesMenuOpen ? 'bg-primary/10 text-primary border-primary/20' : 'hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground'}`}
+            >
+                <Icons.Truck className="w-5 h-5" />
+                <span className="text-sm font-bold hidden sm:inline-block">{t('purchases')}</span>
+                <Icons.ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isPurchasesMenuOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {isPurchasesMenuOpen && (
+                <div className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === 'ar' ? 'left-0' : 'right-0'}`}>
+                    <div className="p-1">
+                        <Link href="/dashboard/purchases/new" onClick={() => setIsPurchasesMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
+                            <div className="w-8 h-8 rounded-lg bg-orange-500/10 text-orange-600 flex items-center justify-center group-hover:bg-orange-500 group-hover:text-white transition-colors">
+                                <Icons.Plus className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <div className="font-bold">{t('purchases_quick.new_invoice')}</div>
+                                <div className="text-[10px] text-muted-foreground">New invoice</div>
+                            </div>
+                        </Link>
+                        <Link href="/dashboard/purchases" onClick={() => setIsPurchasesMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
+                            <div className="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-600 flex items-center justify-center group-hover:bg-cyan-500 group-hover:text-white transition-colors">
+                                <Icons.List className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <div className="font-bold">{t('purchases_quick.history')}</div>
+                                <div className="text-[10px] text-muted-foreground">View history</div>
+                            </div>
+                        </Link>
+                        <Link href="/dashboard/purchases/payment" onClick={() => setIsPurchasesMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
+                            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-500 group-hover:text-white transition-colors">
+                                <Icons.Wallet className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <div className="font-bold">{t('purchases_quick.payment')}</div>
+                                <div className="text-[10px] text-muted-foreground">Supplier payment</div>
+                            </div>
+                        </Link>
+                        <div className="h-px bg-border/50 dark:bg-white/10 my-1"></div>
+                        <Link href="/dashboard/purchases/return" onClick={() => setIsPurchasesMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-500/10 rounded-lg transition-colors group">
+                            <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-600 flex items-center justify-center group-hover:bg-rose-500 group-hover:text-white transition-colors">
+                                <Icons.RotateCcw className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <div className="font-bold">{t('purchases_quick.return')}</div>
+                                <div className="text-[10px] text-rose-500/70">Return items</div>
+                            </div>
+                        </Link>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+
+    const ItemsMenu = () => (
+        <div className="relative" ref={itemsMenuRef}>
+            <button
+                onClick={() => setIsItemsMenuOpen(!isItemsMenuOpen)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 border border-transparent ${isItemsMenuOpen ? 'bg-primary/10 text-primary border-primary/20' : 'hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground'}`}
+            >
+                <Icons.Package className="w-5 h-5" />
+                <span className="text-sm font-bold hidden sm:inline-block">{t('items')}</span>
+                <Icons.ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isItemsMenuOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {isItemsMenuOpen && (
+                <div className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === 'ar' ? 'left-0' : 'right-0'}`}>
+                    <div className="p-1">
+                        <Link href="/items/add" onClick={() => setIsItemsMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
+                            <div className="w-8 h-8 rounded-lg bg-teal-500/10 text-teal-600 flex items-center justify-center group-hover:bg-teal-500 group-hover:text-white transition-colors">
+                                <Icons.Plus className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <div className="font-bold">{t('items_quick.new_item')}</div>
+                                <div className="text-[10px] text-muted-foreground">Create new item</div>
+                            </div>
+                        </Link>
+                        <Link href="/items" onClick={() => setIsItemsMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
+                            <div className="w-8 h-8 rounded-lg bg-violet-500/10 text-violet-600 flex items-center justify-center group-hover:bg-violet-500 group-hover:text-white transition-colors">
+                                <Icons.List className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <div className="font-bold">{t('items_quick.all_items')}</div>
+                                <div className="text-[10px] text-muted-foreground">View all items</div>
+                            </div>
+                        </Link>
+                        <div className="h-px bg-border/50 dark:bg-white/10 my-1"></div>
+                        <Link href="/items/import" onClick={() => setIsItemsMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-amber-600 hover:bg-amber-500/10 rounded-lg transition-colors group">
+                            <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                                <Icons.Upload className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <div className="font-bold">{t('items_quick.import')}</div>
+                                <div className="text-[10px] text-amber-500/70">Bulk import</div>
+                            </div>
+                        </Link>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+
+    const CustomersMenu = () => (
+        <div className="relative" ref={customersMenuRef}>
+            <button
+                onClick={() => setIsCustomersMenuOpen(!isCustomersMenuOpen)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 border border-transparent ${isCustomersMenuOpen ? 'bg-primary/10 text-primary border-primary/20' : 'hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground'}`}
+            >
+                <Icons.Users className="w-5 h-5" />
+                <span className="text-sm font-bold hidden sm:inline-block">{t('customers')}</span>
+                <Icons.ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isCustomersMenuOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {isCustomersMenuOpen && (
+                <div className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === 'ar' ? 'left-0' : 'right-0'}`}>
+                    <div className="p-1">
+                        <Link href="/customers/add" onClick={() => setIsCustomersMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
+                            <div className="w-8 h-8 rounded-lg bg-pink-500/10 text-pink-600 flex items-center justify-center group-hover:bg-pink-500 group-hover:text-white transition-colors">
+                                <Icons.Plus className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <div className="font-bold">{t('customers_quick.new_customer')}</div>
+                                <div className="text-[10px] text-muted-foreground">Add new customer</div>
+                            </div>
+                        </Link>
+                        <Link href="/customers" onClick={() => setIsCustomersMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
+                            <div className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-600 flex items-center justify-center group-hover:bg-sky-500 group-hover:text-white transition-colors">
+                                <Icons.Users className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <div className="font-bold">{t('customers_quick.all_customers')}</div>
+                                <div className="text-[10px] text-muted-foreground">View all customers</div>
+                            </div>
+                        </Link>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+
+    const SuppliersMenu = () => (
+        <div className="relative" ref={suppliersMenuRef}>
+            <button
+                onClick={() => setIsSuppliersMenuOpen(!isSuppliersMenuOpen)}
+                className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 border border-transparent ${isSuppliersMenuOpen ? 'bg-primary/10 text-primary border-primary/20' : 'hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground'}`}
+            >
+                <Icons.Factory className="w-5 h-5" />
+                <span className="text-sm font-bold hidden sm:inline-block">{t('suppliers')}</span>
+                <Icons.ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isSuppliersMenuOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {isSuppliersMenuOpen && (
+                <div className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === 'ar' ? 'left-0' : 'right-0'}`}>
+                    <div className="p-1">
+                        <Link href="/suppliers/add" onClick={() => setIsSuppliersMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
+                            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                                <Icons.Plus className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <div className="font-bold">{t('suppliers_quick.new_supplier')}</div>
+                                <div className="text-[10px] text-muted-foreground">Add new supplier</div>
+                            </div>
+                        </Link>
+                        <Link href="/suppliers" onClick={() => setIsSuppliersMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
+                            <div className="w-8 h-8 rounded-lg bg-fuchsia-500/10 text-fuchsia-600 flex items-center justify-center group-hover:bg-fuchsia-500 group-hover:text-white transition-colors">
+                                <Icons.Factory className="w-4 h-4" />
+                            </div>
+                            <div>
+                                <div className="font-bold">{t('suppliers_quick.all_suppliers')}</div>
+                                <div className="text-[10px] text-muted-foreground">View all suppliers</div>
                             </div>
                         </Link>
                     </div>
@@ -142,6 +344,18 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                 <div className="flex items-center gap-3">
                     {/* Sales Menu */}
                     {licenseStatus === 'ACTIVE' && <SalesMenu />}
+
+                    {/* Purchases Menu */}
+                    {licenseStatus === 'ACTIVE' && <PurchasesMenu />}
+
+                    {/* Items Menu */}
+                    {licenseStatus === 'ACTIVE' && <ItemsMenu />}
+
+                    {/* Customers Menu */}
+                    {licenseStatus === 'ACTIVE' && <CustomersMenu />}
+
+                    {/* Suppliers Menu */}
+                    {licenseStatus === 'ACTIVE' && <SuppliersMenu />}
 
                     <div className={`h-6 w-px bg-border/50 dark:bg-white/10 mx-1`}></div>
 

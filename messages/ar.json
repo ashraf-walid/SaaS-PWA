@@ -48,6 +48,25 @@
       "history": "الفواتير",
       "collection": "تحصيل",
       "return": "مرتجع"
+    },
+    "purchases_quick": {
+      "new_invoice": "شراء جديد",
+      "history": "الفواتير",
+      "payment": "سداد",
+      "return": "مرتجع"
+    },
+    "items_quick": {
+      "new_item": "صنف جديد",
+      "all_items": "كل الأصناف",
+      "import": "استيراد أصناف"
+    },
+    "customers_quick": {
+      "new_customer": "عميل جديد",
+      "all_customers": "كل العملاء"
+    },
+    "suppliers_quick": {
+      "new_supplier": "مورد جديد",
+      "all_suppliers": "كل الموردين"
     }
   },
   "Settings": {

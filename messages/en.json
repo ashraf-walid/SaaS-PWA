@@ -48,6 +48,25 @@
       "history": "Invoices",
       "collection": "Collection",
       "return": "Return"
+    },
+    "purchases_quick": {
+      "new_invoice": "New Purchase",
+      "history": "Invoices",
+      "payment": "Payment",
+      "return": "Return"
+    },
+    "items_quick": {
+      "new_item": "New Item",
+      "all_items": "All Items",
+      "import": "Import Items"
+    },
+    "customers_quick": {
+      "new_customer": "New Customer",
+      "all_customers": "All Customers"
+    },
+    "suppliers_quick": {
+      "new_supplier": "New Supplier",
+      "all_suppliers": "All Suppliers"
     }
   },
   "Settings": {

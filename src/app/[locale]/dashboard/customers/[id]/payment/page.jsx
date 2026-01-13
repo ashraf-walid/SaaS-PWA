@@ -106,8 +106,8 @@ export default function CustomerPaymentPage({ params }) {
     if (!customer) return null;
 
     const balanceDisplay = customer.currentBalance === 0
-        ? { text: '0.00', color: 'text-gray-400', label: t('customer_info.settled') }
-        : { text: customer.currentBalance?.toLocaleString(), color: 'text-red-400', label: t('customer_info.debt') };
+        ? { text: '0.00', color: 'text-muted-foreground', label: t('customer_info.settled') }
+        : { text: customer.currentBalance?.toLocaleString(), color: 'text-red-500 font-bold', label: t('customer_info.debt') };
 
     // Note: Assuming standard debit behavior for Customer. Positive Balance = Debt.
 
@@ -118,33 +118,33 @@ export default function CustomerPaymentPage({ params }) {
                 <div className="flex items-center gap-4 mb-8">
                     <button
                         onClick={() => router.back()}
-                        className="w-10 h-10 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-center text-gray-400 transition-colors"
+                        className="w-10 h-10 bg-gray-100 dark:bg-white/5 hover:bg-gray-200 dark:hover:bg-white/10 rounded-xl flex items-center justify-center text-muted-foreground transition-colors"
                     >
                         {isRTL ? <Icons.ArrowRight className="w-6 h-6" /> : <Icons.ArrowLeft className="w-6 h-6" />}
                     </button>
                     <div>
-                        <h1 className="text-3xl font-bold text-white">{t('title')}</h1>
-                        <p className="text-sm text-gray-400">{t('subtitle')}</p>
+                        <h1 className="text-3xl font-bold text-foreground">{t('title')}</h1>
+                        <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
                     </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* Customer Info Card */}
                     <div className="md:col-span-1 space-y-4">
-                        <div className="glass-panel p-6 rounded-2xl border border-white/10 bg-linear-to-b from-white/5 to-transparent">
-                            <div className="w-16 h-16 bg-blue-500/20 text-blue-400 rounded-2xl flex items-center justify-center mb-4 mx-auto">
+                        <div className="bg-card border border-border p-6 rounded-2xl shadow-sm">
+                            <div className="w-16 h-16 bg-blue-500/10 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center mb-4 mx-auto">
                                 <Icons.Users className="w-8 h-8" />
                             </div>
-                            <h2 className="text-xl font-bold text-white text-center mb-1">{customer.name}</h2>
-                            <p className="text-sm text-gray-400 text-center mb-6 font-mono">{customer.phone}</p>
+                            <h2 className="text-xl font-bold text-foreground text-center mb-1">{customer.name}</h2>
+                            <p className="text-sm text-muted-foreground text-center mb-6 font-mono">{customer.phone}</p>
 
-                            <div className="space-y-3 pt-4 border-t border-white/5">
+                            <div className="space-y-3 pt-4 border-t border-border/50">
                                 <div className="text-center">
-                                    <span className="text-xs font-bold text-gray-500 uppercase block mb-1">{t('customer_info.current_balance')}</span>
+                                    <span className="text-xs font-bold text-muted-foreground uppercase block mb-1">{t('customer_info.current_balance')}</span>
                                     <span className={`text-2xl font-black font-mono ${balanceDisplay.color}`}>
                                         {balanceDisplay.text}
                                     </span>
-                                    <div className="text-[10px] text-gray-500 font-bold mt-1">{balanceDisplay.label}</div>
+                                    <div className="text-[10px] text-muted-foreground font-bold mt-1">{balanceDisplay.label}</div>
                                 </div>
                             </div>
                         </div>
@@ -152,7 +152,7 @@ export default function CustomerPaymentPage({ params }) {
 
                     {/* Payment Form */}
                     <div className="md:col-span-2">
-                        <div className="glass-panel p-8 rounded-3xl border border-white/10 shadow-2xl relative overflow-hidden">
+                        <div className="bg-card border border-border p-8 rounded-3xl shadow-sm relative overflow-hidden">
                             {/* Success Overlay */}
                             {success && (
                                 <div className="absolute inset-0 bg-green-500/90 backdrop-blur-sm z-50 flex flex-col items-center justify-center animate-fade-in">
@@ -167,24 +167,24 @@ export default function CustomerPaymentPage({ params }) {
                             <form onSubmit={handleSubmit} className="space-y-6">
                                 {/* Amount Input */}
                                 <div>
-                                    <label className="block text-sm font-bold text-gray-400 mb-2">{t('form.amount_label')}</label>
+                                    <label className="block text-sm font-bold text-muted-foreground mb-2">{t('form.amount_label')}</label>
                                     <div className="relative group">
                                         <input
                                             type="number"
                                             step="0.01"
-                                            className={`w-full bg-black/20 border-2 border-white/10 focus:border-green-500 rounded-2xl py-4 ${isRTL ? 'pr-6 pl-20' : 'pl-6 pr-20'} text-3xl font-black text-green-400 font-mono outline-none transition-all group-hover:bg-black/30 placeholder-gray-600`}
+                                            className={`w-full bg-background dark:bg-black/20 border-2 border-border focus:border-green-500 rounded-2xl py-4 ${isRTL ? 'pr-6 pl-20' : 'pl-6 pr-20'} text-3xl font-black text-green-600 dark:text-green-400 font-mono outline-none transition-all group-hover:bg-gray-50 dark:group-hover:bg-black/30 placeholder:text-muted-foreground/50`}
                                             placeholder={t('form.amount_placeholder')}
                                             value={form.amount}
                                             onChange={(e) => setForm({ ...form, amount: e.target.value })}
                                             disabled={submitting}
                                         />
-                                        <div className={`absolute ${isRTL ? 'left-6' : 'right-6'} top-1/2 -translate-y-1/2 text-gray-500 font-bold`}>EGP</div>
+                                        <div className={`absolute ${isRTL ? 'left-6' : 'right-6'} top-1/2 -translate-y-1/2 text-muted-foreground font-bold`}>EGP</div>
                                     </div>
                                 </div>
 
                                 {/* Payment Method */}
                                 <div>
-                                    <label className="block text-sm font-bold text-gray-400 mb-2">{t('form.payment_method_label')}</label>
+                                    <label className="block text-sm font-bold text-muted-foreground mb-2">{t('form.payment_method_label')}</label>
                                     <div className="grid grid-cols-3 gap-4">
                                         {[
                                             { id: 'CASH', label: t('form.method_cash'), icon: Icons.Banknote },
@@ -196,11 +196,11 @@ export default function CustomerPaymentPage({ params }) {
                                                 type="button"
                                                 onClick={() => setForm({ ...form, paymentMethod: method.id })}
                                                 className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all ${form.paymentMethod === method.id
-                                                    ? 'border-green-500 bg-green-500/20 text-white shadow-lg shadow-green-500/20'
-                                                    : 'border-white/5 bg-white/5 text-gray-400 hover:bg-white/10'
+                                                    ? 'border-green-500 bg-green-500/10 text-green-600 dark:text-green-400 shadow-lg shadow-green-500/10'
+                                                    : 'border-border bg-gray-800 dark:bg-white/5 text-muted-foreground hover:bg-gray-600 dark:hover:bg-white/10'
                                                     }`}
                                             >
-                                                <method.icon className={`w-6 h-6 ${form.paymentMethod === method.id ? 'text-green-400' : ''}`} />
+                                                <method.icon className={`w-6 h-6 ${form.paymentMethod === method.id ? 'text-green-600 dark:text-green-400' : ''}`} />
                                                 <span className="text-xs font-bold">{method.label}</span>
                                             </button>
                                         ))}
@@ -208,13 +208,13 @@ export default function CustomerPaymentPage({ params }) {
                                 </div>
 
                                 {/* Dynamic Fields based on Method */}
-                                <div className="bg-white/5 rounded-2xl p-4 space-y-4 animate-fade-in">
+                                <div className="rounded-2xl p-4 space-y-4 animate-fade-in">
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div>
-                                            <label className="block text-xs font-bold text-gray-500 mb-1">{t('form.payment_date_label')}</label>
+                                            <label className="block text-xs font-bold text-muted-foreground mb-1">{t('form.payment_date_label')}</label>
                                             <input
                                                 type="date"
-                                                className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-green-500/50"
+                                                className="w-full bg-background dark:bg-black/20 border border-border rounded-xl px-4 py-3 text-foreground outline-none focus:border-green-500/50"
                                                 value={form.paymentDate}
                                                 onChange={(e) => setForm({ ...form, paymentDate: e.target.value })}
                                             />
@@ -225,20 +225,20 @@ export default function CustomerPaymentPage({ params }) {
                                             <>
                                                 <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in">
                                                     <div>
-                                                        <label className="block text-xs font-bold text-gray-500 mb-1">{t('form.bank_name_label')}</label>
+                                                        <label className="block text-xs font-bold text-muted-foreground mb-1">{t('form.bank_name_label')}</label>
                                                         <input
                                                             type="text"
-                                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-green-500/50"
+                                                            className="w-full bg-background dark:bg-black/20 border border-border rounded-xl px-4 py-3 text-foreground outline-none focus:border-green-500/50"
                                                             placeholder={t('form.bank_name_placeholder')}
                                                             value={form.bankName}
                                                             onChange={(e) => setForm({ ...form, bankName: e.target.value })}
                                                         />
                                                     </div>
                                                     <div>
-                                                        <label className="block text-xs font-bold text-gray-500 mb-1">{t('form.transfer_ref_label')}</label>
+                                                        <label className="block text-xs font-bold text-muted-foreground mb-1">{t('form.transfer_ref_label')}</label>
                                                         <input
                                                             type="text"
-                                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-green-500/50"
+                                                            className="w-full bg-background dark:bg-black/20 border border-border rounded-xl px-4 py-3 text-foreground outline-none focus:border-green-500/50"
                                                             value={form.transferReference}
                                                             onChange={(e) => setForm({ ...form, transferReference: e.target.value })}
                                                         />
@@ -252,19 +252,19 @@ export default function CustomerPaymentPage({ params }) {
                                             <>
                                                 <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in">
                                                     <div>
-                                                        <label className="block text-xs font-bold text-gray-500 mb-1">{t('form.check_number_label')}</label>
+                                                        <label className="block text-xs font-bold text-muted-foreground mb-1">{t('form.check_number_label')}</label>
                                                         <input
                                                             type="text"
-                                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-green-500/50"
+                                                            className="w-full bg-background dark:bg-black/20 border border-border rounded-xl px-4 py-3 text-foreground outline-none focus:border-green-500/50"
                                                             value={form.checkNumber}
                                                             onChange={(e) => setForm({ ...form, checkNumber: e.target.value })}
                                                         />
                                                     </div>
                                                     <div>
-                                                        <label className="block text-xs font-bold text-gray-500 mb-1">{t('form.check_date_label')}</label>
+                                                        <label className="block text-xs font-bold text-muted-foreground mb-1">{t('form.check_date_label')}</label>
                                                         <input
                                                             type="date"
-                                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-green-500/50"
+                                                            className="w-full bg-background dark:bg-black/20 border border-border rounded-xl px-4 py-3 text-foreground outline-none focus:border-green-500/50"
                                                             value={form.checkDate}
                                                             onChange={(e) => setForm({ ...form, checkDate: e.target.value })}
                                                         />
@@ -275,9 +275,9 @@ export default function CustomerPaymentPage({ params }) {
                                     </div>
 
                                     <div>
-                                        <label className="block text-xs font-bold text-gray-500 mb-1">{t('form.notes_label')}</label>
+                                        <label className="block text-xs font-bold text-muted-foreground mb-1">{t('form.notes_label')}</label>
                                         <textarea
-                                            className="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-green-500/50 min-h-[80px]"
+                                            className="w-full bg-background dark:bg-black/20 border border-border rounded-xl px-4 py-3 text-foreground outline-none focus:border-green-500/50 min-h-[80px]"
                                             placeholder={t('form.notes_placeholder')}
                                             value={form.notes}
                                             onChange={(e) => setForm({ ...form, notes: e.target.value })}
@@ -286,9 +286,9 @@ export default function CustomerPaymentPage({ params }) {
                                 </div>
 
                                 {errors.length > 0 && (
-                                    <div className="p-4 bg-red-500/10 border border-red-500/30 rounded-xl">
+                                    <div className="p-4 bg-destructive/10 border border-destructive/30 rounded-xl">
                                         {errors.map((err, i) => (
-                                            <div key={i} className="flex items-center gap-2 text-red-400 text-sm font-bold">
+                                            <div key={i} className="flex items-center gap-2 text-destructive text-sm font-bold">
                                                 <Icons.AlertCircle className="w-4 h-4" />
                                                 {err}
                                             </div>
