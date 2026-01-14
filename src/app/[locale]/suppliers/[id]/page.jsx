@@ -142,13 +142,13 @@ export default function SupplierStatementPage({ params }) {
                     <div className="flex items-center gap-4">
                         <button
                             onClick={() => router.back()}
-                            className="w-10 h-10 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-center text-gray-400 transition-colors"
+                            className="w-10 h-10 bg-white/5 hover:bg-white/10 dark:bg-white/5 dark:hover:bg-white/10 rounded-xl flex items-center justify-center text-muted-foreground transition-colors"
                         >
                             <Icons.ArrowRight className="w-6 h-6" />
                         </button>
                         <div>
-                            <h1 className="text-3xl font-bold text-white">{supplier.name}</h1>
-                            <p className="text-sm text-gray-400">سجل التعاقدات وفواتير الشراء</p>
+                            <h1 className="text-3xl font-bold text-foreground">{supplier.name}</h1>
+                            <p className="text-sm text-muted-foreground">سجل التعاقدات وفواتير الشراء</p>
                         </div>
                     </div>
 
@@ -165,19 +165,19 @@ export default function SupplierStatementPage({ params }) {
                 {/* Info Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* Basic Info */}
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-4">
-                        <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest">معلومات المورد</h3>
+                    <div className="bg-card p-6 rounded-2xl border border-border space-y-4 shadow-sm">
+                        <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">معلومات المورد</h3>
                         <div className="space-y-3">
-                            <div className="flex items-center gap-3 text-gray-200">
+                            <div className="flex items-center gap-3 text-foreground">
                                 <Icons.Building className="w-5 h-5 text-primary" />
                                 <span>{supplier.companyName || 'مورد فردي'}</span>
                             </div>
-                            <div className="flex items-center gap-3 text-gray-200">
+                            <div className="flex items-center gap-3 text-foreground">
                                 <Icons.Phone className="w-5 h-5 text-primary" />
                                 <span>{supplier.phone || '---'}</span>
                             </div>
                             {supplier.email && (
-                                <div className="flex items-center gap-3 text-gray-200">
+                                <div className="flex items-center gap-3 text-foreground">
                                     <Icons.Email className="w-5 h-5 text-primary" />
                                     <span>{supplier.email}</span>
                                 </div>
@@ -186,73 +186,73 @@ export default function SupplierStatementPage({ params }) {
                     </div>
 
                     {/* Balance */}
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 flex flex-col justify-center items-center text-center space-y-2">
-                        <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest">الرصيد الحالي</h3>
+                    <div className="bg-card p-6 rounded-2xl border border-border flex flex-col justify-center items-center text-center space-y-2 shadow-sm">
+                        <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">الرصيد الحالي</h3>
                         <div className={`text-3xl font-black font-mono ${balanceDisplay.color}`}>
                             {balanceDisplay.text}
                         </div>
-                        <span className="text-xs text-gray-500 font-bold px-3 py-1 bg-white/5 rounded-full">
+                        <span className="text-xs text-muted-foreground font-bold px-3 py-1 bg-muted rounded-full">
                             {balanceDisplay.label}
                         </span>
                     </div>
 
                     {/* Stats */}
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-3">
+                    <div className="bg-card p-6 rounded-2xl border border-border space-y-3 shadow-sm">
                         <div className="flex justify-between items-center text-sm">
-                            <span className="text-gray-400">إجمالي المشتريات:</span>
-                            <span className="text-white font-bold font-mono">{stats.totalPurchases.toLocaleString()}</span>
+                            <span className="text-muted-foreground">إجمالي المشتريات:</span>
+                            <span className="text-foreground font-bold font-mono">{stats.totalPurchases.toLocaleString()}</span>
                         </div>
                         <div className="flex justify-between items-center text-sm">
-                            <span className="text-gray-400">إجمالي المدفوع:</span>
-                            <span className="text-green-400 font-bold font-mono">{stats.totalPaid.toLocaleString()}</span>
+                            <span className="text-muted-foreground">إجمالي المدفوع:</span>
+                            <span className="text-green-600 dark:text-green-400 font-bold font-mono">{stats.totalPaid.toLocaleString()}</span>
                         </div>
-                        <div className="flex justify-between items-center text-sm border-t border-white/5 pt-2">
-                            <span className="text-gray-400">المتبقي للمورد:</span>
-                            <span className="text-red-400 font-bold font-mono">{stats.totalRemaining.toLocaleString()}</span>
+                        <div className="flex justify-between items-center text-sm border-t border-border pt-2">
+                            <span className="text-muted-foreground">المتبقي للمورد:</span>
+                            <span className="text-red-500 font-bold font-mono">{stats.totalRemaining.toLocaleString()}</span>
                         </div>
                     </div>
                 </div>
 
                 {/* History */}
                 <div className="space-y-4">
-                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
                         <Icons.ShoppingCart className="w-6 h-6 text-primary" />
                         سجل المعاملات المالية (فواتير ودفعات)
                     </h2>
 
-                    <div className="bg-white/5 border border-white/10 rounded-xl overflow-hidden shadow-xl">
+                    <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
                         <div className="overflow-x-auto">
                             <table className="w-full text-right border-collapse">
-                                <thead className="bg-black/40 border-b border-white/10">
+                                <thead className="bg-muted/50 border-b border-border">
                                     <tr>
-                                        <th className="px-6 py-4 text-sm font-bold text-gray-300">التاريخ</th>
-                                        <th className="px-6 py-4 text-sm font-bold text-gray-300">نوع الحركة</th>
-                                        <th className="px-6 py-4 text-sm font-bold text-gray-300">التفاصيل / المرجع</th>
-                                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">المبلغ</th>
-                                        <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">الحالة</th>
+                                        <th className="px-6 py-4 text-sm font-bold text-muted-foreground">التاريخ</th>
+                                        <th className="px-6 py-4 text-sm font-bold text-muted-foreground">نوع الحركة</th>
+                                        <th className="px-6 py-4 text-sm font-bold text-muted-foreground">التفاصيل / المرجع</th>
+                                        <th className="px-6 py-4 text-center text-sm font-bold text-muted-foreground">المبلغ</th>
+                                        <th className="px-6 py-4 text-center text-sm font-bold text-muted-foreground">الحالة</th>
                                         <th className="px-6 py-4"></th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-white/5">
+                                <tbody className="divide-y divide-border">
                                     {history.length === 0 ? (
                                         <tr>
-                                            <td colSpan="6" className="px-6 py-20 text-center text-gray-500">
+                                            <td colSpan="6" className="px-6 py-20 text-center text-muted-foreground">
                                                 لا توجد معاملات مسجلة لهذا المورد.
                                             </td>
                                         </tr>
                                     ) : (
                                         history.map((item) => (
-                                            <tr key={`${item.type}-${item.id}`} className="hover:bg-white/5 transition-colors group">
-                                                <td className="px-6 py-4 text-sm text-gray-400">
+                                            <tr key={`${item.type}-${item.id}`} className="hover:bg-muted/50 transition-colors group">
+                                                <td className="px-6 py-4 text-sm text-foreground">
                                                     {new Date(item.date).toLocaleDateString('ar-EG')}
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center gap-2">
-                                                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${item.type === 'PURCHASE' ? 'bg-blue-500/10 text-blue-400' : 'bg-green-500/10 text-green-400'
+                                                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${item.type === 'PURCHASE' ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400' : 'bg-green-500/10 text-green-600 dark:text-green-400'
                                                             }`}>
                                                             {item.type === 'PURCHASE' ? <Icons.ShoppingCart className="w-4 h-4" /> : <Icons.Banknote className="w-4 h-4" />}
                                                         </div>
-                                                        <span className={`text-sm font-bold ${item.type === 'PURCHASE' ? 'text-blue-100' : 'text-green-100'
+                                                        <span className={`text-sm font-bold ${item.type === 'PURCHASE' ? 'text-blue-700 dark:text-blue-100' : 'text-green-700 dark:text-green-100'
                                                             }`}>
                                                             {item.type === 'PURCHASE' ? 'فاتورة شراء' : 'دفعة سداد'}
                                                         </span>
@@ -260,23 +260,23 @@ export default function SupplierStatementPage({ params }) {
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     {item.type === 'PURCHASE' ? (
-                                                        <Link href={`/dashboard/purchases/${item.id}`} className="font-mono text-sm font-bold text-white hover:text-primary transition-colors">
+                                                        <Link href={`/dashboard/purchases/${item.id}`} className="font-mono text-sm font-bold text-foreground hover:text-primary transition-colors">
                                                             {item.reference}
                                                         </Link>
                                                     ) : (
-                                                        <span className="font-mono text-sm text-gray-300">{item.reference}</span>
+                                                        <span className="font-mono text-sm text-muted-foreground">{item.reference}</span>
                                                     )}
                                                 </td>
                                                 <td className="px-6 py-4 text-center">
-                                                    <span className={`font-mono font-bold ${item.type === 'PURCHASE' ? 'text-white' : 'text-green-400'
+                                                    <span className={`font-mono font-bold ${item.type === 'PURCHASE' ? 'text-foreground' : 'text-green-600 dark:text-green-400'
                                                         }`}>
                                                         {item.amount.toLocaleString()}
                                                     </span>
-                                                    <span className="text-xs text-gray-500 mr-1">{item.type === 'PURCHASE' ? 'علينا' : 'لهم'}</span>
+                                                    <span className="text-xs text-muted-foreground mr-1">{item.type === 'PURCHASE' ? 'علينا' : 'لهم'}</span>
                                                 </td>
                                                 <td className="px-6 py-4 text-center">
-                                                    <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${item.status === 'PAID' || item.status === 'COMPLETED' ? 'bg-green-500/10 text-green-400' :
-                                                            item.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-400' : 'bg-red-500/10 text-red-400'
+                                                    <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${item.status === 'PAID' || item.status === 'COMPLETED' ? 'bg-green-500/10 text-green-600 dark:text-green-400' :
+                                                        item.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-red-500/10 text-red-600 dark:text-red-400'
                                                         }`}>
                                                         {item.status === 'PAID' ? 'مكتمل' :
                                                             item.status === 'COMPLETED' ? 'ناجح' :
@@ -287,7 +287,7 @@ export default function SupplierStatementPage({ params }) {
                                                     {item.type === 'PURCHASE' && (
                                                         <Link
                                                             href={`/dashboard/purchases/${item.id}`}
-                                                            className="p-2 hover:bg-primary/20 text-gray-500 hover:text-primary rounded-lg transition-all inline-flex"
+                                                            className="p-2 hover:bg-primary/20 text-muted-foreground hover:text-primary rounded-lg transition-all inline-flex"
                                                         >
                                                             <Icons.Eye className="w-5 h-5" />
                                                         </Link>

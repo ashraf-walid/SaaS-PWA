@@ -216,7 +216,7 @@ export default function SuppliersPage() {
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                                         <Link
-                                                            href={`/suppliers/${s.id}/payment`}
+                                                            href={`/dashboard/suppliers/${s.id}/payment`}
                                                             className="p-2 hover:bg-green-500/10 text-green-400 rounded-lg transition-colors border border-transparent hover:border-green-500/20"
                                                             title={t('register_payment')}
                                                         >
