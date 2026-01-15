@@ -117,8 +117,11 @@ export function verifyLicenseLogic(config) {
     }
 
     if (payload.expiresAt) {
-        const expDate = new Date(payload.expiresAt).getTime();
-        if (expDate < Date.now()) {
+        const expDate = new Date(payload.expiresAt);
+        // Allow the license to work throughout the expiry day (UTC)
+        expDate.setUTCHours(23, 59, 59, 999);
+
+        if (expDate.getTime() < Date.now()) {
             console.error('Security Violation: License expired (date check).');
             return false;
         }
