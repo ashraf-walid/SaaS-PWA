@@ -4,7 +4,10 @@ import { useAuth } from '../hooks/useAuth';
 import TopStatusBar from './dashboard/TopStatusBar';
 import SideMenu from './dashboard/SideMenu';
 import SystemFooter from './dashboard/SystemFooter';
+import Icons from '@/components/Icons';
+import { useEffect } from 'react';
 
+import { useRouter, usePathname } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 
 /**
@@ -15,6 +18,26 @@ export default function DashboardLayout({ children }) {
     const { verified, loading, config, isOnline } = useAuth();
     const t = useTranslations('Common');
     const locale = useLocale();
+    const router = useRouter();
+    const pathname = usePathname();
+
+    const licenseStatus = config?.status || 'PENDING_APPROVAL';
+    const isOperationLocked = licenseStatus !== 'ACTIVE';
+    const isNavigationLocked = licenseStatus === 'PENDING_APPROVAL' || licenseStatus === 'REJECTED';
+    const businessName = config?.businessData?.businessName || t('dashboard');
+
+    // Route Protection: Prevent direct URL access to creation/edit pages if license is not ACTIVE
+    useEffect(() => {
+        if (!loading && verified && isOperationLocked) {
+            const restrictedKeywords = ['/new', '/add', '/return', '/collection', '/import', '/payment', '/transfer', '/edit'];
+            const isRestrictedPath = restrictedKeywords.some(keyword => pathname.includes(keyword));
+
+            if (isRestrictedPath) {
+                console.warn(`Access Denied: Path ${pathname} is restricted for status ${licenseStatus}. Redirecting...`);
+                router.replace('/dashboard');
+            }
+        }
+    }, [pathname, isOperationLocked, verified, loading, router, licenseStatus]);
 
     if (loading) {
         return (
@@ -25,9 +48,6 @@ export default function DashboardLayout({ children }) {
     }
 
     if (!verified) return null;
-
-    const licenseStatus = config?.status || 'PENDING_APPROVAL';
-    const businessName = config?.businessData?.businessName || t('dashboard');
 
     return (
         <div className="min-h-screen bg-background text-foreground transition-colors duration-300" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
@@ -40,10 +60,42 @@ export default function DashboardLayout({ children }) {
 
             <div className="flex">
                 {/* Side Menu */}
-                <SideMenu licenseStatus={licenseStatus} />
+                <SideMenu licenseStatus={licenseStatus} isOperationLocked={isOperationLocked} isNavigationLocked={isNavigationLocked} />
 
                 {/* Main Content Area */}
-                <main className="flex-1 p-6">
+                <main className="flex-1 p-6 relative">
+                    {(licenseStatus === 'PENDING_APPROVAL' || licenseStatus === 'REJECTED') && (
+                        <div className="mb-6 p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl flex items-center justify-between gap-4 animate-in fade-in slide-in-from-top-4 duration-500">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-yellow-500 rounded-lg">
+                                    <Icons.AlertTriangle className="text-white w-5 h-5" />
+                                </div>
+                                <div>
+                                    <h3 className="font-bold text-yellow-500 text-sm">{t('subscription_pending_approval')}</h3>
+                                    <p className="text-xs text-yellow-500/70">{t('some_features_locked')}</p>
+                                </div>
+                            </div>
+                            <button className="px-4 py-2 bg-yellow-500 text-white text-xs font-bold rounded-lg hover:bg-yellow-600 transition-colors">
+                                {t('contact_support')}
+                            </button>
+                        </div>
+                    )}
+                    {licenseStatus === 'EXPIRED' && (
+                        <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center justify-between gap-4 animate-in fade-in slide-in-from-top-4 duration-500">
+                            <div className="flex items-center gap-3">
+                                <div className="p-2 bg-red-500 rounded-lg">
+                                    <Icons.AlertTriangle className="text-white w-5 h-5" />
+                                </div>
+                                <div>
+                                    <h3 className="font-bold text-red-500 text-sm">{t('subscription_expired')}</h3>
+                                    <p className="text-xs text-red-500/70">{t('data_is_saved')}</p>
+                                </div>
+                            </div>
+                            <button className="px-4 py-2 bg-red-500 text-white text-xs font-bold rounded-lg hover:bg-red-600 transition-colors">
+                                {t('renew_now')}
+                            </button>
+                        </div>
+                    )}
                     {children}
                 </main>
             </div>

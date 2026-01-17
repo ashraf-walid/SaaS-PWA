@@ -34,10 +34,18 @@ export function useAuth() {
 
                 // 3. Perform security verification
                 const { verifySystemIntegrity } = await import('../utils/security');
-                const isValid = await verifySystemIntegrity(dbData);
+                const integrity = await verifySystemIntegrity(dbData);
 
-                if (!isValid) {
-                    console.error('Security verification failed! Redirecting...');
+                if (!integrity.isValid) {
+                    if (integrity.reason === 'EXPIRED') {
+                        console.warn('License expired. User remains in dashboard with limited status.');
+                        // Allow them to stay, but override status to EXPIRED for UI components
+                        setConfig({ ...dbData, status: 'EXPIRED' });
+                        setVerified(true);
+                        return;
+                    }
+
+                    console.error(`Security violation (${integrity.reason})! Redirecting...`);
                     localStorage.removeItem('app_session');
                     router.replace('/');
                     return;

@@ -72,7 +72,7 @@ export default function InitializationPage() {
 
           if (config && config.deviceId) {
             // Session exists, redirect based on status
-            if (config.status === "ACTIVE") {
+            if (config.status === "ACTIVE" || config.status === "EXPIRED") {
               // Trigger Pre-caching with UI feedback
               setPreloading(true);
               const { triggerPrecaching } = await import("@/app/utils/precache");

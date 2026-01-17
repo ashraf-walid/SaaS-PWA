@@ -60,6 +60,13 @@
       "all_items": "All Items",
       "import": "Import Items"
     },
+    "subscription_pending_approval": "Subscription Pending Approval",
+    "some_features_locked": "Some features are locked until approval",
+    "subscription_expired": "Subscription Expired",
+    "data_is_saved": "Your data is saved and secure",
+    "renew_now": "Renew Now",
+    "contact_support": "Contact Support",
+    "locked": "Locked 🔒",
     "customers_quick": {
       "new_customer": "New Customer",
       "all_customers": "All Customers"

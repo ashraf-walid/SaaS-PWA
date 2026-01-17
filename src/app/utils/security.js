@@ -112,8 +112,8 @@ export function verifyLicenseLogic(config) {
     // 2. Check Expiration
     const now = Date.now() / 1000;
     if (payload.exp && payload.exp < now) {
-        console.error('Security Violation: License expired.');
-        return false;
+        console.warn('License Status: License expired.');
+        return 'EXPIRED';
     }
 
     if (payload.expiresAt) {
@@ -122,8 +122,8 @@ export function verifyLicenseLogic(config) {
         expDate.setUTCHours(23, 59, 59, 999);
 
         if (expDate.getTime() < Date.now()) {
-            console.error('Security Violation: License expired (date check).');
-            return false;
+            console.warn('License Status: License expired (date check).');
+            return 'EXPIRED';
         }
     }
 
@@ -151,18 +151,19 @@ export async function verifySystemIntegrity(config) {
         // 1. Checksum Verification (Tamper Proofing)
         if (!await verifyChecksum(config)) {
             console.error('Integrity Check Failed: Checksum Mismatch (Data Tampered)');
-            return false;
+            return { isValid: false, reason: 'TAMPERED' };
         }
 
         // 2. Logic/Business Rules verification
-        if (!verifyLicenseLogic(config)) {
-            console.error('Integrity Check Failed: Logic Violation');
-            return false;
+        const logicResult = verifyLicenseLogic(config);
+        if (logicResult !== true) {
+            console.warn('Integrity Check: Logic Note -', logicResult);
+            return { isValid: false, reason: logicResult }; // e.g., 'EXPIRED'
         }
 
-        return true;
+        return { isValid: true };
     } catch (error) {
         console.error('Verification Error:', error);
-        return false;
+        return { isValid: false, reason: 'ERROR' };
     }
 }

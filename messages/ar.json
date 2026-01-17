@@ -60,6 +60,13 @@
       "all_items": "كل الأصناف",
       "import": "استيراد أصناف"
     },
+    "subscription_pending_approval": "الاشتراك بانتظار الموافقة",
+    "some_features_locked": "بعض الميزات مقفلة حتى يتم تفعيل الحساب",
+    "subscription_expired": "اشتراك منتهي",
+    "data_is_saved": "بياناتك محفوظة وآمنة",
+    "renew_now": "تجديد الآن",
+    "contact_support": "تواصل مع الدعم",
+    "locked": "مغلق 🔒",
     "customers_quick": {
       "new_customer": "عميل جديد",
       "all_customers": "كل العملاء"

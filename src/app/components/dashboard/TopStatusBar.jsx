@@ -64,6 +64,8 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
 
     const license = getLicenseDisplay();
 
+    const isOpLocked = licenseStatus !== 'ACTIVE';
+
     const SalesMenu = () => (
         <div className="relative" ref={salesMenuRef}>
             <button
@@ -78,15 +80,21 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
             {isSalesMenuOpen && (
                 <div className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === 'ar' ? 'left-0' : 'right-0'}`}>
                     <div className="p-1">
-                        <Link href="/dashboard/sales/new" onClick={() => setIsSalesMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
-                            <div className="w-8 h-8 rounded-lg bg-green-500/10 text-green-600 flex items-center justify-center group-hover:bg-green-500 group-hover:text-white transition-colors">
-                                <Icons.Plus className="w-4 h-4" />
+                        {/* New Invoice */}
+                        <Link
+                            href={isOpLocked ? "#" : "/dashboard/sales/new"}
+                            onClick={(e) => { if (isOpLocked) e.preventDefault(); setIsSalesMenuOpen(false); }}
+                            className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
+                        >
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-green-500/10 text-green-600 group-hover:bg-green-500 group-hover:text-white'}`}>
+                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Plus className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('sales_quick.new_invoice')}</div>
-                                <div className="text-[10px] text-muted-foreground">Create new sale</div>
+                                <div className="text-[10px] text-muted-foreground">{isOpLocked ? t('locked') : 'Create new sale'}</div>
                             </div>
                         </Link>
+                        {/* History */}
                         <Link href="/dashboard/sales" onClick={() => setIsSalesMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
                             <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
                                 <Icons.List className="w-4 h-4" />
@@ -96,9 +104,14 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                                 <div className="text-[10px] text-muted-foreground">View all invoices</div>
                             </div>
                         </Link>
-                        <Link href="/dashboard/sales/collection" onClick={() => setIsSalesMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
-                            <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-600 flex items-center justify-center group-hover:bg-purple-500 group-hover:text-white transition-colors">
-                                <Icons.Banknote className="w-4 h-4" />
+                        {/* Collection */}
+                        <Link
+                            href={isOpLocked ? "#" : "/dashboard/sales/collection"}
+                            onClick={(e) => { if (isOpLocked) e.preventDefault(); setIsSalesMenuOpen(false); }}
+                            className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
+                        >
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-purple-500/10 text-purple-600 group-hover:bg-purple-500 group-hover:text-white'}`}>
+                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Banknote className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('sales_quick.collection')}</div>
@@ -106,9 +119,14 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             </div>
                         </Link>
                         <div className="h-px bg-border/50 dark:bg-white/10 my-1"></div>
-                        <Link href="/dashboard/sales/return" onClick={() => setIsSalesMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-500/10 rounded-lg transition-colors group">
-                            <div className="w-8 h-8 rounded-lg bg-red-500/10 text-red-600 flex items-center justify-center group-hover:bg-red-500 group-hover:text-white transition-colors">
-                                <Icons.RotateCcw className="w-4 h-4" />
+                        {/* Return */}
+                        <Link
+                            href={isOpLocked ? "#" : "/dashboard/sales/return"}
+                            onClick={(e) => { if (isOpLocked) e.preventDefault(); setIsSalesMenuOpen(false); }}
+                            className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-red-600 hover:bg-red-500/10'}`}
+                        >
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-red-500/10 text-red-600 group-hover:bg-red-500 group-hover:text-white'}`}>
+                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.RotateCcw className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('sales_quick.return')}</div>
@@ -135,9 +153,13 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
             {isPurchasesMenuOpen && (
                 <div className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === 'ar' ? 'left-0' : 'right-0'}`}>
                     <div className="p-1">
-                        <Link href="/dashboard/purchases/new" onClick={() => setIsPurchasesMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
-                            <div className="w-8 h-8 rounded-lg bg-orange-500/10 text-orange-600 flex items-center justify-center group-hover:bg-orange-500 group-hover:text-white transition-colors">
-                                <Icons.Plus className="w-4 h-4" />
+                        <Link
+                            href={isOpLocked ? "#" : "/dashboard/purchases/new"}
+                            onClick={(e) => { if (isOpLocked) e.preventDefault(); setIsPurchasesMenuOpen(false); }}
+                            className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
+                        >
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-orange-500/10 text-orange-600 group-hover:bg-orange-500 group-hover:text-white'}`}>
+                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Plus className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('purchases_quick.new_invoice')}</div>
@@ -153,9 +175,13 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                                 <div className="text-[10px] text-muted-foreground">View history</div>
                             </div>
                         </Link>
-                        <Link href="/dashboard/purchases/payment" onClick={() => setIsPurchasesMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
-                            <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-600 flex items-center justify-center group-hover:bg-indigo-500 group-hover:text-white transition-colors">
-                                <Icons.Wallet className="w-4 h-4" />
+                        <Link
+                            href={isOpLocked ? "#" : "/dashboard/purchases/payment"}
+                            onClick={(e) => { if (isOpLocked) e.preventDefault(); setIsPurchasesMenuOpen(false); }}
+                            className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
+                        >
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-indigo-500/10 text-indigo-600 group-hover:bg-indigo-500 group-hover:text-white'}`}>
+                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Wallet className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('purchases_quick.payment')}</div>
@@ -163,9 +189,13 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             </div>
                         </Link>
                         <div className="h-px bg-border/50 dark:bg-white/10 my-1"></div>
-                        <Link href="/dashboard/purchases/return" onClick={() => setIsPurchasesMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-rose-600 hover:bg-rose-500/10 rounded-lg transition-colors group">
-                            <div className="w-8 h-8 rounded-lg bg-rose-500/10 text-rose-600 flex items-center justify-center group-hover:bg-rose-500 group-hover:text-white transition-colors">
-                                <Icons.RotateCcw className="w-4 h-4" />
+                        <Link
+                            href={isOpLocked ? "#" : "/dashboard/purchases/return"}
+                            onClick={(e) => { if (isOpLocked) e.preventDefault(); setIsPurchasesMenuOpen(false); }}
+                            className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-rose-600 hover:bg-rose-500/10'}`}
+                        >
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-rose-500/10 text-rose-600 group-hover:bg-rose-500 group-hover:text-white'}`}>
+                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.RotateCcw className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('purchases_quick.return')}</div>
@@ -192,16 +222,31 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
             {isItemsMenuOpen && (
                 <div className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === 'ar' ? 'left-0' : 'right-0'}`}>
                     <div className="p-1">
-                        <Link href="/items/add" onClick={() => setIsItemsMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
-                            <div className="w-8 h-8 rounded-lg bg-teal-500/10 text-teal-600 flex items-center justify-center group-hover:bg-teal-500 group-hover:text-white transition-colors">
-                                <Icons.Plus className="w-4 h-4" />
+
+                        {/* New Item */}
+                        <Link
+                            href={isOpLocked ? "#" : "/items/add"}
+                            onClick={(e) => {
+                                if (isOpLocked) e.preventDefault();
+                                setIsItemsMenuOpen(false);
+                            }}
+                            className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
+                        >
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-teal-500/10 text-teal-600 group-hover:bg-teal-500 group-hover:text-white'}`}>
+                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Plus className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('items_quick.new_item')}</div>
-                                <div className="text-[10px] text-muted-foreground">Create new item</div>
+                                <div className="text-[10px] text-muted-foreground">{isOpLocked ? t('locked') : 'Create new item'}</div>
                             </div>
                         </Link>
-                        <Link href="/items" onClick={() => setIsItemsMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
+
+                        {/* All Items */}
+                        <Link
+                            href="/items"
+                            onClick={() => setIsItemsMenuOpen(false)}
+                            className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group"
+                        >
                             <div className="w-8 h-8 rounded-lg bg-violet-500/10 text-violet-600 flex items-center justify-center group-hover:bg-violet-500 group-hover:text-white transition-colors">
                                 <Icons.List className="w-4 h-4" />
                             </div>
@@ -210,16 +255,29 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                                 <div className="text-[10px] text-muted-foreground">View all items</div>
                             </div>
                         </Link>
+
                         <div className="h-px bg-border/50 dark:bg-white/10 my-1"></div>
-                        <Link href="/items/import" onClick={() => setIsItemsMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-amber-600 hover:bg-amber-500/10 rounded-lg transition-colors group">
-                            <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition-colors">
-                                <Icons.Upload className="w-4 h-4" />
+
+                        {/* Import Items */}
+                        <Link
+                            href={isOpLocked ? "#" : "/items/import"}
+                            onClick={(e) => {
+                                if (isOpLocked) e.preventDefault();
+                                setIsItemsMenuOpen(false);
+                            }}
+                            className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-amber-600 hover:bg-amber-500/10'}`}
+                        >
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-amber-500/10 text-amber-600 group-hover:bg-amber-500 group-hover:text-white'}`}>
+                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Upload className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('items_quick.import')}</div>
-                                <div className="text-[10px] text-amber-500/70">Bulk import</div>
+                                <div className={`text-[10px] ${isOpLocked ? 'text-muted-foreground' : 'text-amber-500/70'}`}>
+                                    {isOpLocked ? t('locked') : 'Bulk import'}
+                                </div>
                             </div>
                         </Link>
+
                     </div>
                 </div>
             )}
@@ -240,16 +298,33 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
             {isCustomersMenuOpen && (
                 <div className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === 'ar' ? 'left-0' : 'right-0'}`}>
                     <div className="p-1">
-                        <Link href="/customers/add" onClick={() => setIsCustomersMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
-                            <div className="w-8 h-8 rounded-lg bg-pink-500/10 text-pink-600 flex items-center justify-center group-hover:bg-pink-500 group-hover:text-white transition-colors">
-                                <Icons.Plus className="w-4 h-4" />
+
+                        {/* New Customer */}
+                        <Link
+                            href={isOpLocked ? "#" : "/customers/add"}
+                            onClick={(e) => {
+                                if (isOpLocked) e.preventDefault();
+                                setIsCustomersMenuOpen(false);
+                            }}
+                            className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
+                        >
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-pink-500/10 text-pink-600 group-hover:bg-pink-500 group-hover:text-white'}`}>
+                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Plus className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('customers_quick.new_customer')}</div>
-                                <div className="text-[10px] text-muted-foreground">Add new customer</div>
+                                <div className="text-[10px] text-muted-foreground">
+                                    {isOpLocked ? t('locked') : 'Add new customer'}
+                                </div>
                             </div>
                         </Link>
-                        <Link href="/customers" onClick={() => setIsCustomersMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
+
+                        {/* All Customers */}
+                        <Link
+                            href="/customers"
+                            onClick={() => setIsCustomersMenuOpen(false)}
+                            className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group"
+                        >
                             <div className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-600 flex items-center justify-center group-hover:bg-sky-500 group-hover:text-white transition-colors">
                                 <Icons.Users className="w-4 h-4" />
                             </div>
@@ -258,6 +333,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                                 <div className="text-[10px] text-muted-foreground">View all customers</div>
                             </div>
                         </Link>
+
                     </div>
                 </div>
             )}
@@ -278,16 +354,33 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
             {isSuppliersMenuOpen && (
                 <div className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === 'ar' ? 'left-0' : 'right-0'}`}>
                     <div className="p-1">
-                        <Link href="/suppliers/add" onClick={() => setIsSuppliersMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
-                            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition-colors">
-                                <Icons.Plus className="w-4 h-4" />
+
+                        {/* New Supplier */}
+                        <Link
+                            href={isOpLocked ? "#" : "/suppliers/add"}
+                            onClick={(e) => {
+                                if (isOpLocked) e.preventDefault();
+                                setIsSuppliersMenuOpen(false);
+                            }}
+                            className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
+                        >
+                            <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white'}`}>
+                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Plus className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('suppliers_quick.new_supplier')}</div>
-                                <div className="text-[10px] text-muted-foreground">Add new supplier</div>
+                                <div className="text-[10px] text-muted-foreground">
+                                    {isOpLocked ? t('locked') : 'Add new supplier'}
+                                </div>
                             </div>
                         </Link>
-                        <Link href="/suppliers" onClick={() => setIsSuppliersMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
+
+                        {/* All Suppliers */}
+                        <Link
+                            href="/suppliers"
+                            onClick={() => setIsSuppliersMenuOpen(false)}
+                            className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group"
+                        >
                             <div className="w-8 h-8 rounded-lg bg-fuchsia-500/10 text-fuchsia-600 flex items-center justify-center group-hover:bg-fuchsia-500 group-hover:text-white transition-colors">
                                 <Icons.Factory className="w-4 h-4" />
                             </div>
@@ -296,6 +389,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                                 <div className="text-[10px] text-muted-foreground">View all suppliers</div>
                             </div>
                         </Link>
+
                     </div>
                 </div>
             )}
@@ -343,19 +437,19 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
 
                 <div className="flex items-center gap-3">
                     {/* Sales Menu */}
-                    {licenseStatus === 'ACTIVE' && <SalesMenu />}
+                    {(licenseStatus === 'ACTIVE' || licenseStatus === 'EXPIRED') && <SalesMenu />}
 
                     {/* Purchases Menu */}
-                    {licenseStatus === 'ACTIVE' && <PurchasesMenu />}
+                    {(licenseStatus === 'ACTIVE' || licenseStatus === 'EXPIRED') && <PurchasesMenu />}
 
                     {/* Items Menu */}
-                    {licenseStatus === 'ACTIVE' && <ItemsMenu />}
+                    {(licenseStatus === 'ACTIVE' || licenseStatus === 'EXPIRED') && <ItemsMenu />}
 
                     {/* Customers Menu */}
-                    {licenseStatus === 'ACTIVE' && <CustomersMenu />}
+                    {(licenseStatus === 'ACTIVE' || licenseStatus === 'EXPIRED') && <CustomersMenu />}
 
                     {/* Suppliers Menu */}
-                    {licenseStatus === 'ACTIVE' && <SuppliersMenu />}
+                    {(licenseStatus === 'ACTIVE' || licenseStatus === 'EXPIRED') && <SuppliersMenu />}
 
                     <div className={`h-6 w-px bg-border/50 dark:bg-white/10 mx-1`}></div>
 
@@ -368,9 +462,9 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                     {/* Settings Button */}
                     <Link
                         href="/settings"
-                        className={`p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors ${licenseStatus !== 'ACTIVE' ? 'pointer-events-none opacity-50' : ''}`}
+                        className={`p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors ${(licenseStatus !== 'ACTIVE' && licenseStatus !== 'EXPIRED') ? 'pointer-events-none opacity-50' : ''}`}
                     >
-                        <Icons.Settings className={licenseStatus === 'ACTIVE' ? 'text-muted-foreground hover:text-foreground' : 'text-muted-foreground/50'} />
+                        <Icons.Settings className={(licenseStatus === 'ACTIVE' || licenseStatus === 'EXPIRED') ? 'text-muted-foreground hover:text-foreground' : 'text-muted-foreground/50'} />
                     </Link>
                 </div>
             </div>
