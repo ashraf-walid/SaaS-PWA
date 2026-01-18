@@ -22,7 +22,7 @@ export function useAuth() {
                 }
 
                 // 2. Load primary data from IndexedDB
-                const { getConfig } = await import('../utils/db');
+                const { getConfig, saveConfig } = await import('../utils/db');
                 const dbData = await getConfig();
 
                 if (!dbData || !dbData.deviceId) {
@@ -33,7 +33,7 @@ export function useAuth() {
                 }
 
                 // 3. Perform security verification
-                const { verifySystemIntegrity } = await import('../utils/security');
+                const { verifySystemIntegrity, createSecureConfig } = await import('../utils/security');
                 const integrity = await verifySystemIntegrity(dbData);
 
                 if (!integrity.isValid) {
@@ -51,8 +51,15 @@ export function useAuth() {
                     return;
                 }
 
-                // 4. Set verified data
-                setConfig(dbData);
+                // 4. Set verified data and update Moving High-Water Mark for time
+                // This prevents users from moving the clock back to bypass expiration in the future
+                const updatedConfig = await createSecureConfig({
+                    ...dbData,
+                    lastVerifiedTime: Date.now()
+                });
+
+                await saveConfig(updatedConfig);
+                setConfig(updatedConfig);
                 setVerified(true);
             } catch (e) {
                 console.error('Verification error', e);

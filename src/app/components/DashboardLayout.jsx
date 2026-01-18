@@ -5,7 +5,8 @@ import TopStatusBar from './dashboard/TopStatusBar';
 import SideMenu from './dashboard/SideMenu';
 import SystemFooter from './dashboard/SystemFooter';
 import Icons from '@/components/Icons';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import SubscriptionModal from './SubscriptionModal';
 
 import { useRouter, usePathname } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
@@ -38,6 +39,8 @@ export default function DashboardLayout({ children }) {
             }
         }
     }, [pathname, isOperationLocked, verified, loading, router, licenseStatus]);
+
+    const [isRenewModalOpen, setIsRenewModalOpen] = useState(false);
 
     if (loading) {
         return (
@@ -75,7 +78,10 @@ export default function DashboardLayout({ children }) {
                                     <p className="text-xs text-yellow-500/70">{t('some_features_locked')}</p>
                                 </div>
                             </div>
-                            <button className="px-4 py-2 bg-yellow-500 text-white text-xs font-bold rounded-lg hover:bg-yellow-600 transition-colors">
+                            <button
+                                onClick={() => setIsRenewModalOpen(true)}
+                                className="px-5 py-3 bg-amber-500 hover:bg-amber-600 text-white text-xs font-black rounded-xl transition-all shadow-lg shadow-amber-500/20 active:scale-95"
+                            >
                                 {t('contact_support')}
                             </button>
                         </div>
@@ -91,7 +97,10 @@ export default function DashboardLayout({ children }) {
                                     <p className="text-xs text-red-500/70">{t('data_is_saved')}</p>
                                 </div>
                             </div>
-                            <button className="px-4 py-2 bg-red-500 text-white text-xs font-bold rounded-lg hover:bg-red-600 transition-colors">
+                            <button
+                                onClick={() => setIsRenewModalOpen(true)}
+                                className="px-5 py-3 bg-rose-500 hover:bg-rose-600 text-white text-xs font-black rounded-xl transition-all shadow-lg shadow-rose-500/20 active:scale-95"
+                            >
                                 {t('renew_now')}
                             </button>
                         </div>
@@ -102,6 +111,12 @@ export default function DashboardLayout({ children }) {
 
             {/* System Footer */}
             <SystemFooter isOnline={isOnline} />
+
+            <SubscriptionModal
+                isOpen={isRenewModalOpen}
+                onClose={() => setIsRenewModalOpen(false)}
+                config={config}
+            />
         </div>
     );
 }

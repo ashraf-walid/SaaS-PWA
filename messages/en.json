@@ -606,6 +606,29 @@
       "loading": "Loading data..."
     }
   },
+  "Subscription": {
+    "modal_title": "Subscription Management",
+    "status": "Status",
+    "expires_on": "Expires on",
+    "days_remaining": "Days remaining",
+    "contact_admin": "Contact Administrator",
+    "whatsapp": "Chat on WhatsApp",
+    "call": "Call Now",
+    "apply_token": "Apply License Token",
+    "token_placeholder": "Paste your new license key here...",
+    "apply_btn": "Apply and Refresh",
+    "check_renewal": "Check Online for Renewal",
+    "check_btn": "Refresh License Status",
+    "no_renewal_found": "No approved renewal found for this device on the server.",
+    "invalid_token": "The provided license key is invalid or has expired.",
+    "renewal_success": "Subscription renewed successfully! Restarting...",
+    "sync_success": "Sync successful! System data has been updated from MongoDB.",
+    "sync_error": "Sync failed. Please check your internet connection.",
+    "restore_from_mongo": "Restore Data from Cloud (MongoDB)",
+    "restore_mongo_btn": "Restore Backup (Items/Sales)",
+    "restore_warning": "Warning: This will overwrite your local data with the latest cloud version. Are you sure?",
+    "important_note": "After renewal, click 'Sync' to restore your data if needed."
+  },
   "AddPurchase": {
     "title": "New Purchase Invoice",
     "description": "Record a new supplier invoice to restock and update supplier account",
@@ -1186,54 +1209,6 @@
         "ADJUSTMENT": "Adjustment",
         "RETURN": "Return"
       }
-    }
-  },
-  "AddPurchase": {
-    "title": "New Purchase Invoice",
-    "description": "Register a new purchase invoice and update stock levels",
-    "location_label": "Location",
-    "date_label": "Invoice Date",
-    "reference_number": "Reference #",
-    "supplier": {
-      "title": "Supplier Details",
-      "option_none": "Select a supplier..."
-    },
-    "items": {
-      "title": "Purchased Items",
-      "add_row": "Add Item",
-      "column_item": "Item",
-      "column_qty": "Qty",
-      "column_price": "Unit Price",
-      "column_total": "Total",
-      "search_placeholder": "Search for an item..."
-    },
-    "notes": {
-      "label": "Additional Notes",
-      "placeholder": "Enter any additional notes or terms for this invoice..."
-    },
-    "checkout": {
-      "estimated_status": "Status",
-      "subtotal": "Subtotal",
-      "discount": "Discount",
-      "tax": "Tax (VAT)",
-      "amount_paid": "Amount Paid",
-      "remaining_to_supplier": "Remaining Balance",
-      "submit": "Save Invoice",
-      "disclaimer": "Saving this invoice will automatically increase stock quantities in the selected warehouse and update supplier actions."
-    },
-    "status": {
-      "paid": "Paid",
-      "partial": "Partial",
-      "unpaid": "Unpaid"
-    },
-    "errors": {
-      "fetch_data": "Failed to load helper data",
-      "select_supplier": "Please select a supplier",
-      "items_min_error": "Add at least one item with valid quantity",
-      "save_failed": "Failed to save invoice",
-      "unexpected": "Unexpected error occurred",
-      "data_problem": "Please check the following errors",
-      "loading": "Processing..."
     }
   }
 }

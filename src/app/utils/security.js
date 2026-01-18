@@ -120,11 +120,17 @@ export function verifyLicenseLogic(config) {
         const expDate = new Date(payload.expiresAt);
         // Allow the license to work throughout the expiry day (UTC)
         expDate.setUTCHours(23, 59, 59, 999);
-
         if (expDate.getTime() < Date.now()) {
             console.warn('License Status: License expired (date check).');
             return 'EXPIRED';
         }
+    }
+
+    // 3. Clock Manipulation Check (Anti-Cheat)
+    // Detects if user moved system clock back to bypass expiration.
+    if (config.lastVerifiedTime && (Date.now() + 3600000) < config.lastVerifiedTime) {
+        console.error('Security Violation: System clock moved backward (Manipulation Detected).');
+        return 'TAMPERED';
     }
 
     return true;

@@ -5,6 +5,7 @@ import { useRouter } from "@/i18n/navigation";
 import { useTranslations, useLocale } from 'next-intl';
 import { validateEmail, validatePhone, validateName } from "@/app/utils/validation";
 import Icons from "@/components/Icons";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export default function InitializationPage() {
   const ct = useTranslations('Common');
@@ -223,12 +224,12 @@ export default function InitializationPage() {
 
   return (
     <div
-      className="min-h-screen w-full bg-[radial-gradient(ellipse_at_top,var(--tw-gradient-stops))] from-gray-900 via-[#0a0a0a] to-black text-white flex items-center justify-center p-4 sm:p-8"
+      className="min-h-screen w-full bg-background text-foreground flex items-center justify-center p-4 sm:p-8 transition-colors duration-500"
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
     >
       {/* Background Ambience */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] right-[20%] w-125 h-125 bg-primary/20 rounded-full blur-[120px] mix-blend-screen" />
+        <div className="absolute top-[-10%] right-[20%] w-125 h-125 bg-primary/10 rounded-full blur-[120px] mix-blend-screen" />
         <div className="absolute bottom-[-10%] left-[20%] w-100 h-100 bg-blue-600/10 rounded-full blur-[100px] mix-blend-screen" />
       </div>
 
@@ -236,10 +237,10 @@ export default function InitializationPage() {
         {/* Progress & Info Panel */}
         <div className={`lg:col-span-4 flex flex-col justify-between space-y-8 animate-fade-in ${locale === 'ar' ? 'order-1' : 'order-1'}`}>
           <div>
-            <h1 className="text-4xl font-bold tracking-tight mb-2 bg-linear-to-l from-white to-gray-400 bg-clip-text text-transparent">
+            <h1 className="text-4xl font-bold tracking-tight mb-2 bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text text-transparent">
               {t('welcome')}
             </h1>
-            <p className="text-gray-400 leading-relaxed text-lg">
+            <p className="text-muted-foreground leading-relaxed text-lg">
               {t('description')}
             </p>
           </div>
@@ -255,7 +256,7 @@ export default function InitializationPage() {
               locale={locale}
             />
             <div
-              className={`w-0.5 h-8 ${locale === 'ar' ? 'mr-6' : 'ml-6'} transition-colors duration-500 ${currentStep > 1 ? "bg-primary" : "bg-gray-800"
+              className={`w-0.5 h-8 ${locale === 'ar' ? 'mr-6' : 'ml-6'} transition-colors duration-500 ${currentStep > 1 ? "bg-primary" : "bg-border"
                 }`}
             />
             <StepIndicator
@@ -267,7 +268,7 @@ export default function InitializationPage() {
               locale={locale}
             />
             <div
-              className={`w-0.5 h-8 ${locale === 'ar' ? 'mr-6' : 'ml-6'} transition-colors duration-500 ${currentStep > 2 ? "bg-primary" : "bg-gray-800"
+              className={`w-0.5 h-8 ${locale === 'ar' ? 'mr-6' : 'ml-6'} transition-colors duration-500 ${currentStep > 2 ? "bg-primary" : "bg-border"
                 }`}
             />
             <StepIndicator
@@ -279,7 +280,7 @@ export default function InitializationPage() {
               locale={locale}
             />
             <div
-              className={`w-0.5 h-8 ${locale === 'ar' ? 'mr-6' : 'ml-6'} transition-colors duration-500 ${currentStep > 3 ? "bg-primary" : "bg-gray-800"
+              className={`w-0.5 h-8 ${locale === 'ar' ? 'mr-6' : 'ml-6'} transition-colors duration-500 ${currentStep > 3 ? "bg-primary" : "bg-border"
                 }`}
             />
             <StepIndicator
@@ -292,7 +293,7 @@ export default function InitializationPage() {
             />
           </div>
 
-          <div className="hidden lg:block text-xs text-gray-600">
+          <div className="hidden lg:block text-xs text-muted-foreground">
             <p>{t('footer_offline')}</p>
             <p className="mt-1">{t('footer_version')}</p>
           </div>
@@ -300,26 +301,27 @@ export default function InitializationPage() {
 
         {/* Form Panel */}
         <div className={`lg:col-span-8 ${locale === 'ar' ? 'order-2' : 'order-2'} relative`}>
-          {/* Restore Link */}
-          <div className={`absolute top-0 ${locale === 'ar' ? 'left-0' : 'right-0'} p-4 z-20`}>
+          {/* Header Actions */}
+          <div className={`absolute -top-2 w-full flex items-center justify-between p-4 z-20`}>
+            <ThemeToggle />
             <button
               onClick={() => setShowRestore(true)}
-              className="text-sm text-gray-400 hover:text-white transition-colors underline decoration-dotted underline-offset-4"
+              className="text-sm text-muted-foreground hover:text-primary transition-colors underline decoration-dotted underline-offset-4"
             >
               {t('already_have_account')}
             </button>
           </div>
 
-          <div className="glass-panel p-6 sm:p-10 rounded-2xl min-h-125 flex flex-col justify-between animate-fade-in delay-100">
+          <div className="bg-card border border-border p-6 sm:p-10 rounded-2xl min-h-125 flex flex-col justify-between animate-fade-in delay-100 shadow-xl">
             <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
-              <div className="mb-8 flex justify-between items-center border-b border-white/5 pb-4">
-                <h2 className="text-2xl font-bold text-white">
+              <div className="mb-8 flex justify-between items-center border-b border-border pb-4">
+                <h2 className="text-2xl font-bold text-foreground">
                   {currentStep === 1 && t('business_data_title')}
                   {currentStep === 2 && t('owner_info_title')}
                   {currentStep === 3 && t('plan_selection_title')}
                   {currentStep === 4 && t('review_data_title')}
                 </h2>
-                <span className="text-sm text-gray-500 font-medium whitespace-nowrap">
+                <span className="text-sm text-muted-foreground font-medium whitespace-nowrap">
                   {t('step_label', { current: currentStep })}
                 </span>
               </div>
@@ -348,7 +350,7 @@ export default function InitializationPage() {
                             type="text"
                             value={t('currency_egp_full')}
                             disabled
-                            className="input-field text-gray-400 bg-white/5 cursor-not-allowed"
+                            className="input-field text-muted-foreground bg-secondary/50 cursor-not-allowed border-border"
                           />
                         </div>
                       </div>
@@ -432,7 +434,7 @@ export default function InitializationPage() {
                       onClick={() => handlePlanSelect("trial")}
                     />
 
-                    <p className="text-sm text-gray-400 text-center mt-6 bg-yellow-500/10 border border-yellow-500/20 p-3 rounded-lg">
+                    <p className="text-sm text-muted-foreground text-center mt-6 bg-yellow-500/10 border border-yellow-500/20 p-3 rounded-lg">
                       <span className="block font-bold text-yellow-500 mb-1">
                         {t('important_note')}
                       </span>
@@ -444,55 +446,55 @@ export default function InitializationPage() {
                 {/* Step 4: Review */}
                 {currentStep === 4 && (
                   <div className="space-y-6 animate-fade-in">
-                    <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-3">
-                      <h3 className="text-lg font-bold text-primary border-b border-white/10 pb-2 mb-2">
+                    <div className="bg-secondary/20 p-4 rounded-xl border border-border space-y-3">
+                      <h3 className="text-lg font-bold text-primary border-b border-border pb-2 mb-2">
                         {t('business_info_section')}
                       </h3>
                       <div className="flex justify-between">
-                        <span className="text-gray-400">{t('business_name_label')}:</span>
+                        <span className="text-muted-foreground">{t('business_name_label')}:</span>
                         <span className="font-medium">
                           {formData.businessName}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-400">{t('currency_label')}:</span>
-                        <span className="font-medium">{t('currency_egp_full')}</span>
+                        <span className="text-muted-foreground">{t('currency_label')}:</span>
+                        <span className="font-medium text-foreground">{t('currency_egp_full')}</span>
                       </div>
                     </div>
 
-                    <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-3">
-                      <h3 className="text-lg font-bold text-primary border-b border-white/10 pb-2 mb-2">
+                    <div className="bg-secondary/20 p-4 rounded-xl border border-border space-y-3">
+                      <h3 className="text-lg font-bold text-primary border-b border-border pb-2 mb-2">
                         {t('owner_info_section')}
                       </h3>
                       <div className="flex justify-between">
-                        <span className="text-gray-400">{t('full_name_label')}:</span>
-                        <span className="font-medium">
+                        <span className="text-muted-foreground">{t('full_name_label')}:</span>
+                        <span className="font-medium text-foreground">
                           {formData.ownerName}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-400">
+                        <span className="text-muted-foreground">
                           {t('email_label')}:
                         </span>
-                        <span className="font-medium" dir="ltr">
+                        <span className="font-medium text-foreground" dir="ltr">
                           {formData.email}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-gray-400">{t('phone_label')}:</span>
-                        <span className="font-medium" dir="ltr">
+                        <span className="text-muted-foreground">{t('phone_label')}:</span>
+                        <span className="font-medium text-foreground" dir="ltr">
                           {formData.phone}
                         </span>
                       </div>
                     </div>
 
-                    <div className="bg-white/5 p-4 rounded-xl border border-white/10 space-y-3">
-                      <h3 className="text-lg font-bold text-primary border-b border-white/10 pb-2 mb-2">
+                    <div className="bg-secondary/20 p-4 rounded-xl border border-border space-y-3">
+                      <h3 className="text-lg font-bold text-primary border-b border-border pb-2 mb-2">
                         {t('plan_section')}
                       </h3>
                       <div className="flex justify-between">
-                        <span className="text-gray-400">{t('plan_section')}:</span>
-                        <span className="font-medium">
+                        <span className="text-muted-foreground">{t('plan_section')}:</span>
+                        <span className="font-medium text-foreground">
                           {formData.plan === "monthly" && t('plan_monthly')}
                           {formData.plan === "yearly" && t('plan_yearly')}
                           {formData.plan === "trial" && t('plan_trial')}
@@ -512,7 +514,7 @@ export default function InitializationPage() {
                               confirmed: e.target.checked,
                             }))
                           }
-                          className="peer h-5 w-5 cursor-pointer appearance-none rounded-md border border-blue-500/50 bg-white/5 checked:bg-blue-500 transition-all"
+                          className="peer h-5 w-5 cursor-pointer appearance-none rounded-md border border-blue-500/50 bg-secondary checked:bg-blue-500 transition-all"
                         />
                         <svg
                           className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white opacity-0 peer-checked:opacity-100 transition-opacity"
@@ -529,7 +531,7 @@ export default function InitializationPage() {
                       </div>
                       <label
                         htmlFor="confirm-checkbox"
-                        className="text-sm text-gray-300 cursor-pointer select-none"
+                        className="text-sm text-muted-foreground cursor-pointer select-none"
                       >
                         {t('confirm_statement')}
                       </label>
@@ -546,14 +548,14 @@ export default function InitializationPage() {
               )}
 
               {/* Navigation Buttons */}
-              <div className="mt-8 flex justify-between pt-6 border-t border-white/5">
+              <div className="mt-8 flex justify-between pt-6 border-t border-border">
                 <button
                   type="button"
                   onClick={prevStep}
                   disabled={currentStep === 1 || loading}
                   className={`px-6 py-2.5 rounded-lg text-base font-medium transition-colors ${currentStep === 1 || loading
-                    ? "text-gray-600 cursor-not-allowed"
-                    : "text-gray-300 hover:text-white hover:bg-white/5"
+                    ? "text-muted-foreground/50 cursor-not-allowed"
+                    : "text-muted-foreground hover:text-foreground hover:bg-secondary"
                     }`}
                 >
                   {t('back_btn')}
@@ -566,7 +568,7 @@ export default function InitializationPage() {
                     disabled={!isStepValid()}
                     className={`group flex items-center gap-2 px-8 py-2.5 rounded-lg text-base font-bold shadow-lg transition-all 
                       ${!isStepValid()
-                        ? "bg-gray-800 text-gray-500 cursor-not-allowed shadow-none"
+                        ? "bg-secondary text-muted-foreground cursor-not-allowed shadow-none"
                         : "bg-primary hover:bg-primary/90 text-white shadow-primary/25 active:scale-95"
                       }`}
                   >
@@ -586,9 +588,9 @@ export default function InitializationPage() {
                     type="submit"
                     disabled={!isStepValid() || loading}
                     className={`group flex items-center gap-2 px-8 py-2.5 rounded-lg text-base font-bold cursor-pointer shadow-lg transition-all
-                       ${!isStepValid() || loading
-                        ? "bg-gray-800 text-gray-500 cursor-not-allowed shadow-none"
-                        : "bg-white text-black hover:bg-gray-100 shadow-white/10 active:scale-95"
+                      ${!isStepValid() || loading
+                        ? "bg-secondary text-muted-foreground cursor-not-allowed shadow-none"
+                        : "bg-primary text-white hover:bg-primary/90 shadow-primary/20 active:scale-95"
                       }`}
                   >
                     {loading ? t('sending_btn') : t('finish_btn')}

@@ -23,34 +23,44 @@ export async function POST(req) {
             return NextResponse.json({ error: 'Device ID is required' }, { status: 400 });
         }
 
-        // Check for active license bound to this device
-        const license = await License.findOne({ boundDeviceId: deviceId }).lean();
-        console.log('License found:', license ? license._id : 'None');
+        // Check for active license bound to this device (Get the Latest one)
+        console.log(`[CheckStatus] Searching for LATEST license with boundDeviceId: "${deviceId}"`);
+        const license = await License.findOne({ boundDeviceId: deviceId })
+            .sort({ createdAt: -1 })
+            .lean();
 
-        if (license && license.status === 'active') {
-            // Check if expired
-            if (new Date(license.expiryDate) < new Date()) {
-                console.log('License expired');
-                await License.updateOne({ _id: license._id }, { status: 'expired' });
-                return NextResponse.json({ status: 'expired' });
+        if (license) {
+            console.log(`[CheckStatus] License found:`, {
+                id: license._id,
+                status: license.status,
+                expiry: license.expiryDate
+            });
+
+            if (license.status === 'active') { // Ensure case matches
+                const expiry = new Date(license.expiryDate);
+                const now = new Date();
+
+                if (expiry < now) {
+                    console.log('[CheckStatus] License found but expired');
+                    await License.updateOne({ _id: license._id }, { status: 'expired' });
+                    return NextResponse.json({ status: 'expired' });
+                }
+
+                console.log('[CheckStatus] License is VALID. Approving.');
+
+                const sub = await Subscription.findOne({ deviceId }).select('+restorePassword').lean();
+
+                return NextResponse.json({
+                    status: 'approved',
+                    licenseToken: license.token,
+                    restorePassword: sub?.restorePassword,
+                    serverTime: new Date().toISOString()
+                });
+            } else {
+                console.log(`[CheckStatus] License found but status is "${license.status}" (expected "active")`);
             }
-
-            console.log('License active');
-
-            // Debugging: Check why password might be missing
-            const sub = await Subscription.findOne({ deviceId }).select('+restorePassword').lean();
-            console.log('DEBUG CHECK-STATUS:', {
-                deviceId,
-                subFound: !!sub,
-                restorePassword: sub?.restorePassword
-            });
-
-            return NextResponse.json({
-                status: 'approved',
-                licenseToken: license.token,
-                restorePassword: sub?.restorePassword,
-                serverTime: new Date().toISOString()
-            });
+        } else {
+            console.log('[CheckStatus] No license document found for this deviceId.');
         }
 
         // If no active license, check subscription status
