@@ -13,7 +13,7 @@
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
     --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
+    --muted-foreground: 240 3.8% 1%;
     --accent: 240 4.8% 95.9%;
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 84.2% 60.2%;
@@ -78,7 +78,11 @@
 
 @layer utilities {
   .glass-panel {
-    @apply bg-background/60 dark:bg-black/40 backdrop-blur-xl border border-border/50 dark:border-white/10 shadow-xl dark:shadow-2xl transition-all duration-300;
+    @apply bg-background/60 dark:bg-black/40 backdrop-blur-xl border border-border dark:border-white/10 shadow-xl dark:shadow-2xl transition-all duration-300;
+  }
+
+  .content-card {
+    @apply bg-secondary/50 dark:bg-white/5 border border-border dark:border-white/10 shadow-sm dark:shadow-none transition-all duration-300;
   }
 
   .input-field {

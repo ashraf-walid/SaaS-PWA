@@ -120,7 +120,7 @@ export default function CustomersPage() {
                 </div>
 
                 {/* ② Control Bar */}
-                <div className="bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 p-5 rounded-xl">
+                <div className="content-card p-5 rounded-xl">
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                         {/* Search */}
                         <div className="md:col-span-2">
@@ -187,7 +187,7 @@ export default function CustomersPage() {
                 </div>
 
                 {/* ③ Customers Table */}
-                <div className="bg-secondary/20 dark:bg-white/5 border border-border/50 dark:border-white/10 rounded-xl overflow-hidden shadow-sm">
+                <div className="content-card rounded-xl overflow-hidden shadow-sm">
                     <div className="overflow-x-auto">
                         <table className="w-full">
                             <thead className="bg-secondary/50 dark:bg-black/40 border-b border-border dark:border-white/10">
@@ -318,7 +318,7 @@ export default function CustomersPage() {
                 {/* Summary Section */}
                 {!loading && customers.length > 0 && (
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <div className="bg-secondary/20 dark:bg-white/5 p-4 rounded-xl border border-border/10 flex items-center justify-between">
+                        <div className="content-card p-4 rounded-xl flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-muted-foreground mb-1">{t('summary.total_debt')}</p>
                                 <p className="text-xl font-bold text-red-600 dark:text-red-400">
@@ -329,7 +329,7 @@ export default function CustomersPage() {
                                 <Icons.TrendingDown className="w-5 h-5" />
                             </div>
                         </div>
-                        <div className="bg-secondary/20 dark:bg-white/5 p-4 rounded-xl border border-border/10 flex items-center justify-between">
+                        <div className="content-card p-4 rounded-xl flex items-center justify-between">
                             <div>
                                 <p className="text-xs text-muted-foreground mb-1">{t('summary.total_credit')}</p>
                                 <p className="text-xl font-bold text-green-600 dark:text-green-400">

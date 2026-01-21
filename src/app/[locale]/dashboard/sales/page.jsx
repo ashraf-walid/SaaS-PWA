@@ -60,8 +60,8 @@ export default function SalesPage() {
           <span className="text-muted-foreground font-bold">{t('loading_records')}</span>
         </div>
       ) : sales.length === 0 ? (
-        <div className="bg-secondary/20 dark:bg-white/5 p-20 rounded-4xl text-center border-dashed border-2 border-border/50 dark:border-white/5 animate-fade-in">
-          <div className="w-24 h-24 bg-secondary/30 dark:bg-white/5 rounded-full flex items-center justify-center mx-auto mb-8 shadow-inner">
+        <div className="content-card p-20 rounded-4xl text-center border-dashed border-2 animate-fade-in">
+          <div className="w-24 h-24 bg-secondary/60 dark:bg-white/5 rounded-full flex items-center justify-center mx-auto mb-8 shadow-inner">
             <Icons.Receipt className="w-10 h-10 text-muted-foreground" />
           </div>
           <h3 className="text-2xl font-black text-foreground mb-3">{t('no_sales')}</h3>
@@ -74,7 +74,7 @@ export default function SalesPage() {
           </Link>
         </div>
       ) : (
-        <div className="bg-secondary/20 dark:bg-white/5 rounded-4xl overflow-hidden border border-border/50 dark:border-white/5 shadow-2xl animate-fade-in overflow-x-auto">
+        <div className="content-card rounded-4xl overflow-hidden shadow-2xl animate-fade-in overflow-x-auto">
           <table className="w-full text-start border-collapse min-w-200">
             <thead className="bg-background dark:bg-white/5 text-[10px] font-black uppercase text-muted-foreground tracking-[0.2em]">
               <tr>
