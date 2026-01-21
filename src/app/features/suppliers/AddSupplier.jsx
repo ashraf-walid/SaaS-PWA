@@ -83,9 +83,9 @@ export default function AddSupplier() {
                     <div className="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center">
                         <Icons.Factory className="text-primary w-6 h-6" />
                     </div>
-                    <h1 className="text-3xl font-bold text-white">{t('title')}</h1>
+                    <h1 className="text-3xl font-bold text-foreground">{t('title')}</h1>
                 </div>
-                <p className={`text-gray-400 ${isRTL ? 'mr-13' : 'ml-13'}`}>{t('subtitle')}</p>
+                <p className={`text-muted-foreground ${isRTL ? 'mr-13' : 'ml-13'}`}>{t('subtitle')}</p>
             </div>
 
             {/* Error Display */}
@@ -107,8 +107,8 @@ export default function AddSupplier() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Basic Information */}
-                <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
-                    <h2 className="text-xl font-bold text-white flex items-center gap-2 border-b border-white/5 pb-4">
+                <div className="glass-panel p-6 rounded-2xl space-y-6">
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-2 border-b border-border/20 dark:border-white/5 pb-4">
                         <Icons.Building className="text-primary w-5 h-5" />
                         {t('sections.supplier_info')}
                     </h2>
@@ -126,7 +126,7 @@ export default function AddSupplier() {
                                     className={`input-field ${isRTL ? 'pr-10' : 'pl-10'}`}
                                     required
                                 />
-                                <Icons.User className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-gray-500`} />
+                                <Icons.User className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-muted-foreground`} />
                             </div>
                         </div>
 
@@ -141,7 +141,7 @@ export default function AddSupplier() {
                                     placeholder={t('form.company_placeholder')}
                                     className={`input-field ${isRTL ? 'pr-10' : 'pl-10'}`}
                                 />
-                                <Icons.Factory className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-gray-500 w-5 h-5`} />
+                                <Icons.Factory className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
                             </div>
                         </div>
 
@@ -188,8 +188,8 @@ export default function AddSupplier() {
                 </div>
 
                 {/* Financial Info */}
-                <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
-                    <h2 className="text-xl font-bold text-white flex items-center gap-2 border-b border-white/5 pb-4">
+                <div className="glass-panel p-6 rounded-2xl space-y-6">
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-2 border-b border-border/20 dark:border-white/5 pb-4">
                         <Icons.Wallet className="text-primary w-5 h-5" />
                         {t('sections.opening_balance')}
                     </h2>
@@ -209,7 +209,7 @@ export default function AddSupplier() {
                                     className="input-field text-right font-mono"
                                     dir="ltr"
                                 />
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">EGP</span>
+                                <span className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-muted-foreground text-sm`}>EGP</span>
                             </div>
                         </div>
 
@@ -221,10 +221,10 @@ export default function AddSupplier() {
                                 onChange={handleChange}
                                 className="input-field font-bold"
                             >
-                                <option value="DEBIT" className="bg-gray-900 text-red-400">{t('form.balance_type_debit')}</option>
-                                <option value="CREDIT" className="bg-gray-900 text-green-400">{t('form.balance_type_credit')}</option>
+                                <option value="DEBIT" className="bg-background dark:bg-gray-900 text-red-500 dark:text-red-400">{t('form.balance_type_debit')}</option>
+                                <option value="CREDIT" className="bg-background dark:bg-gray-900 text-green-500 dark:text-green-400">{t('form.balance_type_credit')}</option>
                             </select>
-                            <p className="text-xs text-gray-500 mt-2 px-1">
+                            <p className="text-xs text-muted-foreground mt-2 px-1">
                                 {formData.balanceType === 'DEBIT'
                                     ? t('form.balance_type_debit_hint')
                                     : t('form.balance_type_credit_hint')}
@@ -234,10 +234,10 @@ export default function AddSupplier() {
                 </div>
 
                 {/* Status Toggle */}
-                <div className="glass-panel p-6 rounded-2xl border border-white/10 flex items-center justify-between">
+                <div className="glass-panel p-6 rounded-2xl flex items-center justify-between">
                     <div>
-                        <h3 className="text-lg font-bold text-white">{t('form.status_title')}</h3>
-                        <p className="text-sm text-gray-400">{t('form.status_description')}</p>
+                        <h3 className="text-lg font-bold text-foreground">{t('form.status_title')}</h3>
+                        <p className="text-sm text-muted-foreground">{t('form.status_description')}</p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                         <input
@@ -247,7 +247,7 @@ export default function AddSupplier() {
                             onChange={handleChange}
                             className="sr-only peer"
                         />
-                        <div className={`w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg`}></div>
+                        <div className={`w-14 h-7 bg-muted dark:bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:border-border dark:after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg`}></div>
                     </label>
                 </div>
 
@@ -257,7 +257,7 @@ export default function AddSupplier() {
                         type="button"
                         onClick={handleCancel}
                         disabled={isSubmitting}
-                        className="px-8 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-colors font-bold disabled:opacity-50"
+                        className="px-8 py-3 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary/50 dark:hover:bg-white/5 transition-colors font-bold disabled:opacity-50"
                     >
                         {t('actions.cancel')}
                     </button>

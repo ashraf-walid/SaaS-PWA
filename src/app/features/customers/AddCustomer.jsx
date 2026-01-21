@@ -88,11 +88,11 @@ export default function AddCustomer() {
             <div className="mb-6">
                 <div className="flex items-center gap-3 mb-2">
                     <div className="w-10 h-10 bg-primary/20 rounded-lg flex items-center justify-center">
-                        <Icons.User className="text-primary" />
+                        <Icons.User className="text-primary w-6 h-6" />
                     </div>
-                    <h1 className="text-3xl font-bold text-white">{t('title')}</h1>
+                    <h1 className="text-3xl font-bold text-foreground">{t('title')}</h1>
                 </div>
-                <p className={`text-gray-400 ${isRTL ? 'mr-13' : 'ml-13'}`}>{t('description')}</p>
+                <p className={`text-muted-foreground ${isRTL ? 'mr-13' : 'ml-13'}`}>{t('description')}</p>
             </div>
 
             {/* Error Display */}
@@ -114,8 +114,8 @@ export default function AddCustomer() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Basic Information */}
-                <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
-                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <div className="glass-panel p-6 rounded-2xl space-y-6">
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-2 border-b border-border/20 dark:border-white/5 pb-4">
                         <span className="w-1 h-6 bg-primary rounded-full"></span>
                         {t('form.section_client')}
                     </h2>
@@ -133,7 +133,7 @@ export default function AddCustomer() {
                                     className={`input-field ${isRTL ? 'pr-10' : 'pl-10'}`}
                                     required
                                 />
-                                <Icons.User className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-500`} />
+                                <Icons.User className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-muted-foreground`} />
                             </div>
                         </div>
 
@@ -173,15 +173,15 @@ export default function AddCustomer() {
                                 value={formData.address}
                                 onChange={handleChange}
                                 placeholder={t('form.address_placeholder')}
-                                className="input-field min-h-[100px] py-3 resize-none"
+                                className="input-field min-h-25 py-3 resize-none"
                             />
                         </div>
                     </div>
                 </div>
 
                 {/* Financial Info */}
-                <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
-                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                <div className="glass-panel p-6 rounded-2xl space-y-6">
+                    <h2 className="text-xl font-bold text-foreground flex items-center gap-2 border-b border-border/20 dark:border-white/5 pb-4">
                         <span className="w-1 h-6 bg-primary rounded-full"></span>
                         {t('form.section_balance')}
                     </h2>
@@ -201,7 +201,7 @@ export default function AddCustomer() {
                                     className={`input-field ${isRTL ? 'text-right' : 'text-right'} font-mono`}
                                     dir="ltr"
                                 />
-                                <span className={`absolute ${isRTL ? 'left-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-400 text-sm`}>EGP</span>
+                                <span className={`absolute ${isRTL ? 'left-3' : 'left-3'} top-1/2 -translate-y-1/2 text-muted-foreground text-sm`}>EGP</span>
                             </div>
                         </div>
 
@@ -213,10 +213,10 @@ export default function AddCustomer() {
                                 onChange={handleChange}
                                 className="input-field font-bold"
                             >
-                                <option value="DEBIT" className="bg-gray-900 text-red-400">{t('form.balance_type_debit')}</option>
-                                <option value="CREDIT" className="bg-gray-900 text-green-400">{t('form.balance_type_credit')}</option>
+                                <option value="DEBIT" className="bg-background dark:bg-gray-900 text-red-500 dark:text-red-400">{t('form.balance_type_debit')}</option>
+                                <option value="CREDIT" className="bg-background dark:bg-gray-900 text-green-500 dark:text-green-400">{t('form.balance_type_credit')}</option>
                             </select>
-                            <p className="text-xs text-gray-500 mt-2 px-1">
+                            <p className="text-xs text-muted-foreground mt-2 px-1">
                                 {formData.balanceType === 'DEBIT'
                                     ? t('form.balance_type_debit_desc')
                                     : t('form.balance_type_credit_desc')}
@@ -226,10 +226,10 @@ export default function AddCustomer() {
                 </div>
 
                 {/* Status Toggle */}
-                <div className="glass-panel p-6 rounded-2xl border border-white/10 flex items-center justify-between">
+                <div className="glass-panel p-6 rounded-2xl flex items-center justify-between">
                     <div>
-                        <h3 className="text-lg font-bold text-white">{t('form.section_status')}</h3>
-                        <p className="text-sm text-gray-400">{t('form.status_desc')}</p>
+                        <h3 className="text-lg font-bold text-foreground">{t('form.section_status')}</h3>
+                        <p className="text-sm text-muted-foreground">{t('form.status_desc')}</p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                         <input
@@ -239,7 +239,7 @@ export default function AddCustomer() {
                             onChange={handleChange}
                             className="sr-only peer"
                         />
-                        <div className={`w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer ${isRTL ? 'peer-checked:after:-translate-x-full' : 'peer-checked:after:translate-x-full'} peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg`}></div>
+                        <div className={`w-14 h-7 bg-muted dark:bg-white/10 peer-focus:outline-none rounded-full peer ${isRTL ? 'peer-checked:after:-translate-x-full' : 'peer-checked:after:translate-x-full'} peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:border-border dark:after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg`}></div>
                     </label>
                 </div>
 
@@ -249,7 +249,7 @@ export default function AddCustomer() {
                         type="button"
                         onClick={handleCancel}
                         disabled={isSubmitting}
-                        className="px-8 py-3 rounded-xl text-gray-300 hover:text-white hover:bg-white/5 transition-colors font-bold disabled:opacity-50"
+                        className="px-8 py-3 rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary/50 dark:hover:bg-white/5 transition-colors font-bold disabled:opacity-50"
                     >
                         {t('actions.cancel')}
                     </button>

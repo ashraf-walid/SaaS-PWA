@@ -105,8 +105,8 @@ export default function EditCustomerPage({ params }) {
                             <Icons.Edit className="text-primary w-6 h-6" />
                         </div>
                         <div>
-                            <h1 className="text-3xl font-bold text-white">{t('title')}</h1>
-                            <p className="text-gray-400 mt-1">{t('subtitle')}</p>
+                            <h1 className="text-3xl font-bold text-foreground">{t('title')}</h1>
+                            <p className="text-muted-foreground mt-1">{t('subtitle')}</p>
                         </div>
                     </div>
                 </div>
@@ -131,7 +131,7 @@ export default function EditCustomerPage({ params }) {
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Basic Information */}
                     <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
-                        <h2 className="text-xl font-bold text-white flex items-center gap-2 border-b border-white/5 pb-4">
+                        <h2 className="text-xl font-bold text-foreground flex items-center gap-2 border-b border-border/20 dark:border-white/5 pb-4">
                             <Icons.User className="text-primary w-5 h-5" />
                             {t('section_basic')}
                         </h2>
@@ -148,7 +148,7 @@ export default function EditCustomerPage({ params }) {
                                         className={`input-field ${isRTL ? 'pr-10' : 'pl-10'}`}
                                         required
                                     />
-                                    <Icons.User className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-500`} />
+                                    <Icons.User className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground`} />
                                 </div>
                             </div>
 
@@ -163,7 +163,7 @@ export default function EditCustomerPage({ params }) {
                                         placeholder={t('form.phone_placeholder')}
                                         className={`input-field ${isRTL ? 'pr-10' : 'pl-10'}`}
                                     />
-                                    <Icons.Phone className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-500 size-4`} />
+                                    <Icons.Phone className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground size-4`} />
                                 </div>
                             </div>
 
@@ -179,7 +179,7 @@ export default function EditCustomerPage({ params }) {
                                         className={`input-field ${isRTL ? 'text-left pr-10' : 'text-left pl-10'}`}
                                         dir="ltr"
                                     />
-                                    <Icons.Email className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-gray-500 size-4`} />
+                                    <Icons.Email className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-muted-foreground size-4`} />
                                 </div>
                             </div>
 
@@ -198,7 +198,7 @@ export default function EditCustomerPage({ params }) {
 
                     {/* Financial Info */}
                     <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
-                        <h2 className="text-xl font-bold text-white flex items-center gap-2 border-b border-white/5 pb-4">
+                        <h2 className="text-xl font-bold text-foreground flex items-center gap-2 border-b border-border/20 dark:border-white/5 pb-4">
                             <Icons.Wallet className="text-primary w-5 h-5" />
                             {t('section_financial')}
                         </h2>
@@ -216,9 +216,9 @@ export default function EditCustomerPage({ params }) {
                                         step="1"
                                         min="0"
                                         className="input-field pl-16 text-left font-mono"
-                                        dir="ltr"
+                                        dir="rtl"
                                     />
-                                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">EGP</span>
+                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">EGP</span>
                                 </div>
                             </div>
 
@@ -238,10 +238,10 @@ export default function EditCustomerPage({ params }) {
                     </div>
 
                     {/* Status Toggle */}
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 flex items-center justify-between">
+                    <div className="glass-panel p-6 rounded-2xl border border-border/80 dark:border-white/10 flex items-center justify-between">
                         <div>
-                            <h3 className="text-lg font-bold text-white">{t('section_status')}</h3>
-                            <p className="text-sm text-gray-400">{t('form.status_desc')}</p>
+                            <h3 className="text-lg font-bold text-foreground">{t('section_status')}</h3>
+                            <p className="text-sm text-muted-foreground">{t('form.status_desc')}</p>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">
                             <input
@@ -251,7 +251,7 @@ export default function EditCustomerPage({ params }) {
                                 onChange={handleChange}
                                 className="sr-only peer"
                             />
-                            <div className={`w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer ${isRTL ? 'peer-checked:after:-translate-x-full' : 'peer-checked:after:translate-x-full'} peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg`}></div>
+                            <div className={`w-14 h-7 bg-muted dark:bg-white/10 peer-focus:outline-none rounded-full peer ${isRTL ? 'peer-checked:after:-translate-x-full' : 'peer-checked:after:translate-x-full'} peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:border-border dark:after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg`}></div>
                         </label>
                     </div>
 
@@ -277,7 +277,7 @@ export default function EditCustomerPage({ params }) {
                         <button
                             type="button"
                             onClick={() => router.push('/customers')}
-                            className="px-8 py-4 rounded-xl bg-white/5 text-gray-300 hover:text-white hover:bg-white/10 transition-all font-bold border border-white/5"
+                            className="px-8 py-4 rounded-xl bg-secondary/80 dark:bg-white/5 text-foreground hover:bg-secondary dark:hover:bg-white/10 transition-all font-bold border border-border/60 dark:border-white/5"
                         >
                             {t('actions.cancel')}
                         </button>

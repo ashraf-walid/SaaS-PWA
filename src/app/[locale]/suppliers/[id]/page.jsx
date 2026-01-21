@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, use } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
 import DashboardLayout from '@/app/components/DashboardLayout';
 import { getSupplierById } from '@/app/core/services/supplier.service';

@@ -13,7 +13,7 @@
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
     --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 1%;
+    --muted-foreground: 240 3.8% 46%;
     --accent: 240 4.8% 95.9%;
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 84.2% 60.2%;
@@ -78,15 +78,15 @@
 
 @layer utilities {
   .glass-panel {
-    @apply bg-background/60 dark:bg-black/40 backdrop-blur-xl border border-border dark:border-white/10 shadow-xl dark:shadow-2xl transition-all duration-300;
+    @apply bg-background/95 dark:bg-black/40 backdrop-blur-md border border-border/80 dark:border-white/10 shadow-lg dark:shadow-2xl transition-all duration-300;
   }
 
   .content-card {
-    @apply bg-secondary/50 dark:bg-white/5 border border-border dark:border-white/10 shadow-sm dark:shadow-none transition-all duration-300;
+    @apply bg-secondary/90 dark:bg-white/5 border border-border/70 dark:border-white/10 shadow-sm dark:shadow-none transition-all duration-300;
   }
 
   .input-field {
-    @apply w-full bg-secondary/50 dark:bg-white/5 border border-border/50 dark:border-white/10 rounded-lg px-4 py-3 text-foreground dark:text-white placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all duration-300;
+    @apply w-full bg-secondary/90 dark:bg-white/5 border border-border/60 dark:border-white/10 rounded-lg px-4 py-3 text-foreground dark:text-white placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all duration-300;
   }
 
   .label-text {
@@ -124,9 +124,17 @@
 }
 
 @keyframes loading-progress {
-  0% { transform: translateX(100%); }
-  50% { transform: translateX(0%); }
-  100% { transform: translateX(-100%); }
+  0% {
+    transform: translateX(100%);
+  }
+
+  50% {
+    transform: translateX(0%);
+  }
+
+  100% {
+    transform: translateX(-100%);
+  }
 }
 
 @keyframes scaleIn {
@@ -134,6 +142,7 @@
     opacity: 0;
     transform: scale(0.9);
   }
+
   to {
     opacity: 1;
     transform: scale(1);

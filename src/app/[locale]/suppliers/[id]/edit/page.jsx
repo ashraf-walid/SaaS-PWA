@@ -104,8 +104,8 @@ export default function EditSupplierPage({ params }) {
                             <Icons.Edit className="text-primary w-6 h-6" />
                         </div>
                         <div>
-                            <h1 className="text-3xl font-bold text-white">{t('title')}</h1>
-                            <p className="text-gray-400 mt-1">{t('subtitle')}</p>
+                            <h1 className="text-3xl font-bold text-foreground">{t('title')}</h1>
+                            <p className="text-muted-foreground mt-1">{t('subtitle')}</p>
                         </div>
                     </div>
                 </div>
@@ -119,8 +119,8 @@ export default function EditSupplierPage({ params }) {
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
-                        <h2 className="text-xl font-bold text-white flex items-center gap-2 border-b border-white/5 pb-4">
+                    <div className="glass-panel p-6 rounded-2xl space-y-6">
+                        <h2 className="text-xl font-bold text-foreground flex items-center gap-2 border-b border-border/20 dark:border-white/5 pb-4">
                             <Icons.Building className="text-primary w-5 h-5" />
                             {t('sections.basic_info')}
                         </h2>
@@ -143,13 +143,13 @@ export default function EditSupplierPage({ params }) {
                             </div>
                             <div className="md:col-span-2">
                                 <label className="label-text">{t('form.address_label')}</label>
-                                <textarea name="address" value={formData.address} onChange={handleChange} className="input-field min-h-[100px] py-3 resize-none" />
+                                <textarea name="address" value={formData.address} onChange={handleChange} className="input-field min-h-25 py-3 resize-none" />
                             </div>
                         </div>
                     </div>
 
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
-                        <h2 className="text-xl font-bold text-white flex items-center gap-2 border-b border-white/5 pb-4">
+                    <div className="glass-panel p-6 rounded-2xl space-y-6">
+                        <h2 className="text-xl font-bold text-foreground flex items-center gap-2 border-b border-border/20 dark:border-white/5 pb-4">
                             <Icons.Wallet className="text-primary w-5 h-5" />
                             {t('sections.opening_balance')}
                         </h2>
@@ -161,21 +161,21 @@ export default function EditSupplierPage({ params }) {
                             <div>
                                 <label className="label-text">{t('form.balance_type_label')}</label>
                                 <select name="balanceType" value={formData.balanceType} onChange={handleChange} className="input-field font-bold">
-                                    <option value="DEBIT" className="bg-gray-900 text-red-400">{t('form.balance_type_debit')}</option>
-                                    <option value="CREDIT" className="bg-gray-900 text-green-400">{t('form.balance_type_credit')}</option>
+                                    <option value="DEBIT" className="bg-background dark:bg-gray-900 text-red-500 dark:text-red-400">{t('form.balance_type_debit')}</option>
+                                    <option value="CREDIT" className="bg-background dark:bg-gray-900 text-green-500 dark:text-green-400">{t('form.balance_type_credit')}</option>
                                 </select>
                             </div>
                         </div>
                     </div>
 
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 flex items-center justify-between">
+                    <div className="glass-panel p-6 rounded-2xl flex items-center justify-between">
                         <div>
-                            <h3 className="text-lg font-bold text-white">{t('form.status_title')}</h3>
-                            <p className="text-sm text-gray-400">{t('form.status_description')}</p>
+                            <h3 className="text-lg font-bold text-foreground">{t('form.status_title')}</h3>
+                            <p className="text-sm text-muted-foreground">{t('form.status_description')}</p>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">
                             <input type="checkbox" name="isActive" checked={formData.isActive} onChange={handleChange} className="sr-only peer" />
-                            <div className={`w-14 h-7 bg-white/10 rounded-full peer peer-checked:after:-translate-x-full after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary`}></div>
+                            <div className={`w-14 h-7 bg-muted dark:bg-white/10 rounded-full peer peer-checked:after:-translate-x-full after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:border-border dark:after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary`}></div>
                         </label>
                     </div>
 
@@ -193,7 +193,7 @@ export default function EditSupplierPage({ params }) {
                                 </>
                             )}
                         </button>
-                        <button type="button" onClick={() => router.push('/suppliers')} className="px-8 py-4 rounded-xl bg-white/5 text-gray-300 hover:text-white font-bold border border-white/5">
+                        <button type="button" onClick={() => router.push('/suppliers')} className="px-8 py-4 rounded-xl bg-secondary/80 dark:bg-white/5 text-foreground dark:text-white font-bold border border-border/60 dark:border-white/5 shadow-sm hover:bg-secondary dark:hover:bg-white/10 transition-all">
                             {t('actions.cancel')}
                         </button>
                     </div>

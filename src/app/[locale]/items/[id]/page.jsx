@@ -36,8 +36,8 @@ export default function ItemDetailsPage({ params }) {
         loadItemData();
     }, [id]);
 
-    if (loading) return <DashboardLayout><p className="text-white">{t('loading')}</p></DashboardLayout>;
-    if (!item) return <DashboardLayout><p className="text-white">{t('not_found')}</p></DashboardLayout>;
+    if (loading) return <DashboardLayout><p className="text-foreground">{t('loading')}</p></DashboardLayout>;
+    if (!item) return <DashboardLayout><p className="text-foreground">{t('not_found')}</p></DashboardLayout>;
 
     const getMovementTypeLabel = (type) => {
         const types = {
@@ -54,28 +54,28 @@ export default function ItemDetailsPage({ params }) {
         <DashboardLayout>
             <div className="space-y-8" dir={isRTL ? 'rtl' : 'ltr'}>
                 {/* Back Button */}
-                <button onClick={() => router.back()} className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors">
+                <button onClick={() => router.back()} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
                     {isRTL ? <Icons.ArrowRight className="w-5 h-5" /> : <Icons.ArrowLeft className="w-5 h-5" />}
                     {t('back_to_items')}
                 </button>
 
                 {/* Header Information */}
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-white/5 border border-white/10 p-8 rounded-3xl">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 p-8 rounded-3xl">
                     <div className="flex items-center gap-6">
                         <div className="w-20 h-20 bg-primary/20 rounded-2xl flex items-center justify-center text-primary">
                             <Icons.Package className="w-10 h-10" />
                         </div>
                         <div>
-                            <h1 className="text-4xl font-bold text-white mb-2">{item.name}</h1>
+                            <h1 className="text-4xl font-bold text-foreground mb-2">{item.name}</h1>
                             <div className="flex gap-4">
-                                <span className="text-gray-400 font-mono">SKU: {item.sku}</span>
+                                <span className="text-muted-foreground font-mono">SKU: {item.sku}</span>
                                 <span className="text-primary font-bold">● {item.unit}</span>
                             </div>
                         </div>
                     </div>
                     <div className={`text-left w-full md:w-auto ${isRTL ? 'md:text-left' : 'md:text-right'}`}>
-                        <p className={`text-sm text-gray-500 mb-1 ${isRTL ? 'text-left' : 'text-right'}`}>{t('total_stock')}</p>
-                        <p className={`text-5xl font-black text-white ${isRTL ? 'text-left' : 'text-right'}`}>
+                        <p className={`text-sm text-muted-foreground mb-1 ${isRTL ? 'text-left' : 'text-right'}`}>{t('total_stock')}</p>
+                        <p className={`text-5xl font-black text-foreground ${isRTL ? 'text-left' : 'text-right'}`}>
                             {stocks.reduce((acc, s) => acc + (parseFloat(s.quantity) || 0), 0)}
                         </p>
                     </div>
@@ -84,16 +84,16 @@ export default function ItemDetailsPage({ params }) {
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {/* Left: Stock per Location */}
                     <div className="lg:col-span-1 space-y-6">
-                        <div className="bg-white/5 border border-white/10 p-6 rounded-2xl">
-                            <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                        <div className="bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 p-6 rounded-2xl">
+                            <h3 className="text-lg font-bold text-foreground mb-6 flex items-center gap-2">
                                 <Icons.MapPin className="w-5 h-5 text-primary" />
                                 {t('warehouse_availability')}
                             </h3>
                             <div className="space-y-4">
                                 {stocks.map(stock => (
-                                    <div key={stock.locationId} className="flex justify-between items-center p-4 bg-black/20 rounded-xl border border-white/5">
-                                        <span className="text-gray-300">{stock.locationName}</span>
-                                        <span className="text-xl font-bold text-white">{stock.quantity}</span>
+                                    <div key={stock.locationId} className="flex justify-between items-center p-4 bg-background/50 dark:bg-black/20 rounded-xl border border-border/20 dark:border-white/5">
+                                        <span className="text-foreground/80">{stock.locationName}</span>
+                                        <span className="text-xl font-bold text-foreground">{stock.quantity}</span>
                                     </div>
                                 ))}
                             </div>
@@ -101,15 +101,15 @@ export default function ItemDetailsPage({ params }) {
 
                         {/* Prices Side Info */}
                         <div className="bg-linear-to-br from-primary/10 to-transparent border border-primary/20 p-6 rounded-2xl">
-                            <h3 className="text-lg font-bold text-white mb-4">{t('pricing_details')}</h3>
+                            <h3 className="text-lg font-bold text-foreground mb-4">{t('pricing_details')}</h3>
                             <div className="space-y-4">
                                 <div className="flex justify-between">
-                                    <span className="text-gray-400">{t('cost_price_avg')}</span>
-                                    <span className="text-white font-bold">{item.stocks?.[0]?.costPrice || 0} EGP</span>
+                                    <span className="text-muted-foreground">{t('cost_price_avg')}</span>
+                                    <span className="text-foreground font-bold">{item.stocks?.[0]?.costPrice || 0} EGP</span>
                                 </div>
-                                <div className="flex justify-between border-t border-white/5 pt-4">
-                                    <span className="text-gray-400">{t('sell_price')}</span>
-                                    <span className="text-white font-bold text-xl">{item.sellPrice || 0} EGP</span>
+                                <div className="flex justify-between border-t border-border/30 dark:border-white/5 pt-4">
+                                    <span className="text-muted-foreground">{t('sell_price')}</span>
+                                    <span className="text-foreground font-bold text-xl">{item.sellPrice || 0} EGP</span>
                                 </div>
                             </div>
                         </div>
@@ -117,17 +117,17 @@ export default function ItemDetailsPage({ params }) {
 
                     {/* Right: Movement Ledger */}
                     <div className="lg:col-span-2">
-                        <div className="bg-white/5 border border-white/10 rounded-2xl overflow-hidden">
-                            <div className="p-6 border-b border-white/10 flex justify-between items-center bg-black/40">
-                                <h3 className="text-xl font-bold text-white flex items-center gap-2">
+                        <div className="bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 rounded-2xl overflow-hidden">
+                            <div className="p-6 border-b border-border/50 dark:border-white/10 flex justify-between items-center bg-secondary/80 dark:bg-black/40">
+                                <h3 className="text-xl font-bold text-foreground flex items-center gap-2">
                                     <Icons.Clock className="w-5 h-5 text-primary" />
                                     {t('ledger.title')}
                                 </h3>
-                                <span className="text-xs text-gray-500 uppercase tracking-widest font-bold hidden sm:inline-block">{t('ledger.subtitle')}</span>
+                                <span className="text-xs text-muted-foreground uppercase tracking-widest font-bold hidden sm:inline-block">{t('ledger.subtitle')}</span>
                             </div>
                             <div className="max-h-150 overflow-y-auto">
                                 <table className={`w-full ${isRTL ? 'text-right' : 'text-left'}`}>
-                                    <thead className="text-xs text-gray-400 sticky top-0 bg-gray-900 border-b border-white/5">
+                                    <thead className="text-xs text-muted-foreground sticky top-0 bg-secondary dark:bg-gray-900 border-b border-border/50 dark:border-white/5">
                                         <tr>
                                             <th className="px-6 py-4">{t('ledger.date')}</th>
                                             <th className="px-6 py-4">{t('ledger.type')}</th>
@@ -135,28 +135,28 @@ export default function ItemDetailsPage({ params }) {
                                             <th className={`px-6 py-4 ${isRTL ? 'text-left' : 'text-right'}`}>{t('ledger.quantity')}</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-white/5">
+                                    <tbody className="divide-y divide-border/50 dark:divide-white/5">
                                         {movements.map(move => (
-                                            <tr key={move.id} className="hover:bg-white/5 transition-colors">
-                                                <td className="px-6 py-4 text-xs text-gray-400 font-mono" dir="ltr">
+                                            <tr key={move.id} className="hover:bg-secondary/40 dark:hover:bg-white/5 transition-colors">
+                                                <td className="px-6 py-4 text-xs text-muted-foreground font-mono" dir="ltr">
                                                     {new Date(move.createdAt).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')}
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <span className={`px-2 py-1 rounded text-xs font-bold ${move.type === 'SALE' ? 'bg-red-500/10 text-red-400' :
                                                         move.type === 'PURCHASE' ? 'bg-green-500/10 text-green-400' :
                                                             move.type === 'TRANSFER' ? 'bg-blue-500/10 text-blue-400' :
-                                                                'bg-gray-500/10 text-gray-400'
+                                                                'bg-muted text-muted-foreground font-medium'
                                                         }`}>
                                                         {getMovementTypeLabel(move.type)}
                                                     </span>
                                                 </td>
-                                                <td className="px-6 py-4 text-sm text-gray-300">
+                                                <td className="px-6 py-4 text-sm text-foreground/90">
                                                     <div className="flex items-center gap-2">
                                                         <span>{move.fromLocationId ? stocks.find(s => s.locationId === move.fromLocationId)?.locationName || t('ledger.warehouse') : '---'}</span>
-                                                        {isRTL ? <Icons.ArrowLeft className="w-3 h-3 text-gray-600" /> : <Icons.ArrowRight className="w-3 h-3 text-gray-600" />}
+                                                        {isRTL ? <Icons.ArrowLeft className="w-3 h-3 text-muted-foreground/30" /> : <Icons.ArrowRight className="w-3 h-3 text-muted-foreground/30" />}
                                                         <span>{move.toLocationId ? stocks.find(s => s.locationId === move.toLocationId)?.locationName || t('ledger.warehouse') : '---'}</span>
                                                     </div>
-                                                    <p className="text-[10px] text-gray-500 mt-1">{move.description}</p>
+                                                    <p className="text-[10px] text-muted-foreground mt-1">{move.description}</p>
                                                 </td>
                                                 <td className={`px-6 py-4 font-bold ${isRTL ? 'text-left' : 'text-right'} ${move.type === 'SALE' ? 'text-red-400' : 'text-green-400'}`} dir="ltr">
                                                     {move.type === 'SALE' ? '-' : '+'}{move.quantity}
@@ -165,7 +165,7 @@ export default function ItemDetailsPage({ params }) {
                                         ))}
                                         {movements.length === 0 && (
                                             <tr>
-                                                <td colSpan="4" className="px-6 py-20 text-center text-gray-600 italic">{t('ledger.no_movements')}</td>
+                                                <td colSpan="4" className="px-6 py-20 text-center text-muted-foreground italic">{t('ledger.no_movements')}</td>
                                             </tr>
                                         )}
                                     </tbody>

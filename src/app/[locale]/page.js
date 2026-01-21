@@ -6,6 +6,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { validateEmail, validatePhone, validateName } from "@/app/utils/validation";
 import Icons from "@/components/Icons";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import LanguageToggle from "@/components/LanguageToggle";
 
 export default function InitializationPage() {
   const ct = useTranslations('Common');
@@ -302,8 +303,11 @@ export default function InitializationPage() {
         {/* Form Panel */}
         <div className={`lg:col-span-8 ${locale === 'ar' ? 'order-2' : 'order-2'} relative`}>
           {/* Header Actions */}
-          <div className={`absolute -top-2 w-full flex items-center justify-between p-4 z-20`}>
-            <ThemeToggle />
+          <div className={`absolute -top-2 w-full flex items-center justify-between p-4 z-20 `}>
+            <div className="flex items-center gap-3">
+              <ThemeToggle />
+              <LanguageToggle />
+            </div>
             <button
               onClick={() => setShowRestore(true)}
               className="text-sm text-muted-foreground hover:text-primary transition-colors underline decoration-dotted underline-offset-4"
@@ -312,7 +316,7 @@ export default function InitializationPage() {
             </button>
           </div>
 
-          <div className="bg-card border border-border p-6 sm:p-10 rounded-2xl min-h-125 flex flex-col justify-between animate-fade-in delay-100 shadow-xl">
+          <div className="bg-card border border-border p-6 sm:p-10 sm:pt-14 rounded-2xl min-h-125 flex flex-col justify-between animate-fade-in delay-100 shadow-xl">
             <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
               <div className="mb-8 flex justify-between items-center border-b border-border pb-4">
                 <h2 className="text-2xl font-bold text-foreground">

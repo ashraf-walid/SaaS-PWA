@@ -198,11 +198,11 @@ export default function EditItemPage({ params }) {
                 {/* Header */}
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-3xl font-bold text-white flex items-center gap-3">
+                        <h1 className="text-3xl font-bold text-foreground flex items-center gap-3">
                             <Icons.Edit className="w-8 h-8 text-primary" />
                             {t('title')}
                         </h1>
-                        <p className="text-gray-400 mt-1">{t('subtitle')}</p>
+                        <p className="text-muted-foreground mt-1">{t('subtitle')}</p>
                     </div>
                     <div className="flex gap-2">
                         <button
@@ -215,7 +215,7 @@ export default function EditItemPage({ params }) {
                         </button>
                         <button
                             onClick={() => router.back()}
-                            className="p-2 hover:bg-white/5 rounded-full text-gray-400 hover:text-white transition-colors"
+                            className="p-2 hover:bg-muted dark:hover:bg-white/5 rounded-full text-muted-foreground hover:text-foreground transition-colors"
                         >
                             <Icons.X className="w-6 h-6" />
                         </button>
@@ -239,38 +239,38 @@ export default function EditItemPage({ params }) {
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Main Info Section */}
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
-                        <h2 className="text-xl font-bold text-white border-b border-white/5 pb-4">{t('sections.basic_info')}</h2>
+                    <div className="glass-panel p-6 rounded-2xl space-y-6">
+                        <h2 className="text-xl font-bold text-foreground border-b border-border/20 dark:border-white/5 pb-4">{t('sections.basic_info')}</h2>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.name_label')}</label>
+                                <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.name_label')}</label>
                                 <input
                                     type="text"
                                     name="name"
                                     value={formData.name}
                                     onChange={handleChange}
                                     placeholder={t('form.name_placeholder')}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                                    className="input-field"
                                     required
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.sku_label')}</label>
+                                <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.sku_label')}</label>
                                 <input
                                     type="text"
                                     name="sku"
                                     value={formData.sku}
                                     onChange={handleChange}
                                     placeholder={t('form.sku_placeholder')}
-                                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono"
+                                    className="input-field font-mono"
                                     required
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.category_label')}</label>
+                                <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.category_label')}</label>
                                 <div className="relative group">
                                     <input
                                         list="categories-list"
@@ -278,7 +278,7 @@ export default function EditItemPage({ params }) {
                                         value={categoryName}
                                         onChange={(e) => setCategoryName(e.target.value)}
                                         placeholder={t('form.category_placeholder')}
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                                        className="input-field"
                                         required
                                     />
                                     <datalist id="categories-list">
@@ -290,49 +290,49 @@ export default function EditItemPage({ params }) {
                             </div>
 
                             <div className="space-y-2">
-                                <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.unit_label')}</label>
+                                <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.unit_label')}</label>
                                 <select
                                     name="unit"
                                     value={formData.unit}
                                     onChange={handleChange}
-                                    className="w-full bg-gray-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all appearance-none"
+                                    className="input-field appearance-none"
                                     required
                                 >
-                                    <option value="pcs">{t('form.unit_pcs')}</option>
-                                    <option value="kg">{t('form.unit_kg')}</option>
-                                    <option value="carton">{t('form.unit_carton')}</option>
-                                    <option value="meter">{t('form.unit_meter')}</option>
-                                    <option value="can">{t('form.unit_can')}</option>
-                                    <option value="liter">{t('form.unit_liter')}</option>
-                                    <option value="both">{t('form.unit_both')}</option>
+                                    <option value="pcs" className="bg-background dark:bg-gray-900">{t('form.unit_pcs')}</option>
+                                    <option value="kg" className="bg-background dark:bg-gray-900">{t('form.unit_kg')}</option>
+                                    <option value="carton" className="bg-background dark:bg-gray-900">{t('form.unit_carton')}</option>
+                                    <option value="meter" className="bg-background dark:bg-gray-900">{t('form.unit_meter')}</option>
+                                    <option value="can" className="bg-background dark:bg-gray-900">{t('form.unit_can')}</option>
+                                    <option value="liter" className="bg-background dark:bg-gray-900">{t('form.unit_liter')}</option>
+                                    <option value="both" className="bg-background dark:bg-gray-900">{t('form.unit_both')}</option>
                                 </select>
                             </div>
                         </div>
 
                         <div className="space-y-2">
-                            <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.description_label')}</label>
+                            <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.description_label')}</label>
                             <textarea
                                 name="description"
                                 value={formData.description || ''}
                                 onChange={handleChange}
                                 rows="3"
                                 placeholder={t('form.description_placeholder')}
-                                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all resize-none"
+                                className="input-field min-h-25 resize-none"
                             />
                         </div>
                     </div>
 
                     {/* Pricing & Stock Section */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
-                            <h2 className="text-xl font-bold text-white border-b border-white/5 pb-4 flex items-center gap-2">
-                                <Icons.CreditCard className="w-5 h-5 text-green-400" />
+                        <div className="glass-panel p-6 rounded-2xl space-y-6">
+                            <h2 className="text-xl font-bold text-foreground border-b border-border/20 dark:border-white/5 pb-4 flex items-center gap-2">
+                                <Icons.CreditCard className="w-5 h-5 text-green-500 dark:text-green-400" />
                                 {t('sections.pricing')}
                             </h2>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.cost_price_label')}</label>
+                                    <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.cost_price_label')}</label>
                                     <input
                                         type="number"
                                         name="costPrice"
@@ -340,11 +340,11 @@ export default function EditItemPage({ params }) {
                                         onChange={handleChange}
                                         min="0"
                                         step="1"
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-green-500/50 outline-none transition-all font-mono"
+                                        className="input-field font-mono"
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.sell_price_label')}</label>
+                                    <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.sell_price_label')}</label>
                                     <input
                                         type="number"
                                         name="sellPrice"
@@ -352,54 +352,54 @@ export default function EditItemPage({ params }) {
                                         onChange={handleChange}
                                         min="0"
                                         step="1"
-                                        className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-green-500/50 outline-none transition-all font-mono"
+                                        className="input-field font-mono"
                                     />
                                 </div>
                             </div>
                         </div>
 
-                        <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-6">
-                            <h2 className="text-xl font-bold text-white border-b border-white/5 pb-4 flex items-center gap-2">
-                                <Icons.Package className="w-5 h-5 text-blue-400" />
+                        <div className="glass-panel p-6 rounded-2xl space-y-6">
+                            <h2 className="text-xl font-bold text-foreground border-b border-border/20 dark:border-white/5 pb-4 flex items-center gap-2">
+                                <Icons.Package className="w-5 h-5 text-primary" />
                                 {t('sections.inventory')}
                             </h2>
 
                             <div className="space-y-4">
                                 <div className="space-y-2">
-                                    <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.location_label')}</label>
+                                    <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.location_label')}</label>
                                     <select
                                         value={selectedLocationId}
                                         onChange={(e) => setSelectedLocationId(e.target.value)}
-                                        className="w-full bg-gray-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-primary outline-none appearance-none"
+                                        className="input-field appearance-none"
                                         required
                                     >
                                         {locations.map(loc => (
-                                            <option key={loc.id} value={loc.id}>{loc.name}</option>
+                                            <option key={loc.id} value={loc.id} className="bg-background dark:bg-gray-900">{loc.name}</option>
                                         ))}
                                     </select>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-4">
                                     <div className="space-y-2">
-                                        <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.quantity_label')}</label>
+                                        <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.quantity_label')}</label>
                                         <input
                                             type="number"
                                             name="quantity"
                                             value={formData.quantity}
                                             onChange={handleChange}
                                             min="0"
-                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-blue-500/50 outline-none transition-all font-mono"
+                                            className="input-field font-mono"
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <label className={`text-sm font-medium text-gray-400 ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.min_quantity_label')}</label>
+                                        <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.min_quantity_label')}</label>
                                         <input
                                             type="number"
                                             name="minQuantity"
                                             value={formData.minQuantity}
                                             onChange={handleChange}
                                             min="0"
-                                            className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:border-blue-500/50 outline-none transition-all font-mono"
+                                            className="input-field font-mono"
                                         />
                                     </div>
                                 </div>
@@ -408,10 +408,10 @@ export default function EditItemPage({ params }) {
                     </div>
 
                     {/* Status Toggle */}
-                    <div className="glass-panel p-6 rounded-2xl border border-white/10 flex items-center justify-between">
+                    <div className="glass-panel p-6 rounded-2xl flex items-center justify-between">
                         <div>
-                            <h3 className="text-lg font-bold text-white">{t('form.status_title')}</h3>
-                            <p className="text-sm text-gray-400">{t('form.status_description')}</p>
+                            <h3 className="text-lg font-bold text-foreground">{t('form.status_title')}</h3>
+                            <p className="text-sm text-muted-foreground">{t('form.status_description')}</p>
                         </div>
                         <label className="relative inline-flex items-center cursor-pointer">
                             <input
@@ -421,7 +421,7 @@ export default function EditItemPage({ params }) {
                                 checked={formData.isActive}
                                 onChange={handleChange}
                             />
-                            <div className={`w-14 h-7 bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg`}></div>
+                            <div className={`w-14 h-7 bg-muted dark:bg-white/10 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 ${isRTL ? 'after:right-0.5' : 'after:left-0.5'} after:bg-white after:border-border dark:after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-primary shadow-lg`}></div>
                         </label>
                     </div>
 
@@ -444,7 +444,7 @@ export default function EditItemPage({ params }) {
                         <button
                             type="button"
                             onClick={() => router.push('/items')}
-                            className="px-8 bg-white/5 hover:bg-white/10 text-white font-bold py-4 rounded-xl transition-all border border-white/10"
+                            className="px-8 bg-secondary/80 dark:bg-white/5 hover:bg-secondary dark:hover:bg-white/10 text-foreground dark:text-white font-bold py-4 rounded-xl transition-all border border-border/60 dark:border-white/10"
                         >
                             {t('actions.cancel')}
                         </button>

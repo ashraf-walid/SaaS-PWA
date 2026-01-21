@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
 import { addItem } from "@/app/core/services/item.service";
 import { getCategories, getOrCreateCategoryByName } from "@/app/core/services/category.service";
