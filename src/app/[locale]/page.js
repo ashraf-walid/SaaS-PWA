@@ -19,6 +19,7 @@ export default function InitializationPage() {
   const [preloading, setPreloading] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [error, setError] = useState("");
+  const [cachingComplete, setCachingComplete] = useState(false);
 
   // Listen for PWA installation prompt
   useEffect(() => {
@@ -46,7 +47,7 @@ export default function InitializationPage() {
 
   // Centralized redirection logic
   useEffect(() => {
-    if (!preloading) return;
+    if (!preloading || !cachingComplete) return;
 
     // If no prompt, redirect faster. If prompt exists, give user time to see it.
     const delay = deferredPrompt ? 8000 : 2000;
@@ -60,7 +61,9 @@ export default function InitializationPage() {
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [preloading, deferredPrompt, router]);
+  }, [preloading, deferredPrompt, router, cachingComplete]);
+
+
 
   // Check for existing session on mount
   useEffect(() => {
@@ -78,7 +81,8 @@ export default function InitializationPage() {
               // Trigger Pre-caching with UI feedback
               setPreloading(true);
               const { triggerPrecaching } = await import("@/app/utils/precache");
-              await triggerPrecaching();
+              await triggerPrecaching(router, locale);
+              setCachingComplete(true);
             } else {
               router.replace("/waiting-approval");
             }
@@ -191,7 +195,8 @@ export default function InitializationPage() {
           // Precache and Feedback
           setPreloading(true);
           const { triggerPrecaching } = await import("@/app/utils/precache");
-          await triggerPrecaching();
+          await triggerPrecaching(router, locale);
+          setCachingComplete(true);
           return;
         }
 
@@ -613,18 +618,18 @@ export default function InitializationPage() {
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
           dir={locale === 'ar' ? 'rtl' : 'ltr'}
         >
-          <div className="glass-panel w-full max-w-md p-8 rounded-2xl border border-white/10 shadow-2xl relative">
+          <div className="glass-panel w-full max-w-md p-8 rounded-2xl border border-border/50 dark:border-white/10 shadow-2xl relative">
             <button
               onClick={() => setShowRestore(false)}
-              className={`absolute top-4 ${locale === 'ar' ? 'left-4' : 'right-4'} text-gray-400 hover:text-white`}
+              className={`absolute top-4 ${locale === 'ar' ? 'left-4' : 'right-4'} text-muted-foreground hover:text-foreground`}
             >
               <Icons.X />
             </button>
 
-            <h2 className="text-2xl font-bold text-white mb-2 text-center">
+            <h2 className="text-2xl font-bold text-foreground mb-2 text-center">
               {t('restore_modal_title')}
             </h2>
-            <p className="text-gray-400 text-center mb-6 text-sm">
+            <p className="text-muted-foreground text-center mb-6 text-sm">
               {t('restore_modal_desc')}
             </p>
 
@@ -649,7 +654,7 @@ export default function InitializationPage() {
                 <label className="label-text">{t('phone_label')}</label>
                 <input
                   type="tel"
-                  placeholder="01000000000"
+                  placeholder="01234567890"
                   className={`input-field ${locale === 'ar' ? 'text-right' : 'text-left'}`}
                   dir="ltr"
                   value={restoreData.phone}
@@ -680,7 +685,7 @@ export default function InitializationPage() {
               </div>
 
               {error && (
-                <p className="text-red-400 text-sm text-center">{error}</p>
+                <p className="text-destructive text-sm text-center">{error}</p>
               )}
 
               <button
@@ -722,7 +727,8 @@ export default function InitializationPage() {
                       setPreloading(true);
                       setShowRestore(false);
                       const { triggerPrecaching } = await import("@/app/utils/precache");
-                      await triggerPrecaching();
+                      await triggerPrecaching(router, locale);
+                      setCachingComplete(true);
                     } else {
                       if (!response.ok) throw new Error(result.message);
                       setError(t('restore_not_found'));
@@ -819,13 +825,13 @@ function StepIndicator({ step, current, icon: Icon, title, subtitle, locale }) {
           ? "bg-primary border-primary text-white shadow-primary/20 scale-110"
           : isActive
             ? "bg-primary/10 border-primary text-primary shadow-primary/10 scale-110"
-            : "bg-white/5 border-white/10 text-gray-500"
+            : "bg-secondary/50 border-border text-muted-foreground"
           }`}
       >
         {isCompleted ? <Icons.Check className="w-6 h-6" /> : <Icon className="w-6 h-6" />}
       </div>
       <div className="hidden sm:block">
-        <p className={`text-sm font-bold tracking-tight ${isActive ? "text-primary" : "text-gray-300"}`}>
+        <p className={`text-sm font-bold tracking-tight ${isActive ? "text-primary" : "text-muted-foreground"}`}>
           {title}
         </p>
         <p className="text-xs text-gray-600 font-medium">{subtitle}</p>
@@ -841,7 +847,7 @@ function PlanCard({ id, title, price, period, badge, selected, onClick }) {
       onClick={onClick}
       className={`relative p-5 rounded-2xl border transition-all duration-300 flex flex-col items-center gap-2 group overflow-hidden ${selected
         ? "bg-primary/10 border-primary shadow-lg shadow-primary/10"
-        : "bg-white/5 border-white/10 hover:border-white/20 hover:bg-white/[0.07]"
+        : "bg-secondary/20 dark:bg-white/5 border-border dark:border-white/10 hover:border-border/80 dark:hover:border-white/20 hover:bg-secondary/30 dark:hover:bg-white/[0.07]"
         }`}
     >
       {badge && (
@@ -853,7 +859,7 @@ function PlanCard({ id, title, price, period, badge, selected, onClick }) {
         {title}
       </p>
       <div className="flex items-baseline gap-1">
-        <span className="text-2xl font-black text-white">{price}</span>
+        <span className="text-2xl font-black text-foreground">{price}</span>
         <span className="text-xs text-gray-500 font-medium">{period}</span>
       </div>
       <div className={`mt-2 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${selected ? "bg-primary border-primary" : "border-gray-700"}`}>

@@ -1,70 +1,53 @@
+import { ROUTES } from './preloadRoutes';
 
 /**
- * Application Routes to Precache for Offline Use
- * These cover all major functional areas of the ERP.
+ * Trigger Application Pre-caching using Next.js Router
+ * Loads pages one by one to ensure code split chunks are cached for offline use.
+ * 
+ * @param {Object} router - Next.js App Router instance
+ * @param {string} locale - Current locale (e.g. 'en', 'ar')
+ * @returns {Promise<void>}
  */
-export const APP_ROUTES = [
-    '/dashboard',
-    '/dashboard/sales',
-    '/dashboard/sales/new',
-    '/dashboard/sales/return',
-    '/dashboard/sales/collection',
-    '/dashboard/purchases',
-    '/dashboard/purchases/new',
-    '/dashboard/purchases/return',
-    '/dashboard/purchases/collection',
-    '/items',
-    '/items/add',
-    '/items/import',
-    '/locations',
-    '/customers',
-    '/customers/add',
-    '/suppliers',
-    '/suppliers/add',
-    '/treasury',
-    '/expenses',
-    '/settings',
-    '/inventory/transfer',
-    '/offline.html'
-];
+export async function triggerPrecaching(router, locale = 'en') {
+    if (!router) {
+        console.warn('⚠️ Router instance not provided for precaching.');
+        return;
+    }
 
-/**
- * Trigger Service Worker Pre-caching
- * Sends a list of URLs to the active service worker to be stored in the cache.
- */
-export async function triggerPrecaching() {
-    if (!('serviceWorker' in navigator)) return;
+    console.log('📦 Starting immersive application precache...');
 
-    // Helper to send the message
-    const sendPrecacheMessage = (controller) => {
-        console.log('📦 Triggering application precache...');
-        controller.postMessage({
-            type: 'CACHE_URLS',
-            payload: APP_ROUTES
-        });
-    };
+    // Helper delay to prevent freezing the main thread and allow UI updates
+    const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-    // If already controlled, send immediately
-    if (navigator.serviceWorker.controller) {
-        sendPrecacheMessage(navigator.serviceWorker.controller);
-    } else {
-        // Wait for the service worker to take control
-        console.log('⏳ Waiting for Service Worker to take control...');
-        navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (navigator.serviceWorker.controller) {
-                sendPrecacheMessage(navigator.serviceWorker.controller);
-            }
-        }, { once: true });
+    const processedRoutes = ROUTES.map(route => {
+        let path = route.replace('[locale]', locale);
+        // Replace dynamic segments with a placeholder to trigger code splitting loading.
+        // NOTE: We use '0' as a safe dummy ID.
+        // Since most pages are Client Components that fetch data in useEffect,
+        // prefetching '0' successfully loads the Page Component Code (JS chunks)
+        // even if the data fetch subsequently fails (404) on the client.
+        // This ensures the PWA has the UI code offline.
+        return path.replace(/\[.*?\]/g, '0');
+    });
 
-        // Also check if ready but not yet controlling (force it)
+    // Deduplicate
+    const uniqueRoutes = [...new Set(processedRoutes)];
+
+    // Load one by one
+    for (const route of uniqueRoutes) {
         try {
-            const registration = await navigator.serviceWorker.ready;
-            if (registration.active && !navigator.serviceWorker.controller) {
-                // If active but not controlling, we might need a refresh or just wait for controllerchange
-                // In many cases, clients.claim() in activate handles this.
-            }
-        } catch (err) {
-            console.error('❌ Service Worker ready error:', err);
+            // Check if we verify the route or just fire-and-forget
+            router.prefetch(route);
+
+            // Small delay to allow browser to yield back to UI
+            // and to simulate "one by one" loading effect
+            await delay(100);
+        } catch (e) {
+            console.warn(`Failed to prefetch ${route}:`, e);
         }
     }
+
+    // Final buffer
+    await delay(500);
+    console.log('✅ Application precache sequence complete.');
 }
