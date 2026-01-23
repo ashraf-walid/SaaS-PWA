@@ -78,15 +78,15 @@
 
 @layer utilities {
   .glass-panel {
-    @apply bg-background/95 dark:bg-black/40 backdrop-blur-md border border-border/80 dark:border-white/10 shadow-lg dark:shadow-2xl transition-all duration-300;
+    @apply bg-background/95 dark:bg-black/40 backdrop-blur-md border border-border/80 shadow-lg dark:shadow-2xl transition-all duration-300;
   }
 
   .content-card {
-    @apply bg-secondary/90 dark:bg-white/5 border border-border/70 dark:border-white/10 shadow-sm dark:shadow-none transition-all duration-300;
+    @apply bg-secondary/90 dark:bg-white/5 border border-border/70 shadow-sm dark:shadow-none transition-all duration-300;
   }
 
   .input-field {
-    @apply w-full bg-secondary/90 dark:bg-white/5 border border-border/60 dark:border-white/10 rounded-lg px-4 py-3 text-foreground dark:text-white placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all duration-300;
+    @apply w-full bg-secondary/90 dark:bg-white/5 border border-border/60 rounded-lg px-4 py-3 text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all duration-300;
   }
 
   .label-text {
