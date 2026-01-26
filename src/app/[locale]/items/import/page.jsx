@@ -3,11 +3,10 @@
 import { useState, useEffect } from 'react';
 import DashboardLayout from '@/app/components/DashboardLayout';
 import Icons from '@/components/Icons';
-import Link from 'next/link';
+import { Link, useRouter } from '@/i18n/navigation';
 import * as XLSX from 'xlsx';
 import { addItem } from '@/app/core/services/item.service';
 import { getLocations } from '@/app/core/services/location.service';
-import { useRouter } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 
 export default function ImportItemsPage() {

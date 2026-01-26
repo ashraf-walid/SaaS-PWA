@@ -4,7 +4,7 @@ import { initDB } from "../../utils/db";
 import LocationSchema from "../schemas/location.schema";
 
 const STORE_LOCATIONS = "locations";
-const STORE_CONFIG = "app-config";
+
 
 export async function getLocations() {
     const db = await initDB();
@@ -60,13 +60,26 @@ export async function updateLocation(id, updates) {
 export async function setDefaultLocation(locationId) {
     try {
         const db = await initDB();
-        const config = await db.get(STORE_CONFIG, 'config');
-        if (config) {
-            config.defaultLocationId = locationId;
-            await db.put(STORE_CONFIG, config);
+        // Start a series of operations on this table with the following permissions: 'readwrite'. These operations will only be saved if completed successfully.
+        const tx = db.transaction(STORE_LOCATIONS, 'readwrite');
+        const store = tx.objectStore(STORE_LOCATIONS);
+
+        const locations = await store.getAll();
+
+        for (const loc of locations) {
+            if (loc.id === locationId) {
+                loc.isDefault = true;
+                store.put(loc);
+            } else if (loc.isDefault) {
+                loc.isDefault = false; // Unset previous default
+                store.put(loc);
+            }
         }
+
+        await tx.done;
         return { success: true };
     } catch (error) {
+        console.error("Set Default Location Error:", error);
         return { success: false, errors: ["فشل تعيين المخزن الافتراضي"] };
     }
 }
@@ -74,8 +87,9 @@ export async function setDefaultLocation(locationId) {
 export async function getDefaultLocationId() {
     try {
         const db = await initDB();
-        const config = await db.get(STORE_CONFIG, 'config');
-        return config?.defaultLocationId || null;
+        const locations = await db.getAll(STORE_LOCATIONS);
+        const defaultLoc = locations.find(l => l.isDefault);
+        return defaultLoc ? defaultLoc.id : null;
     } catch (error) {
         return null;
     }
@@ -115,8 +129,8 @@ export async function deleteLocation(id) {
         }
 
         // 4. Final safety check: Is it the default location?
-        const config = await db.get(STORE_CONFIG, 'config');
-        if (config?.defaultLocationId === id) {
+        const locationToDelete = await db.get(STORE_LOCATIONS, id);
+        if (locationToDelete?.isDefault) {
             return { success: false, errors: ["لا يمكن حذف المخزن الافتراضي للنظام. قم بتعيين مخزن آخر كافتراضي أولاً."] };
         }
 

@@ -9,7 +9,7 @@ import Icons from '@/components/Icons';
 import { addSale } from "@/app/core/services/sale.service";
 import { getCustomers } from "@/app/core/services/customer.service";
 import { getItems } from "@/app/core/services/item.service";
-import { getLocations } from "@/app/core/services/location.service";
+import { getLocations, getDefaultLocationId } from "@/app/core/services/location.service";
 import { getStock } from "@/app/core/services/stock.service";
 import ItemSearchSelect from '@/app/components/ItemSearchSelect';
 import { useTranslations, useLocale } from 'next-intl';
@@ -47,17 +47,23 @@ export default function AddSale() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [customersData, itemsData, locationsData] = await Promise.all([
+        const [customersData, itemsData, locationsData, defaultLocId] = await Promise.all([
           getCustomers(),
           getItems(false), // Get purely descriptive items first
-          getLocations()
+          getLocations(),
+          getDefaultLocationId()
         ]);
 
         const activeCustomers = customersData.filter(c => c.isActive);
         setCustomers(activeCustomers);
         setLocations(locationsData);
 
-        const locId = locationsData.length > 0 ? locationsData[0].id : 'default';
+        let locId = 'default';
+        if (defaultLocId && locationsData.find(l => l.id === defaultLocId)) {
+          locId = defaultLocId;
+        } else if (locationsData.length > 0) {
+          locId = locationsData[0].id;
+        }
 
         // Handle pre-selected customer from query param
         let initialCustomerId = 'CASH';

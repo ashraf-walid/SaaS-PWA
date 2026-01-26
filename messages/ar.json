@@ -1210,5 +1210,91 @@
         "RETURN": "مرتجع"
       }
     }
+  },
+  "SupplierStatement": {
+    "subtitle": "سجل التعاقدات وفواتير الشراء",
+    "new_purchase_invoice": "فاتورة شراء جديدة",
+    "supplier_info": "معلومات المورد",
+    "individual_supplier": "مورد فردي",
+    "current_balance": "الرصيد الحالي",
+    "balance_status": {
+      "settled": "خالص",
+      "debit": "لنا عنده (مدين)",
+      "credit": "له عندنا (دائن)"
+    },
+    "stats": {
+      "total_purchases": "إجمالي المشتريات",
+      "total_paid": "إجمالي المدفوع",
+      "total_remaining": "المتبقي للمورد"
+    },
+    "transaction_history_title": "سجل المعاملات المالية (فواتير ودفعات)",
+    "table": {
+      "date": "التاريخ",
+      "type": "نوع الحركة",
+      "details": "التفاصيل / المرجع",
+      "amount": "المبلغ",
+      "status": "الحالة"
+    },
+    "no_transactions": "لا توجد معاملات مسجلة لهذا المورد.",
+    "types": {
+      "purchase_invoice": "فاتورة شراء",
+      "payment": "دفعة سداد"
+    },
+    "amount_label": {
+      "debit": "علينا",
+      "credit": "له"
+    },
+    "status": {
+      "completed": "مكتمل",
+      "success": "ناجح",
+      "partial": "جزئي",
+      "open": "مفتوح"
+    },
+    "payment_methods": {
+      "bank_transfer": "تحويل بنكي",
+      "check": "شيك",
+      "cash": "دفع نقدي"
+    }
+  },
+  "AddItem": {
+    "title": "إضافة صنف جديد",
+    "subtitle": "أدخل بيانات الصنف الجديد في النموذج أدناه",
+    "errors": {
+      "title": "يوجد أخطاء في النموذج",
+      "unexpected_error": "حدث خطأ غير متوقع. يرجى المحاولة مرة أخرى."
+    },
+    "sections": {
+      "basic_info": "المعلومات الأساسية",
+      "pricing": "التسعير",
+      "inventory": "المخزون",
+      "status": "الحالة"
+    },
+    "form": {
+      "name_label": "اسم الصنف *",
+      "sku_label": "رمز الصنف (SKU)",
+      "category_label": "الفئة",
+      "category_placeholder": "اختر أو اكتب فئة جديدة",
+      "description_label": "وصف الصنف",
+      "description_placeholder": "وصف مختصر للمنتج...",
+      "cost_price_label": "سعر التكلفة",
+      "sell_price_label": "سعر البيع",
+      "location_label": "مكان التخزين (الموقع)",
+      "quantity_label": "الكمية الحالية",
+      "min_quantity_label": "الحد الأدنى",
+      "unit_label": "الوحدة *",
+      "unit_pcs": "قطعة",
+      "unit_kg": "كيلوجرام",
+      "unit_carton": "كرتونة",
+      "unit_meter": "متر",
+      "unit_can": "علبة",
+      "unit_liter": "لتر",
+      "unit_both": "طقم",
+      "status_active": "الصنف نشط",
+      "status_description": "يمكن استخدام هذا الصنف في العمليات"
+    },
+    "actions": {
+      "cancel": "إلغاء",
+      "save": "حفظ الصنف",
+      "saving": "جاري الحفظ..."
+    }}
   }
-}

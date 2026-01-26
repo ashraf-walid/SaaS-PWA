@@ -7,11 +7,17 @@ import DashboardLayout from '@/app/components/DashboardLayout';
 import { getSupplierById } from '@/app/core/services/supplier.service';
 import { getPurchases } from '@/app/core/services/purchase.service';
 import { getSupplierPaymentsBySupplierId } from '@/app/core/services/supplierPayment.service';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
+import { useTranslations, useLocale } from 'next-intl';
 
 export default function SupplierStatementPage({ params }) {
     const { id: supplierId } = use(params);
     const router = useRouter();
+    const t = useTranslations('SupplierStatement');
+    const commonT = useTranslations('Common');
+    const locale = useLocale();
+    const isRTL = locale === 'ar';
+
     const [supplier, setSupplier] = useState(null);
     const [history, setHistory] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -62,8 +68,8 @@ export default function SupplierStatementPage({ params }) {
                         amount: p.amount, // This decreases debt
                         paid: p.amount,
                         remaining: 0,
-                        reference: p.paymentMethod === 'BANK_TRANSFER' ? 'تحويل بنكي' :
-                            p.paymentMethod === 'CHECK' ? 'شيك' : 'دفع نقدي',
+                        reference: p.paymentMethod === 'BANK_TRANSFER' ? t('payment_methods.bank_transfer') :
+                            p.paymentMethod === 'CHECK' ? t('payment_methods.check') : t('payment_methods.cash'),
                         status: 'COMPLETED', // Payments are usually completed immediately
                         raw: p
                     }))
@@ -114,7 +120,7 @@ export default function SupplierStatementPage({ params }) {
         };
 
         loadData();
-    }, [supplierId, router]);
+    }, [supplierId, router, t]);
 
     if (loading) {
         return (
@@ -129,14 +135,14 @@ export default function SupplierStatementPage({ params }) {
     if (!supplier) return null;
 
     const balanceDisplay = supplier.currentBalance === 0
-        ? { text: '0.00', color: 'text-gray-400', label: 'خالص' }
+        ? { text: '0.00', color: 'text-gray-400', label: t('balance_status.settled') }
         : supplier.balanceType === 'DEBIT'
-            ? { text: `${supplier.currentBalance.toLocaleString()} EGP`, color: 'text-green-400', label: 'لنا عنده (مدين)' }
-            : { text: `${supplier.currentBalance.toLocaleString()} EGP`, color: 'text-red-400', label: 'له عندنا (دائن)' };
+            ? { text: `${supplier.currentBalance.toLocaleString()} ${commonT('currency_egp')}`, color: 'text-green-400', label: t('balance_status.debit') }
+            : { text: `${supplier.currentBalance.toLocaleString()} ${commonT('currency_egp')}`, color: 'text-red-400', label: t('balance_status.credit') };
 
     return (
         <DashboardLayout>
-            <div className="space-y-6" dir="rtl">
+            <div className="space-y-6" dir={isRTL ? 'rtl' : 'ltr'}>
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
@@ -144,11 +150,11 @@ export default function SupplierStatementPage({ params }) {
                             onClick={() => router.back()}
                             className="w-10 h-10 bg-white/5 hover:bg-white/10 dark:bg-white/5 dark:hover:bg-white/10 rounded-xl flex items-center justify-center text-muted-foreground transition-colors"
                         >
-                            <Icons.ArrowRight className="w-6 h-6" />
+                            {isRTL ? <Icons.ArrowRight className="w-6 h-6" /> : <Icons.ArrowLeft className="w-6 h-6" />}
                         </button>
                         <div>
                             <h1 className="text-3xl font-bold text-foreground">{supplier.name}</h1>
-                            <p className="text-sm text-muted-foreground">سجل التعاقدات وفواتير الشراء</p>
+                            <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
                         </div>
                     </div>
 
@@ -156,7 +162,7 @@ export default function SupplierStatementPage({ params }) {
                         <Link href={`/dashboard/purchases/new?supplierId=${supplierId}`}>
                             <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-bold transition-all shadow-lg shadow-blue-600/25 flex items-center gap-2">
                                 <Icons.Plus className="w-5 h-5" />
-                                فاتورة شراء جديدة
+                                {t('new_purchase_invoice')}
                             </button>
                         </Link>
                     </div>
@@ -166,11 +172,11 @@ export default function SupplierStatementPage({ params }) {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* Basic Info */}
                     <div className="bg-card p-6 rounded-2xl border border-border space-y-4 shadow-sm">
-                        <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">معلومات المورد</h3>
+                        <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">{t('supplier_info')}</h3>
                         <div className="space-y-3">
                             <div className="flex items-center gap-3 text-foreground">
                                 <Icons.Building className="w-5 h-5 text-primary" />
-                                <span>{supplier.companyName || 'مورد فردي'}</span>
+                                <span>{supplier.companyName || t('individual_supplier')}</span>
                             </div>
                             <div className="flex items-center gap-3 text-foreground">
                                 <Icons.Phone className="w-5 h-5 text-primary" />
@@ -187,7 +193,7 @@ export default function SupplierStatementPage({ params }) {
 
                     {/* Balance */}
                     <div className="bg-card p-6 rounded-2xl border border-border flex flex-col justify-center items-center text-center space-y-2 shadow-sm">
-                        <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">الرصيد الحالي</h3>
+                        <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest">{t('current_balance')}</h3>
                         <div className={`text-3xl font-black font-mono ${balanceDisplay.color}`}>
                             {balanceDisplay.text}
                         </div>
@@ -199,15 +205,15 @@ export default function SupplierStatementPage({ params }) {
                     {/* Stats */}
                     <div className="bg-card p-6 rounded-2xl border border-border space-y-3 shadow-sm">
                         <div className="flex justify-between items-center text-sm">
-                            <span className="text-muted-foreground">إجمالي المشتريات:</span>
+                            <span className="text-muted-foreground">{t('stats.total_purchases')}:</span>
                             <span className="text-foreground font-bold font-mono">{stats.totalPurchases.toLocaleString()}</span>
                         </div>
                         <div className="flex justify-between items-center text-sm">
-                            <span className="text-muted-foreground">إجمالي المدفوع:</span>
+                            <span className="text-muted-foreground">{t('stats.total_paid')}:</span>
                             <span className="text-green-600 dark:text-green-400 font-bold font-mono">{stats.totalPaid.toLocaleString()}</span>
                         </div>
                         <div className="flex justify-between items-center text-sm border-t border-border pt-2">
-                            <span className="text-muted-foreground">المتبقي للمورد:</span>
+                            <span className="text-muted-foreground">{t('stats.total_remaining')}:</span>
                             <span className="text-red-500 font-bold font-mono">{stats.totalRemaining.toLocaleString()}</span>
                         </div>
                     </div>
@@ -217,19 +223,19 @@ export default function SupplierStatementPage({ params }) {
                 <div className="space-y-4">
                     <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
                         <Icons.ShoppingCart className="w-6 h-6 text-primary" />
-                        سجل المعاملات المالية (فواتير ودفعات)
+                        {t('transaction_history_title')}
                     </h2>
 
                     <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
                         <div className="overflow-x-auto">
-                            <table className="w-full text-right border-collapse">
+                            <table className={`w-full ${isRTL ? 'text-right' : 'text-left'} border-collapse`}>
                                 <thead className="bg-muted/50 border-b border-border">
                                     <tr>
-                                        <th className="px-6 py-4 text-sm font-bold text-muted-foreground">التاريخ</th>
-                                        <th className="px-6 py-4 text-sm font-bold text-muted-foreground">نوع الحركة</th>
-                                        <th className="px-6 py-4 text-sm font-bold text-muted-foreground">التفاصيل / المرجع</th>
-                                        <th className="px-6 py-4 text-center text-sm font-bold text-muted-foreground">المبلغ</th>
-                                        <th className="px-6 py-4 text-center text-sm font-bold text-muted-foreground">الحالة</th>
+                                        <th className="px-6 py-4 text-sm font-bold text-muted-foreground">{t('table.date')}</th>
+                                        <th className="px-6 py-4 text-sm font-bold text-muted-foreground">{t('table.type')}</th>
+                                        <th className="px-6 py-4 text-sm font-bold text-muted-foreground">{t('table.details')}</th>
+                                        <th className="px-6 py-4 text-center text-sm font-bold text-muted-foreground">{t('table.amount')}</th>
+                                        <th className="px-6 py-4 text-center text-sm font-bold text-muted-foreground">{t('table.status')}</th>
                                         <th className="px-6 py-4"></th>
                                     </tr>
                                 </thead>
@@ -237,14 +243,14 @@ export default function SupplierStatementPage({ params }) {
                                     {history.length === 0 ? (
                                         <tr>
                                             <td colSpan="6" className="px-6 py-20 text-center text-muted-foreground">
-                                                لا توجد معاملات مسجلة لهذا المورد.
+                                                {t('no_transactions')}
                                             </td>
                                         </tr>
                                     ) : (
                                         history.map((item) => (
                                             <tr key={`${item.type}-${item.id}`} className="hover:bg-muted/50 transition-colors group">
                                                 <td className="px-6 py-4 text-sm text-foreground">
-                                                    {new Date(item.date).toLocaleDateString('ar-EG')}
+                                                    {new Date(item.date).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US')}
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     <div className="flex items-center gap-2">
@@ -254,7 +260,7 @@ export default function SupplierStatementPage({ params }) {
                                                         </div>
                                                         <span className={`text-sm font-bold ${item.type === 'PURCHASE' ? 'text-blue-700 dark:text-blue-100' : 'text-green-700 dark:text-green-100'
                                                             }`}>
-                                                            {item.type === 'PURCHASE' ? 'فاتورة شراء' : 'دفعة سداد'}
+                                                            {item.type === 'PURCHASE' ? t('types.purchase_invoice') : t('types.payment')}
                                                         </span>
                                                     </div>
                                                 </td>
@@ -272,18 +278,18 @@ export default function SupplierStatementPage({ params }) {
                                                         }`}>
                                                         {item.amount.toLocaleString()}
                                                     </span>
-                                                    <span className="text-xs text-muted-foreground mr-1">{item.type === 'PURCHASE' ? 'علينا' : 'لهم'}</span>
+                                                    <span className="text-xs text-muted-foreground mx-1">{item.type === 'PURCHASE' ? t('amount_label.debit') : t('amount_label.credit')}</span>
                                                 </td>
                                                 <td className="px-6 py-4 text-center">
                                                     <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${item.status === 'PAID' || item.status === 'COMPLETED' ? 'bg-green-500/10 text-green-600 dark:text-green-400' :
                                                         item.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400' : 'bg-red-500/10 text-red-600 dark:text-red-400'
                                                         }`}>
-                                                        {item.status === 'PAID' ? 'مكتمل' :
-                                                            item.status === 'COMPLETED' ? 'ناجح' :
-                                                                item.status === 'PARTIAL' ? 'جزئي' : 'مفتوح'}
+                                                        {item.status === 'PAID' ? t('status.completed') :
+                                                            item.status === 'COMPLETED' ? t('status.success') :
+                                                                item.status === 'PARTIAL' ? t('status.partial') : t('status.open')}
                                                     </span>
                                                 </td>
-                                                <td className="px-6 py-4 text-left">
+                                                <td className={`px-6 py-4 ${isRTL ? 'text-left' : 'text-right'}`}>
                                                     {item.type === 'PURCHASE' && (
                                                         <Link
                                                             href={`/dashboard/purchases/${item.id}`}

@@ -9,7 +9,7 @@ import Icons from '@/components/Icons';
 import { addPurchase } from "@/app/core/services/purchase.service";
 import { getSuppliers } from "@/app/core/services/supplier.service";
 import { getItems } from "@/app/core/services/item.service";
-import { getLocations } from "@/app/core/services/location.service";
+import { getLocations, getDefaultLocationId } from "@/app/core/services/location.service";
 import ItemSearchSelect from '@/app/components/ItemSearchSelect';
 import { useTranslations, useLocale } from 'next-intl';
 
@@ -43,10 +43,11 @@ export default function AddPurchase() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [suppliersData, itemsData, locationsData] = await Promise.all([
+        const [suppliersData, itemsData, locationsData, defaultLocId] = await Promise.all([
           getSuppliers(),
           getItems(false), // Get descriptive items
-          getLocations()
+          getLocations(),
+          getDefaultLocationId()
         ]);
 
         const activeSuppliers = suppliersData.filter(s => s.isActive);
@@ -55,7 +56,9 @@ export default function AddPurchase() {
         setLocations(locationsData);
 
         let initialLocId = 'default';
-        if (locationsData.length > 0) {
+        if (defaultLocId && locationsData.find(l => l.id === defaultLocId)) {
+          initialLocId = defaultLocId;
+        } else if (locationsData.length > 0) {
           initialLocId = locationsData[0].id;
         }
 

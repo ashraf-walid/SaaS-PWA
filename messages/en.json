@@ -1210,5 +1210,92 @@
         "RETURN": "Return"
       }
     }
+  },
+  "SupplierStatement": {
+    "subtitle": "Contract records and purchase invoices",
+    "new_purchase_invoice": "New Purchase Invoice",
+    "supplier_info": "Supplier Info",
+    "individual_supplier": "Individual Supplier",
+    "current_balance": "Current Balance",
+    "balance_status": {
+      "settled": "Settled",
+      "debit": "Ours with him (Debit)",
+      "credit": "His with us (Credit)"
+    },
+    "stats": {
+      "total_purchases": "Total Purchases",
+      "total_paid": "Total Paid",
+      "total_remaining": "Remaining to Supplier"
+    },
+    "transaction_history_title": "Transaction History (Invoices & Payments)",
+    "table": {
+      "date": "Date",
+      "type": "Type",
+      "details": "Details / Reference",
+      "amount": "Amount",
+      "status": "Status"
+    },
+    "no_transactions": "No transactions recorded for this supplier.",
+    "types": {
+      "purchase_invoice": "Purchase Invoice",
+      "payment": "Payment"
+    },
+    "amount_label": {
+      "debit": "Debit",
+      "credit": "Credit"
+    },
+    "status": {
+      "completed": "Completed",
+      "success": "Success",
+      "partial": "Partial",
+      "open": "Open"
+    },
+    "payment_methods": {
+      "bank_transfer": "Bank Transfer",
+      "check": "Check",
+      "cash": "Cash"
+    }
+  },
+  "AddItem": {
+    "title": "Add New Item",
+    "subtitle": "Enter the new item details in the form below",
+    "errors": {
+      "title": "There are errors in the form",
+      "unexpected_error": "An unexpected error occurred. Please try again."
+    },
+    "sections": {
+      "basic_info": "Basic Information",
+      "pricing": "Pricing",
+      "inventory": "Inventory",
+      "status": "Status"
+    },
+    "form": {
+      "name_label": "Item Name *",
+      "sku_label": "Item Code (SKU)",
+      "category_label": "Category",
+      "category_placeholder": "Select or type new category",
+      "description_label": "Description",
+      "description_placeholder": "Brief product description...",
+      "cost_price_label": "Cost Price",
+      "sell_price_label": "Sell Price",
+      "location_label": "Storage Location",
+      "quantity_label": "Current Quantity",
+      "min_quantity_label": "Min Quantity",
+      "unit_label": "Unit *",
+      "unit_pcs": "Piece",
+      "unit_kg": "Kilogram",
+      "unit_carton": "Carton",
+      "unit_meter": "Meter",
+      "unit_can": "Can",
+      "unit_liter": "Liter",
+      "unit_both": "Set",
+      "status_active": "Active Item",
+      "status_description": "This item can be used in transactions"
+    },
+    "actions": {
+      "cancel": "Cancel",
+      "save": "Save Item",
+      "saving": "Saving..."
+    }
   }
-}
+  }

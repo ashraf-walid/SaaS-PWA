@@ -131,7 +131,7 @@ export default function LocationsPage() {
                                 placeholder={ct('search')}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className={`bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 rounded-2xl ${locale === 'ar' ? 'pr-12 pl-6' : 'pl-12 pr-6'} py-4 text-sm focus:border-indigo-500 outline-none transition-all w-64 shadow-lg backdrop-blur-md`}
+                                className={`bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 rounded-2xl ${locale === 'ar' ? 'pr-12 pl-6' : 'pl-12 pr-6'} py-4 text-sm focus:border-indigo-500 outline-none transition-all w-64 shadow-lg backdrop-blur-md placeholder:text-muted-foreground`}
                             />
                         </div>
                         <button
@@ -179,7 +179,7 @@ export default function LocationsPage() {
                                 className={`relative bg-secondary/20 dark:bg-white/5 border-2 ${loc.isActive ? 'border-border/50 dark:border-white/10' : 'border-red-500/20 opacity-60'} rounded-[2.5rem] p-8 transition-all hover:scale-[1.02] hover:shadow-2xl hover:border-indigo-500/30 group`}
                             >
                                 {defaultId === loc.id && (
-                                    <div className={`absolute top-6 ${locale === 'ar' ? 'left-6' : 'right-6'} flex items-center gap-1 bg-amber-500/10 text-amber-500 text-[10px] font-black px-3 py-1.5 rounded-full border border-amber-500/30 shadow-lg shadow-amber-500/20`}>
+                                    <div className={`absolute top-1 ${locale === 'ar' ? 'left-6' : 'right-6'} flex items-center gap-1 bg-amber-500/10 text-amber-500 text-[10px] font-black px-3 py-1.5 rounded-full border border-amber-500/30 shadow-lg shadow-amber-500/20`}>
                                         <Icons.Star className="w-3 h-3 fill-current" />
                                         {t('default_label')}
                                     </div>
