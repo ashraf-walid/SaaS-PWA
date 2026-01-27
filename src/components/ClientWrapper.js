@@ -16,8 +16,9 @@ export default function ClientWrapper({ children }) {
 
     if ("serviceWorker" in navigator) {
       // Register the Service Worker
+      const version = process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0";
       navigator.serviceWorker
-        .register("/sw.js?v1.1.7")
+        .register(`/sw.js?v${version}`)
         .then((registration) => {
           console.log("✅ Service Worker Registered");
           // Check for updates

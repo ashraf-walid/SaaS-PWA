@@ -14,7 +14,7 @@ export default function SystemFooter({ isOnline }) {
                         ● {isOnline ? t('online') : t('offline')}
                     </span>
                 </div>
-                <span>{t('version')} {process.env.NEXT_PUBLIC_APP_VERSION || '1.0.0'}</span>
+                <span>{t('version')} {process.env.NEXT_PUBLIC_APP_VERSION || '1.1.7'}</span>
             </div>
         </footer>
     );

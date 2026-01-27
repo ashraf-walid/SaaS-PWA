@@ -83,6 +83,9 @@ export async function addItem(rawItem) {
       return { success: false, errors: stockValidation.errors };
     }
 
+    // Pre-import stock service to avoid closing the transaction due to await import()
+    const { recordMovement } = await import("./stock.service");
+
     // 5. Atomic Save
     const tx = db.transaction([STORE_ITEMS, STORE_STOCKS, "stock_movements"], 'readwrite');
     await tx.objectStore(STORE_ITEMS).add(item);
@@ -90,7 +93,6 @@ export async function addItem(rawItem) {
 
     // 6. Record Initial Movement
     if (stock.quantity > 0) {
-      const { recordMovement } = await import("./stock.service");
       await recordMovement(tx, {
         itemId: item.id,
         toLocationId: locationId,

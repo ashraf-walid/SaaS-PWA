@@ -22,63 +22,78 @@ export async function recordMovement(tx, movementData) {
 }
 
 /**
- * Internal Transfer between locations
+ * Internal Transfer between locations (supports bulk items)
  */
-export async function transferStock({ itemId, fromLocationId, toLocationId, quantity, description }) {
+export async function transferStock({ items, fromLocationId, toLocationId, description }) {
     if (fromLocationId === toLocationId) {
         return { success: false, errors: ["لا يمكن التحويل لنفس المخزن"] };
     }
 
+    if (!items || items.length === 0) {
+        return { success: false, errors: ["يجب اختيار صنف واحد على الأقل"] };
+    }
+
     try {
         const db = await initDB();
+
+        // Pre-import recordMovement to avoid transaction timeout
+        const { recordMovement } = await import("./stock.service");
+
         const tx = db.transaction([STORE_STOCKS, STORE_MOVEMENTS, STORE_ITEMS], 'readwrite');
+        const stockStore = tx.objectStore(STORE_STOCKS);
+        const itemStore = tx.objectStore(STORE_ITEMS);
 
-        const fromStockId = `${itemId}_${fromLocationId}`;
-        const toStockId = `${itemId}_${toLocationId}`;
+        for (const itemRequest of items) {
+            const { itemId, quantity } = itemRequest;
+            const fromStockId = `${itemId}_${fromLocationId}`;
+            const toStockId = `${itemId}_${toLocationId}`;
 
-        const fromStock = await tx.objectStore(STORE_STOCKS).get(fromStockId);
-        if (!fromStock || (parseFloat(fromStock.quantity) || 0) < quantity) {
-            return { success: false, errors: ["الكمية المتوفرة في المخزن المصدر غير كافية"] };
-        }
+            const fromStock = await stockStore.get(fromStockId);
+            if (!fromStock || (parseFloat(fromStock.quantity) || 0) < quantity) {
+                const itemMeta = await itemStore.get(itemId);
+                throw new Error(`الكمية غير كافية للصنف: ${itemMeta?.name || itemId}`);
+            }
 
-        let toStock = await tx.objectStore(STORE_STOCKS).get(toStockId);
-        if (!toStock) {
-            const item = await tx.objectStore(STORE_ITEMS).get(itemId);
-            toStock = {
-                ...StockSchema,
-                id: toStockId,
+            let toStock = await stockStore.get(toStockId);
+            if (!toStock) {
+                const item = await itemStore.get(itemId);
+                toStock = {
+                    ...StockSchema,
+                    id: toStockId,
+                    itemId,
+                    locationId: toLocationId,
+                    costPrice: fromStock.costPrice,
+                    sellPrice: item.sellPrice || 0,
+                    quantity: 0
+                };
+            }
+
+            // Update Quantities
+            fromStock.quantity = (parseFloat(fromStock.quantity) || 0) - quantity;
+            toStock.quantity = (parseFloat(toStock.quantity) || 0) + quantity;
+
+            fromStock.lastUpdated = Date.now();
+            toStock.lastUpdated = Date.now();
+
+            await stockStore.put(fromStock);
+            await stockStore.put(toStock);
+
+            // Record Movement
+            await recordMovement(tx, {
                 itemId,
-                locationId: toLocationId,
-                costPrice: fromStock.costPrice,
-                sellPrice: item.sellPrice || 0
-            };
+                fromLocationId,
+                toLocationId,
+                quantity,
+                type: 'TRANSFER',
+                description: description || `تحويل مخزني`
+            });
         }
-
-        // Update Quantities
-        fromStock.quantity = (parseFloat(fromStock.quantity) || 0) - quantity;
-        toStock.quantity = (parseFloat(toStock.quantity) || 0) + quantity;
-
-        fromStock.lastUpdated = Date.now();
-        toStock.lastUpdated = Date.now();
-
-        await tx.objectStore(STORE_STOCKS).put(fromStock);
-        await tx.objectStore(STORE_STOCKS).put(toStock);
-
-        // Record Movement
-        await recordMovement(tx, {
-            itemId,
-            fromLocationId,
-            toLocationId,
-            quantity,
-            type: 'TRANSFER',
-            description: description || `تحويل مخزني`
-        });
 
         await tx.done;
         return { success: true };
     } catch (error) {
         console.error("Transfer Error:", error);
-        return { success: false, errors: ["حدث خطأ أثناء عملية التحويل"] };
+        return { success: false, errors: [error.message || "حدث خطأ أثناء عملية التحويل"] };
     }
 }
 

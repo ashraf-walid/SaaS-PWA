@@ -18,19 +18,22 @@ export default function ItemDetailsPage({ params }) {
     const [item, setItem] = useState(null);
     const [stocks, setStocks] = useState([]);
     const [movements, setMovements] = useState([]);
+    const [allLocations, setAllLocations] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const loadItemData = async () => {
-            const [itemData, stockData, moveData] = await Promise.all([
+            const [itemData, stockData, moveData, locationsData] = await Promise.all([
                 getItemById(id),
                 getItemStock(id),
-                getStockMovements(id)
+                getStockMovements(id),
+                getLocations()
             ]);
 
             setItem(itemData);
             setStocks(stockData);
             setMovements(moveData.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
+            setAllLocations(locationsData);
             setLoading(false);
         };
         loadItemData();
@@ -71,6 +74,11 @@ export default function ItemDetailsPage({ params }) {
                                 <span className="text-muted-foreground font-mono">SKU: {item.sku}</span>
                                 <span className="text-primary font-bold">● {item.unit}</span>
                             </div>
+                            {item.description && (
+                                <p className="mt-4 text-muted-foreground text-sm leading-relaxed max-w-2xl bg-background/40 p-3 rounded-xl border border-border/20 italic">
+                                    {item.description}
+                                </p>
+                            )}
                         </div>
                     </div>
                     <div className={`text-left w-full md:w-auto ${isRTL ? 'md:text-left' : 'md:text-right'}`}>
@@ -152,9 +160,9 @@ export default function ItemDetailsPage({ params }) {
                                                 </td>
                                                 <td className="px-6 py-4 text-sm text-foreground/90">
                                                     <div className="flex items-center gap-2">
-                                                        <span>{move.fromLocationId ? stocks.find(s => s.locationId === move.fromLocationId)?.locationName || t('ledger.warehouse') : '---'}</span>
+                                                        <span>{move.fromLocationId ? allLocations.find(l => l.id === move.fromLocationId)?.name || t('ledger.warehouse') : '---'}</span>
                                                         {isRTL ? <Icons.ArrowLeft className="w-3 h-3 text-muted-foreground/30" /> : <Icons.ArrowRight className="w-3 h-3 text-muted-foreground/30" />}
-                                                        <span>{move.toLocationId ? stocks.find(s => s.locationId === move.toLocationId)?.locationName || t('ledger.warehouse') : '---'}</span>
+                                                        <span>{move.toLocationId ? allLocations.find(l => l.id === move.toLocationId)?.name || t('ledger.warehouse') : '---'}</span>
                                                     </div>
                                                     <p className="text-[10px] text-muted-foreground mt-1">{move.description}</p>
                                                 </td>
