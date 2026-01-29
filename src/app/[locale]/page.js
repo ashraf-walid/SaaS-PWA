@@ -63,7 +63,7 @@ export default function InitializationPage() {
     return () => clearTimeout(timer);
   }, [preloading, deferredPrompt, router, cachingComplete]);
 
-
+  const version = process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0";
 
   // Check for existing session on mount
   useEffect(() => {
@@ -301,7 +301,7 @@ export default function InitializationPage() {
 
           <div className="hidden lg:block text-xs text-muted-foreground">
             <p>{t('footer_offline')}</p>
-            <p className="mt-1">{t('footer_version')}</p>
+            <p className="mt-1">{t('footer_version ')}: {version}</p>
           </div>
         </div>
 

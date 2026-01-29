@@ -459,7 +459,7 @@
     "step_review": "Data Review",
     "step_review_subtitle": "Confirm Order",
     "footer_offline": "Secure infrastructure works offline",
-    "footer_version": "Version 1.0.0 Stable",
+    "footer_version": "Version",
     "already_have_account": "Already have an account? Restore subscription",
     "business_data_title": "Business Activity Data",
     "owner_info_title": "Owner Information",
@@ -1296,6 +1296,5 @@
       "cancel": "Cancel",
       "save": "Save Item",
       "saving": "Saving..."
-    }
-  }
+    }}
   }

@@ -20,7 +20,10 @@ export async function triggerPrecaching(router, locale = 'en') {
     const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
     const processedRoutes = ROUTES.map(route => {
-        let path = route.replace('[locale]', locale);
+        // Remove /[locale] prefix as the router handles localization automatically
+        // This prevents double locales in URLs (e.g., /en/en/customers)
+        let path = route.replace('/[locale]', '') || '/';
+
         // Replace dynamic segments with a placeholder to trigger code splitting loading.
         // NOTE: We use '0' as a safe dummy ID.
         // Since most pages are Client Components that fetch data in useEffect,
