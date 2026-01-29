@@ -5,10 +5,9 @@ import { ROUTES } from './preloadRoutes';
  * Loads pages one by one to ensure code split chunks are cached for offline use.
  * 
  * @param {Object} router - Next.js App Router instance
- * @param {string} locale - Current locale (e.g. 'en', 'ar')
  * @returns {Promise<void>}
  */
-export async function triggerPrecaching(router, locale = 'en') {
+export async function triggerPrecaching(router) {
     if (!router) {
         console.warn('⚠️ Router instance not provided for precaching.');
         return;
