@@ -152,6 +152,16 @@ export default function AddSale() {
     return { subTotal, grandTotal, remaining, change, status };
   }, [formData.items, formData.discount, formData.tax, formData.paidAmount]);
 
+  // Effect to handle Direct Cash Customer Locking
+  useEffect(() => {
+    if (formData.customerId === 'CASH') {
+      setFormData(prev => ({
+        ...prev,
+        paidAmount: stats.grandTotal
+      }));
+    }
+  }, [formData.customerId, stats.grandTotal]);
+
   const handleItemChange = (index, field, value) => {
     const newItems = [...formData.items];
     const item = { ...newItems[index] };
@@ -510,10 +520,11 @@ export default function AddSale() {
                   <div className="relative group">
                     <input
                       type="number"
-                      className="w-full bg-background dark:bg-white/5 border-2 border-border dark:border-white/10 group-focus-within:border-primary group-focus-within:bg-primary/5 rounded-2xl px-6 py-5 text-3xl font-black text-foreground text-center font-mono transition-all outline-none"
+                      className={`w-full bg-background dark:bg-white/5 border-2 border-border dark:border-white/10 group-focus-within:border-primary group-focus-within:bg-primary/5 rounded-2xl px-6 py-5 text-3xl font-black text-foreground text-center font-mono transition-all outline-none ${formData.customerId === 'CASH' ? 'opacity-75 cursor-not-allowed bg-secondary/50 border-primary/20' : ''}`}
                       value={formData.paidAmount}
                       onChange={(e) => setFormData(prev => ({ ...prev, paidAmount: e.target.value }))}
                       placeholder="0"
+                      readOnly={formData.customerId === 'CASH'}
                     />
                     <Icons.Wallet className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-primary/30 group-focus-within:text-primary transition-colors`} />
                   </div>

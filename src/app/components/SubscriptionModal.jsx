@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import Icons from '@/components/Icons';
 import { useTranslations, useLocale } from 'next-intl';
 
-export default function SubscriptionModal({ isOpen, onClose, config, onRenewed }) {
+export default function SubscriptionModal({ isOpen, onClose, config }) {
     const t = useTranslations('Subscription');
     const ct = useTranslations('Common');
     const locale = useLocale();
@@ -132,7 +132,7 @@ export default function SubscriptionModal({ isOpen, onClose, config, onRenewed }
     };
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-100 flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-black/60 backdrop-blur-md animate-fade-in" onClick={onClose} />
 
             <div className="relative w-full max-w-lg bg-background border border-border rounded-3xl shadow-2xl overflow-hidden animate-scale-in flex flex-col max-h-[90vh]" dir={locale === 'ar' ? 'rtl' : 'ltr'}>

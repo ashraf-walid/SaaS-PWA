@@ -13,6 +13,7 @@ export default function SalesPage() {
   const ct = useTranslations('Common');
   const locale = useLocale();
   const [sales, setSales] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -28,6 +29,11 @@ export default function SalesPage() {
     };
     fetchSales();
   }, []);
+
+  const filteredSales = sales.filter(sale =>
+    sale.invoiceNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    sale.customerName.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <div className="max-w-7xl mx-auto">
@@ -54,24 +60,41 @@ export default function SalesPage() {
         </div>
       </div>
 
+      <div className="mb-8 relative group max-w-md">
+        <Icons.Search className="absolute start-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors w-5 h-5" />
+        <input
+          type="text"
+          placeholder={t('search_placeholder')}
+          className="w-full bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 rounded-2xl py-4 ps-12 pe-4 text-foreground outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-medium"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+      </div>
+
       {isLoading ? (
         <div className="flex flex-col items-center py-24 gap-4">
           <Icons.RefreshCw className="w-12 h-12 animate-spin text-primary/50" />
           <span className="text-muted-foreground font-bold">{t('loading_records')}</span>
         </div>
-      ) : sales.length === 0 ? (
+      ) : filteredSales.length === 0 ? (
         <div className="content-card p-20 rounded-4xl text-center border-dashed border-2 animate-fade-in">
           <div className="w-24 h-24 bg-secondary/60 dark:bg-white/5 rounded-full flex items-center justify-center mx-auto mb-8 shadow-inner">
             <Icons.Receipt className="w-10 h-10 text-muted-foreground" />
           </div>
-          <h3 className="text-2xl font-black text-foreground mb-3">{t('no_sales')}</h3>
-          <p className="text-muted-foreground mb-10 max-w-sm mx-auto font-medium leading-relaxed">{t('start_selling_desc')}</p>
-          <Link
-            href="/dashboard/sales/new"
-            className="bg-primary/10 hover:bg-primary text-primary hover:text-white px-10 py-4 rounded-2xl font-black transition-all border border-primary/20 inline-block"
-          >
-            {t('record_first_invoice')}
-          </Link>
+          <h3 className="text-2xl font-black text-foreground mb-3">
+            {searchQuery ? ct('no_results') : t('no_sales')}
+          </h3>
+          <p className="text-muted-foreground mb-10 max-w-sm mx-auto font-medium leading-relaxed">
+            {searchQuery ? ct('no_results') : t('start_selling_desc')}
+          </p>
+          {!searchQuery && (
+            <Link
+              href="/dashboard/sales/new"
+              className="bg-primary/10 hover:bg-primary text-primary hover:text-white px-10 py-4 rounded-2xl font-black transition-all border border-primary/20 inline-block"
+            >
+              {t('record_first_invoice')}
+            </Link>
+          )}
         </div>
       ) : (
         <div className="content-card rounded-4xl overflow-hidden shadow-2xl animate-fade-in overflow-x-auto">
@@ -88,7 +111,7 @@ export default function SalesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border/30 dark:divide-white/5">
-              {sales.map((sale) => (
+              {filteredSales.map((sale) => (
                 <tr key={sale.id} className="group hover:bg-white/1 transition-colors">
                   <td className="px-8 py-6">
                     <Link href={`/dashboard/sales/${sale.id}`}>

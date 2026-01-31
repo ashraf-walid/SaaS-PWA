@@ -1,13 +1,16 @@
 import { ROUTES } from './preloadRoutes';
 
 /**
- * Trigger Application Pre-caching using Next.js Router
- * Loads pages one by one to ensure code split chunks are cached for offline use.
+ * Trigger Application Pre-caching using Next.js Router + Service Worker
+ * Two-phase approach:
+ * 1. Prefetch JavaScript chunks via Next.js router
+ * 2. Request Service Worker to cache HTML pages
  * 
  * @param {Object} router - Next.js App Router instance
+ * @param {string} locale - Current locale (ar/en)
  * @returns {Promise<void>}
  */
-export async function triggerPrecaching(router) {
+export async function triggerPrecaching(router, locale = 'ar') {
     if (!router) {
         console.warn('⚠️ Router instance not provided for precaching.');
         return;
@@ -18,38 +21,47 @@ export async function triggerPrecaching(router) {
     // Helper delay to prevent freezing the main thread and allow UI updates
     const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-    const processedRoutes = ROUTES.map(route => {
-        // Remove /[locale] prefix as the router handles localization automatically
-        // This prevents double locales in URLs (e.g., /en/en/customers)
-        let path = route.replace('/[locale]', '') || '/';
-
-        // Replace dynamic segments with a placeholder to trigger code splitting loading.
-        // NOTE: We use '0' as a safe dummy ID.
-        // Since most pages are Client Components that fetch data in useEffect,
-        // prefetching '0' successfully loads the Page Component Code (JS chunks)
-        // even if the data fetch subsequently fails (404) on the client.
-        // This ensures the PWA has the UI code offline.
+    // Build full URLs with locale prefix
+    const fullUrls = ROUTES.map(route => {
+        let path = route.replace('/[locale]', `/${locale}`) || `/${locale}`;
+        // Replace dynamic segments with placeholder
         return path.replace(/\[.*?\]/g, '0');
     });
 
-    // Deduplicate
-    const uniqueRoutes = [...new Set(processedRoutes)];
+    // Add critical static routes
+    const criticalRoutes = [
+        `/${locale}`,
+        `/${locale}/dashboard`,
+        `/${locale}/waiting-approval`,
+        '/offline.html',
+        '/manifest.json'
+    ];
 
-    // Load one by one
-    for (const route of uniqueRoutes) {
+    const allUrls = [...new Set([...fullUrls, ...criticalRoutes])];
+    const routesForPrefetch = allUrls.filter(u => !u.includes('.html') && !u.includes('.json'));
+
+    // Phase 1: Prefetch JavaScript chunks
+    console.log('📥 Phase 1: Prefetching JavaScript chunks...');
+    for (const route of routesForPrefetch) {
         try {
-            // Check if we verify the route or just fire-and-forget
             router.prefetch(route);
-
-            // Small delay to allow browser to yield back to UI
-            // and to simulate "one by one" loading effect
-            await delay(100);
+            await delay(50);
         } catch (e) {
             console.warn(`Failed to prefetch ${route}:`, e);
         }
     }
 
-    // Final buffer
-    await delay(500);
+    // Phase 2: Request Service Worker to cache HTML
+    if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+        console.log('📤 Phase 2: Requesting Service Worker to cache pages...');
+        navigator.serviceWorker.controller.postMessage({
+            type: 'CACHE_URLS',
+            payload: allUrls
+        });
+        await delay(1000);
+    } else {
+        console.warn('⚠️ Service Worker not active, skipping HTML caching');
+    }
+
     console.log('✅ Application precache sequence complete.');
 }

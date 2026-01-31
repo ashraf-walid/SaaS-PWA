@@ -40,6 +40,7 @@ function sortObjectKeys(obj) {
 }
 
 // Parse JWT payload without validation (validation happens via checksum & logic)
+// A function that unpacks the data portion (payload) of the JWT token in the browser in a Unicode-safe manner, and returns it as a ready-to-use object, without external libraries.
 function parseJwt(token) {
     try {
         const base64Url = token.split('.')[1];

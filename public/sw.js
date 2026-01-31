@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.1.9";
+const CACHE_VERSION = "v1.2.0";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 
@@ -132,20 +132,29 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "CACHE_URLS") {
     const urlsToCache = event.data.payload || [];
+    console.log(`🔹 SW received ${urlsToCache.length} URLs to cache`);
+
     event.waitUntil(
       caches.open(CACHE_NAME).then((cache) => {
+        let successCount = 0;
         return Promise.all(
           urlsToCache.map(async (url) => {
             try {
               const response = await fetch(url);
               if (response.ok) {
                 await cache.put(url, response);
+                successCount++;
+                console.log(`✅ Cached: ${url}`);
+              } else {
+                console.warn(`⚠️ Failed to cache ${url}: ${response.status}`);
               }
             } catch (err) {
-              console.warn(`Failed to precache ${url}:`, err);
+              console.warn(`❌ Error caching ${url}:`, err.message);
             }
           })
-        );
+        ).then(() => {
+          console.log(`✅ Successfully cached ${successCount}/${urlsToCache.length} URLs`);
+        });
       })
     );
   }
