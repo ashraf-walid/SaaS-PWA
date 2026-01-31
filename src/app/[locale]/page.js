@@ -301,7 +301,7 @@ export default function InitializationPage() {
 
           <div className="hidden lg:block text-xs text-muted-foreground">
             <p>{t('footer_offline')}</p>
-            <p className="mt-1">{t('footer_version ')}: {version}</p>
+            <p className="mt-1">{t('footer_version')}: {version}</p>
           </div>
         </div>
 

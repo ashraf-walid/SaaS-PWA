@@ -26,7 +26,7 @@ const STORE_NAME = 'app-config';
  */
 
 export const initDB = async () => {
-    return openDB(DB_NAME, 16, {
+    return openDB(DB_NAME, 17, {
         upgrade(db, oldVersion, newVersion, transaction) {
             // ... (rest of stores)
             if (!db.objectStoreNames.contains('stock_movements')) {
@@ -127,6 +127,14 @@ export const initDB = async () => {
 
             if (!db.objectStoreNames.contains('purchase_returns')) {
                 db.createObjectStore('purchase_returns', { keyPath: 'id' });
+            }
+
+            // Version 17: Event Logs
+            if (!db.objectStoreNames.contains('event_logs')) {
+                const logStore = db.createObjectStore('event_logs', { keyPath: 'id' });
+                logStore.createIndex('type', 'type', { unique: false });
+                logStore.createIndex('timestamp', 'timestamp', { unique: false });
+                logStore.createIndex('severity', 'severity', { unique: false });
             }
         },
     });

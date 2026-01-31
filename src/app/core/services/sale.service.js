@@ -3,6 +3,9 @@
 import { initDB } from "../../utils/db";
 import SaleSchema from "../schemas/sale.schema";
 import { validateSale } from "../validators/sale.validator";
+import { addLog } from "./log.service";
+import { EVENT_TYPES } from "../../../constants/eventTypes";
+import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
 const STORE_SALES = "sales";
 const STORE_CUSTOMERS = "customers";
@@ -70,6 +73,11 @@ export async function addSale(rawSale) {
         // 3. Validation
         const validation = await validateSale(sale);
         if (!validation.isValid) {
+            await addLog(EVENT_TYPES.SALE_CREATE_FAILED, { 
+                reason: 'Validation Failed', 
+                errors: validation.errors, 
+                customer: sale.customerName 
+            }, LOG_SEVERITY.WARNING, 'sales');
             return { success: false, errors: validation.errors };
         }
 
@@ -91,6 +99,7 @@ export async function addSale(rawSale) {
             const currentQty = stock ? (parseFloat(stock.quantity) || 0) : 0;
 
             if (currentQty < saleQty) {
+                // We don't log here because the transaction will abort and we catch it below
                 throw new Error(`الكمية غير كافية في هذا المخزن للصنف ${sItem.name || sItem.itemId}`);
             }
 
@@ -139,9 +148,24 @@ export async function addSale(rawSale) {
 
         await tx.done;
 
+        // Log Success
+        await addLog(EVENT_TYPES.SALE_CREATED, { 
+            saleId: sale.id, 
+            invoiceNumber: sale.invoiceNumber, 
+            amount: grandTotal,
+            by: sale.userId || 'Unknown' 
+        }, LOG_SEVERITY.INFO, 'sales');
+
         return { success: true, data: sale };
     } catch (error) {
         console.error("Add Sale Error:", error);
+        
+        await addLog(EVENT_TYPES.SALE_CREATE_FAILED, { 
+            reason: 'Exception', 
+            error: error.message,
+            stack: error.stack 
+        }, LOG_SEVERITY.ERROR, 'sales');
+
         return { success: false, errors: ["حدث خطأ أثناء معالجة عملية البيع"] };
     }
 }

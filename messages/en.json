@@ -92,7 +92,23 @@
     "export_error": "An error occurred during export",
     "invalid_file": "Invalid file. Please make sure to choose the correct backup file.",
     "restore_success": "Data restored successfully! Page will reload...",
-    "restore_error": "An error occurred during restoration"
+    "restore_error": "An error occurred during restoration",
+    "logs_title": "System Logs",
+    "logs_desc": "View and export system diagnostic events",
+    "refresh": "Refresh",
+    "clear_old": "Clear Old Logs",
+    "export_csv": "Export CSV",
+    "no_logs": "No logs found",
+    "time": "Time",
+    "severity": "Severity",
+    "source": "Source",
+    "type": "Type",
+    "details": "Details",
+    "all_severities": "All Severities",
+    "confirm_clear": "Are you sure you want to delete logs older than 30 days?",
+    "log_details": "Log Details",
+    "close": "Close",
+    "copy_json": "Copy JSON"
   },
   "Expenses": {
     "title": "Expenses Management",
@@ -1296,5 +1312,6 @@
       "cancel": "Cancel",
       "save": "Save Item",
       "saving": "Saving..."
-    }}
+    }
   }
+}

@@ -2,6 +2,7 @@
 
 import DashboardLayout from '@/app/components/DashboardLayout';
 import BackupSettings from '@/app/features/settings/BackupSettings';
+import LoggingSettings from '@/app/features/settings/LoggingSettings';
 import Icons from '@/components/Icons';
 import { useTranslations } from 'next-intl';
 
@@ -24,6 +25,10 @@ export default function SettingsPage() {
         <div className="space-y-6">
           <section className="bg-secondary/20 dark:bg-white/5 p-8 rounded-[2rem] border border-border/50 dark:border-white/10 shadow-2xl">
             <BackupSettings />
+          </section>
+
+          <section className="bg-secondary/20 dark:bg-white/5 p-8 rounded-[2rem] border border-border/50 dark:border-white/10 shadow-2xl">
+            <LoggingSettings />
           </section>
 
           {/* Add more setting sections here in the future (e.g., Company Info, Taxes, etc.) */}
