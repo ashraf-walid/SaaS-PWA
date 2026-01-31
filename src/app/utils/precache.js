@@ -21,23 +21,24 @@ export async function triggerPrecaching(router, locale = 'ar') {
     // Helper delay to prevent freezing the main thread and allow UI updates
     const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-    // Build full URLs with locale prefix
-    const fullUrls = ROUTES.map(route => {
-        let path = route.replace('/[locale]', `/${locale}`) || `/${locale}`;
+    // Build URLs by removing locale prefix (Next.js router adds it automatically)
+    const processedRoutes = ROUTES.map(route => {
+        // Remove /[locale] prefix - router handles localization automatically
+        let path = route.replace('/[locale]', '') || '/';
         // Replace dynamic segments with placeholder
         return path.replace(/\[.*?\]/g, '0');
     });
 
-    // Add critical static routes
+    // Add critical static routes (without locale - router adds it)
     const criticalRoutes = [
-        `/${locale}`,
-        `/${locale}/dashboard`,
-        `/${locale}/waiting-approval`,
+        '/',
+        '/dashboard',
+        '/waiting-approval',
         '/offline.html',
         '/manifest.json'
     ];
 
-    const allUrls = [...new Set([...fullUrls, ...criticalRoutes])];
+    const allUrls = [...new Set([...processedRoutes, ...criticalRoutes])];
     const routesForPrefetch = allUrls.filter(u => !u.includes('.html') && !u.includes('.json'));
 
     // Phase 1: Prefetch JavaScript chunks
@@ -54,9 +55,20 @@ export async function triggerPrecaching(router, locale = 'ar') {
     // Phase 2: Request Service Worker to cache HTML
     if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
         console.log('📤 Phase 2: Requesting Service Worker to cache pages...');
+
+        // For Service Worker, we need to add locale prefix manually since SW doesn't use Next.js router
+        const urlsForSW = allUrls.map(url => {
+            // Already has locale or is static file
+            if (url.startsWith('/offline') || url.startsWith('/manifest')) {
+                return url;
+            }
+            // Add locale prefix for SW
+            return `/${locale}${url}`;
+        });
+
         navigator.serviceWorker.controller.postMessage({
             type: 'CACHE_URLS',
-            payload: allUrls
+            payload: urlsForSW
         });
         await delay(1000);
     } else {
