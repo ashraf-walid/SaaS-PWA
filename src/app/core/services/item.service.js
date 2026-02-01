@@ -229,6 +229,108 @@ export async function updateItem(itemId, updates) {
   return { success: true, data: updatedItem };
 }
 
+
+/**
+ * Import Item (Smart Upsert)
+ * If item exists (by SKU or Name), update stock for the specific location.
+ * If not, create new item.
+ */
+export async function importItem(rawItem) {
+  try {
+    const db = await initDB();
+    const allItems = await db.getAll(STORE_ITEMS);
+    const locationId = rawItem.locationId || 'default';
+    const now = Date.now();
+
+    // 1. Try to find existing item
+    let existingItem = null;
+
+    // Check SKU first (Strongest Identifier)
+    if (rawItem.sku && String(rawItem.sku).trim() !== "") {
+      const safeSku = String(rawItem.sku).trim().toLowerCase();
+      existingItem = allItems.find(i => !i.isDeleted && i.sku && i.sku.trim().toLowerCase() === safeSku);
+    }
+
+    // Check Name if not found by SKU
+    if (!existingItem && rawItem.name) {
+      const safeName = String(rawItem.name).trim().toLowerCase();
+      existingItem = allItems.find(i => !i.isDeleted && i.name.trim().toLowerCase() === safeName);
+    }
+
+    if (existingItem) {
+      // --- UPDATE EXISTING ITEM STOCK ---
+      const itemId = existingItem.id;
+      const stockId = `${itemId}_${locationId}`;
+
+      // Get Stock
+      let stock = await db.get(STORE_STOCKS, stockId);
+      const isNewStock = !stock;
+
+      if (isNewStock) {
+        stock = {
+          ...StockSchema,
+          id: stockId,
+          itemId: itemId,
+          locationId: locationId,
+          quantity: 0,
+          createdAt: now
+        };
+      }
+
+      const oldQuantity = stock.quantity || 0;
+      const newQuantity = parseFloat(rawItem.quantity) || 0;
+
+      // Update Stock Values (Always overwrite with imported values if present)
+      stock.quantity = newQuantity;
+
+      if (rawItem.costPrice !== undefined) stock.costPrice = parseFloat(rawItem.costPrice) || 0;
+      if (rawItem.sellPrice !== undefined) stock.sellPrice = parseFloat(rawItem.sellPrice) || 0;
+      if (rawItem.minQuantity !== undefined) stock.minQuantity = parseFloat(rawItem.minQuantity) || 0;
+
+      stock.lastUpdated = now;
+
+      // Update Item Global Prices (Reflect latest import)
+      if (rawItem.costPrice !== undefined) existingItem.costPrice = parseFloat(rawItem.costPrice) || existingItem.costPrice;
+      if (rawItem.sellPrice !== undefined) existingItem.sellPrice = parseFloat(rawItem.sellPrice) || existingItem.sellPrice;
+      existingItem.updatedAt = now;
+
+      // Persist
+      const tx = db.transaction([STORE_ITEMS, STORE_STOCKS, "stock_movements"], 'readwrite');
+      await tx.objectStore(STORE_STOCKS).put(stock);
+      await tx.objectStore(STORE_ITEMS).put(existingItem);
+
+      // Record Movement if quantity changed
+      // Import usually sets the "Balance", so the movement is the difference (Adjustment)
+      // OR we can log it as 'IMPORT' type if we had one, but 'ADJUSTMENT' or 'INITIAL' is close enough.
+      // If it's new stock record, it's INITIAL.
+      if (newQuantity !== oldQuantity) {
+        const diff = newQuantity - oldQuantity;
+        // Import stock service dynamically
+        const { recordMovement } = await import("./stock.service");
+
+        await recordMovement(tx, {
+          itemId: itemId,
+          toLocationId: locationId, // For IN
+          fromLocationId: null,      // For OUT/ADJUSTMENT
+          quantity: Math.abs(diff),
+          type: isNewStock ? 'INITIAL' : 'ADJUSTMENT',
+          description: isNewStock ? `رصيد استيراد (جديد)` : `تحديث استيراد (تغيير رصيد)`
+        });
+      }
+
+      await tx.done;
+      return { success: true, data: { ...existingItem, stock }, isUpdate: true };
+
+    } else {
+      // --- CREATE NEW ITEM ---
+      return addItem(rawItem);
+    }
+  } catch (error) {
+    console.error("Import Item Error:", error);
+    return { success: false, errors: ["حدث خطأ أثناء استيراد الصنف"] };
+  }
+}
+
 export async function deleteItem(itemId) {
   try {
     const db = await initDB();

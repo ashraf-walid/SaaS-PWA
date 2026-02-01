@@ -5,8 +5,9 @@ import DashboardLayout from '@/app/components/DashboardLayout';
 import Icons from '@/components/Icons';
 import { Link, useRouter } from '@/i18n/navigation';
 import * as XLSX from 'xlsx';
-import { addItem } from '@/app/core/services/item.service';
+import { addItem, importItem } from '@/app/core/services/item.service';
 import { getLocations } from '@/app/core/services/location.service';
+import { getOrCreateCategoryByName } from '@/app/core/services/category.service';
 import { useTranslations, useLocale } from 'next-intl';
 
 export default function ImportItemsPage() {
@@ -78,7 +79,34 @@ export default function ImportItemsPage() {
 
     // Process sequentially to avoid DB locking issues if any, 
     // though IDB can handle parallel, sequential is safer for logic heavy ops
+    const processedNames = new Set();
+
     for (const row of previewData) {
+      const rawName = row.name ? String(row.name).trim() : '';
+
+      // Check for duplicates within the file immediately
+      if (rawName && processedNames.has(rawName.toLowerCase())) {
+        failedCount++;
+        errors.push({ name: rawName, error: isRTL ? 'اسم مكرر داخل الملف' : 'Duplicate name in file' });
+        continue;
+      }
+      if (rawName) processedNames.add(rawName.toLowerCase());
+
+      // Resolve Category ID from Name if provided
+      const categoryName = row.category || row.categoryId; // Support 'category' column or 'categoryId' column as name
+      let finalCategoryId = '';
+
+      if (categoryName) {
+        try {
+          const category = await getOrCreateCategoryByName(String(categoryName));
+          if (category) {
+            finalCategoryId = category.id;
+          }
+        } catch (e) {
+          console.error("Failed to resolve category:", categoryName, e);
+        }
+      }
+
       // Map Excel columns to Service Schema
       // Expected columns: name, sku, unit, description, categoryId, quantity, minQuantity, costPrice, sellPrice, locationId
       const rawItem = {
@@ -86,7 +114,7 @@ export default function ImportItemsPage() {
         sku: row.sku ? String(row.sku) : '',
         unit: row.unit || 'pcs',
         description: row.description || '',
-        categoryId: row.categoryId || '',
+        categoryId: finalCategoryId,
         quantity: row.quantity || 0,
         minQuantity: row.minQuantity || 0,
         costPrice: row.costPrice || 0,
@@ -94,9 +122,15 @@ export default function ImportItemsPage() {
         locationId: targetLocationId // Use selected target location
       };
 
-      const result = await addItem(rawItem);
+      // Use specialized importItem function which handles:
+      // 1. Finding existing item by SKU/Name
+      // 2. Creating New Item if not found
+      // 3. Updating Stock for the specific Location if item exists
+      const result = await importItem(rawItem);
+
       if (result.success) {
         successCount++;
+        // If it was an update to an existing item, we can log it differently if needed
       } else {
         failedCount++;
         errors.push({ name: rawItem.name || 'Unknown', error: result.errors ? result.errors.join(', ') : 'Unknown Error' });
