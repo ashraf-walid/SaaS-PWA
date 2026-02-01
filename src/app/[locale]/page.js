@@ -20,7 +20,6 @@ export default function InitializationPage() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [error, setError] = useState("");
   const [cachingComplete, setCachingComplete] = useState(false);
-  const [redirectPath, setRedirectPath] = useState("/dashboard");
 
   // Listen for PWA installation prompt
   useEffect(() => {
@@ -57,12 +56,12 @@ export default function InitializationPage() {
       // Only auto-redirect if the prompt wasn't accepted/dismissed 
       // or if it was never there to begin with.
       if (!deferredPrompt) {
-        router.replace(redirectPath);
+        router.replace("/dashboard");
       }
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [preloading, deferredPrompt, router, cachingComplete, redirectPath]);
+  }, [preloading, deferredPrompt, router, cachingComplete]);
 
   const version = process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0";
 
@@ -216,9 +215,10 @@ export default function InitializationPage() {
         localStorage.setItem("app_session", "pending");
         console.log("Initialization Complete:", finalData);
 
-        // Trigger Pre-caching with UI feedback before buffering to waiting-approval
-        setRedirectPath("/waiting-approval");
-        setPreloading(true);
+        // Redirect
+        setTimeout(() => {
+          router.replace("/waiting-approval");
+        }, 2000);
         const { triggerPrecaching } = await import("@/app/utils/precache");
         await triggerPrecaching(router, locale);
         setCachingComplete(true);
