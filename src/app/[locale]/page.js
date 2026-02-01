@@ -20,6 +20,7 @@ export default function InitializationPage() {
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [error, setError] = useState("");
   const [cachingComplete, setCachingComplete] = useState(false);
+  const [redirectPath, setRedirectPath] = useState("/dashboard");
 
   // Listen for PWA installation prompt
   useEffect(() => {
@@ -56,12 +57,12 @@ export default function InitializationPage() {
       // Only auto-redirect if the prompt wasn't accepted/dismissed 
       // or if it was never there to begin with.
       if (!deferredPrompt) {
-        router.replace("/dashboard");
+        router.replace(redirectPath);
       }
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [preloading, deferredPrompt, router, cachingComplete]);
+  }, [preloading, deferredPrompt, router, cachingComplete, redirectPath]);
 
   const version = process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0";
 
@@ -215,10 +216,12 @@ export default function InitializationPage() {
         localStorage.setItem("app_session", "pending");
         console.log("Initialization Complete:", finalData);
 
-        // Redirect
-        setTimeout(() => {
-          router.replace("/waiting-approval");
-        }, 2000);
+        // Trigger Pre-caching with UI feedback before buffering to waiting-approval
+        setRedirectPath("/waiting-approval");
+        setPreloading(true);
+        const { triggerPrecaching } = await import("@/app/utils/precache");
+        await triggerPrecaching(router, locale);
+        setCachingComplete(true);
       } catch (err) {
         console.error("Submission Error:", err);
         setError(err.message || "Unexpected error happened. Please try again.");
@@ -419,7 +422,7 @@ export default function InitializationPage() {
                       <PlanCard
                         id="monthly"
                         title={t('plan_monthly')}
-                        price={`300 ${ct('currency_egp')}`}
+                        price={`699 ${ct('currency_egp')}`}
                         period={t('plan_period_month')}
                         selected={formData.plan === "monthly"}
                         onClick={() => handlePlanSelect("monthly")}
@@ -427,7 +430,7 @@ export default function InitializationPage() {
                       <PlanCard
                         id="yearly"
                         title={t('plan_yearly')}
-                        price={`3000 ${ct('currency_egp')}`}
+                        price={`6999 ${ct('currency_egp')}`}
                         period={t('plan_period_year')}
                         badge={t('plan_badge_save')}
                         selected={formData.plan === "yearly"}
