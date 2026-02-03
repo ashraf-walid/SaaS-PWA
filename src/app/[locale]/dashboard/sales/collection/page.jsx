@@ -198,7 +198,7 @@ export default function GeneralCollectionPage() {
                                     <div className="relative group">
                                         <input
                                             type="number"
-                                            step="0.01"
+                                            step="0.5"
                                             className="w-full bg-background dark:bg-black/20 border-2 border-border focus:border-green-500 rounded-2xl py-4 px-6 text-3xl font-black text-green-600 dark:text-green-400 font-mono outline-none transition-all group-hover:bg-gray-50 dark:group-hover:bg-black/30 placeholder:text-muted-foreground/50"
                                             placeholder={t('form.amount_placeholder')}
                                             value={form.amount}

@@ -40,6 +40,14 @@ export async function addItem(rawItem) {
       }
     }
 
+    const initialCostPrice = parseFloat(rawItem.costPrice) || 0;
+    const profitMargin = parseFloat(rawItem.profitMargin) || 15;
+    
+    // Calculate auto sell price: cost + profit margin
+    const autoSellPrice = initialCostPrice > 0 
+      ? Math.round(initialCostPrice * (1 + profitMargin / 100) * 100) / 100
+      : 0;
+
     // 1. Prepare descriptive item
     const item = {
       ...ItemSchema,
@@ -48,8 +56,8 @@ export async function addItem(rawItem) {
       sku: rawItem.sku,
       categoryId: rawItem.categoryId,
       unit: rawItem.unit,
-      costPrice: parseFloat(rawItem.costPrice) || 0,
-      sellPrice: parseFloat(rawItem.sellPrice) || 0,
+      sellPrice: autoSellPrice,
+      profitMargin: profitMargin,
       description: rawItem.description || "",
       createdAt: now,
       updatedAt: now
@@ -71,9 +79,8 @@ export async function addItem(rawItem) {
       locationId: locationId,
       quantity: parseFloat(rawItem.quantity) || 0,
       minQuantity: parseFloat(rawItem.minQuantity) || 0,
-      // Move prices to stock as they are "current price" (non-descriptive)
-      costPrice: parseFloat(rawItem.costPrice) || 0,
-      sellPrice: parseFloat(rawItem.sellPrice) || 0,
+      costPrice: initialCostPrice,
+      sellPrice: autoSellPrice,
       lastUpdated: now
     };
 
@@ -83,15 +90,30 @@ export async function addItem(rawItem) {
       return { success: false, errors: stockValidation.errors };
     }
 
-    // Pre-import stock service to avoid closing the transaction due to await import()
+    // Pre-import services
     const { recordMovement } = await import("./stock.service");
+    const { addPriceHistory } = await import("./priceHistory.service");
 
     // 5. Atomic Save
-    const tx = db.transaction([STORE_ITEMS, STORE_STOCKS, "stock_movements"], 'readwrite');
+    const tx = db.transaction([STORE_ITEMS, STORE_STOCKS, "stock_movements", "price_history"], 'readwrite');
     await tx.objectStore(STORE_ITEMS).add(item);
     await tx.objectStore(STORE_STOCKS).add(stock);
 
-    // 6. Record Initial Movement
+    // 6. Record Initial Price History (if cost price provided)
+    if (initialCostPrice > 0) {
+      await addPriceHistory({
+        itemId: item.id,
+        costPrice: initialCostPrice,
+        source: 'INITIAL',
+        sourceId: null,
+        locationId: locationId,
+        quantity: stock.quantity,
+        notes: 'التكلفة الأولية عند إنشاء الصنف',
+        date: now
+      }, tx);
+    }
+
+    // 7. Record Initial Movement
     if (stock.quantity > 0) {
       await recordMovement(tx, {
         itemId: item.id,
@@ -122,11 +144,17 @@ export async function getItems(includeStock = true) {
   if (!includeStock) return activeItems;
 
   const stocks = await db.getAll(STORE_STOCKS);
+  
+  // Import price history service
+  const { getLatestCostPrice } = await import("./priceHistory.service");
 
   // Aggregate stock for each item (sum of all locations)
-  return activeItems.map(item => {
+  const itemsWithStock = await Promise.all(activeItems.map(async (item) => {
     const itemStocks = stocks.filter(s => s.itemId === item.id);
     const totalQuantity = itemStocks.reduce((sum, s) => sum + (parseFloat(s.quantity) || 0), 0);
+
+    // Get latest cost price from price history
+    const latestCostPrice = await getLatestCostPrice(item.id);
 
     // For display, we might pick the primary location's price or just the first one found
     const firstStock = itemStocks[0] || {};
@@ -134,11 +162,13 @@ export async function getItems(includeStock = true) {
     return {
       ...item,
       quantity: totalQuantity, // Aggregate
-      costPrice: firstStock.costPrice || 0,
-      sellPrice: firstStock.sellPrice || 0,
+      costPrice: latestCostPrice, // From price history
+      sellPrice: item.sellPrice || firstStock.sellPrice || 0,
       minQuantity: firstStock.minQuantity || 0
     };
-  });
+  }));
+
+  return itemsWithStock;
 }
 
 export async function getItemById(itemId, locationId = null) {
@@ -191,14 +221,27 @@ export async function updateItem(itemId, updates) {
     }
   }
 
+  // Import price history service
+  const { getLatestCostPrice } = await import("./priceHistory.service");
+
+  // If profit margin is updated, recalculate sell price
+  let newSellPrice = item.sellPrice;
+  if (updates.profitMargin !== undefined) {
+    const latestCost = await getLatestCostPrice(itemId);
+    if (latestCost > 0) {
+      const profitMargin = parseFloat(updates.profitMargin) || 15;
+      newSellPrice = Math.round(latestCost * (1 + profitMargin / 100) * 100) / 100;
+    }
+  }
+
   const updatedItem = {
     ...item,
     name: updates.name !== undefined ? updates.name : item.name,
     sku: updates.sku !== undefined ? updates.sku : item.sku,
     categoryId: updates.categoryId !== undefined ? updates.categoryId : item.categoryId,
     unit: updates.unit !== undefined ? updates.unit : item.unit,
-    costPrice: updates.costPrice !== undefined ? parseFloat(updates.costPrice) : item.costPrice,
-    sellPrice: updates.sellPrice !== undefined ? parseFloat(updates.sellPrice) : item.sellPrice,
+    profitMargin: updates.profitMargin !== undefined ? parseFloat(updates.profitMargin) : item.profitMargin,
+    sellPrice: updates.profitMargin !== undefined ? newSellPrice : (updates.sellPrice !== undefined ? parseFloat(updates.sellPrice) : item.sellPrice),
     description: updates.description !== undefined ? updates.description : item.description,
     updatedAt: Date.now()
   };
@@ -209,7 +252,7 @@ export async function updateItem(itemId, updates) {
   await db.put(STORE_ITEMS, updatedItem);
 
   // If stock updates are provided for a specific location
-  if (updates.locationId && (updates.quantity !== undefined || updates.costPrice !== undefined || updates.sellPrice !== undefined)) {
+  if (updates.locationId && (updates.quantity !== undefined || updates.minQuantity !== undefined)) {
     const stockId = `${itemId}_${updates.locationId}`;
     let stock = await db.get(STORE_STOCKS, stockId);
 
@@ -218,9 +261,12 @@ export async function updateItem(itemId, updates) {
     }
 
     if (updates.quantity !== undefined) stock.quantity = parseFloat(updates.quantity);
-    if (updates.costPrice !== undefined) stock.costPrice = parseFloat(updates.costPrice);
-    if (updates.sellPrice !== undefined) stock.sellPrice = parseFloat(updates.sellPrice);
     if (updates.minQuantity !== undefined) stock.minQuantity = parseFloat(updates.minQuantity);
+    
+    // Update sell price in stock if profit margin changed
+    if (updates.profitMargin !== undefined) {
+      stock.sellPrice = newSellPrice;
+    }
 
     stock.lastUpdated = Date.now();
     await db.put(STORE_STOCKS, stock);
@@ -279,39 +325,63 @@ export async function importItem(rawItem) {
 
       const oldQuantity = stock.quantity || 0;
       const newQuantity = parseFloat(rawItem.quantity) || 0;
+      const importCostPrice = parseFloat(rawItem.costPrice) || 0;
 
-      // Update Stock Values (Always overwrite with imported values if present)
+      // Update Stock Values
       stock.quantity = newQuantity;
-
-      if (rawItem.costPrice !== undefined) stock.costPrice = parseFloat(rawItem.costPrice) || 0;
-      if (rawItem.sellPrice !== undefined) stock.sellPrice = parseFloat(rawItem.sellPrice) || 0;
       if (rawItem.minQuantity !== undefined) stock.minQuantity = parseFloat(rawItem.minQuantity) || 0;
+
+      // Import services
+      const { addPriceHistory, getLatestCostPrice } = await import("./priceHistory.service");
+      const { recordMovement } = await import("./stock.service");
+
+      // Calculate new cost and sell price
+      let newCostPrice = await getLatestCostPrice(itemId, locationId);
+      
+      if (importCostPrice > 0) {
+        newCostPrice = importCostPrice;
+      }
+
+      stock.costPrice = newCostPrice;
+
+      // Auto-calculate sell price
+      const profitMargin = existingItem.profitMargin || 15;
+      const newSellPrice = newCostPrice > 0 
+        ? Math.round(newCostPrice * (1 + profitMargin / 100) * 100) / 100
+        : existingItem.sellPrice;
+
+      stock.sellPrice = newSellPrice;
+      existingItem.sellPrice = newSellPrice;
+      existingItem.updatedAt = now;
 
       stock.lastUpdated = now;
 
-      // Update Item Global Prices (Reflect latest import)
-      if (rawItem.costPrice !== undefined) existingItem.costPrice = parseFloat(rawItem.costPrice) || existingItem.costPrice;
-      if (rawItem.sellPrice !== undefined) existingItem.sellPrice = parseFloat(rawItem.sellPrice) || existingItem.sellPrice;
-      existingItem.updatedAt = now;
-
       // Persist
-      const tx = db.transaction([STORE_ITEMS, STORE_STOCKS, "stock_movements"], 'readwrite');
+      const tx = db.transaction([STORE_ITEMS, STORE_STOCKS, "stock_movements", "price_history"], 'readwrite');
       await tx.objectStore(STORE_STOCKS).put(stock);
       await tx.objectStore(STORE_ITEMS).put(existingItem);
 
+      // Record Price History if cost changed
+      if (importCostPrice > 0) {
+        await addPriceHistory({
+          itemId: itemId,
+          costPrice: importCostPrice,
+          source: 'ADJUSTMENT',
+          sourceId: null,
+          locationId: locationId,
+          quantity: newQuantity,
+          notes: 'تحديث سعر من الاستيراد',
+          date: now
+        }, tx);
+      }
+
       // Record Movement if quantity changed
-      // Import usually sets the "Balance", so the movement is the difference (Adjustment)
-      // OR we can log it as 'IMPORT' type if we had one, but 'ADJUSTMENT' or 'INITIAL' is close enough.
-      // If it's new stock record, it's INITIAL.
       if (newQuantity !== oldQuantity) {
         const diff = newQuantity - oldQuantity;
-        // Import stock service dynamically
-        const { recordMovement } = await import("./stock.service");
-
         await recordMovement(tx, {
           itemId: itemId,
-          toLocationId: locationId, // For IN
-          fromLocationId: null,      // For OUT/ADJUSTMENT
+          toLocationId: locationId,
+          fromLocationId: null,
           quantity: Math.abs(diff),
           type: isNewStock ? 'INITIAL' : 'ADJUSTMENT',
           description: isNewStock ? `رصيد استيراد (جديد)` : `تحديث استيراد (تغيير رصيد)`

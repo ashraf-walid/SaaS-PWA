@@ -434,7 +434,7 @@ export default function AddSale() {
                       <td className="px-4 py-5">
                         <input
                           type="number"
-                          step="0.01"
+                          step="0.5"
                           className="w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-lg px-3 py-2 text-center text-foreground font-mono font-bold focus:ring-1 focus:ring-primary outline-none"
                           value={item.unitPrice}
                           onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}

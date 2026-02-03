@@ -353,7 +353,7 @@ export default function AddPurchase() {
                           onChange={(e) => handleItemChange(index, 'purchasePrice', e.target.value)}
                           className={`w-full bg-transparent text-foreground font-mono focus:outline-none ${isRTL ? 'text-right' : 'text-left'}`}
                           min="0"
-                          step="1"
+                          step="0.5"
                         />
                       </td>
                       <td className={`px-4 py-4 font-mono font-bold text-muted-foreground ${isRTL ? 'text-right' : 'text-left'}`}>

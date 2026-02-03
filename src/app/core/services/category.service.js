@@ -27,16 +27,31 @@ export async function addCategory(rawCategory) {
     }
 }
 
-// Get all categories
+// Get all categories with dynamic itemCount
 export async function getCategories() {
     const db = await initDB();
-    return db.getAll(STORE_NAME);
+    const categories = await db.getAll(STORE_NAME);
+    
+    // Fallback: Get all items to calculate counts if itemCount in DB is not reliable or if we want on-the-fly accuracy
+    const items = await db.getAll("items");
+    
+    return categories.map(cat => ({
+        ...cat,
+        itemCount: items.filter(i => i.categoryId === cat.id && !i.isDeleted).length
+    }));
 }
 
-// Get category by ID
+// Get category by ID with dynamic itemCount
 export async function getCategoryById(id) {
     const db = await initDB();
-    return db.get(STORE_NAME, id);
+    const category = await db.get(STORE_NAME, id);
+    if (!category) return null;
+
+    const items = await db.getAll("items");
+    return {
+        ...category,
+        itemCount: items.filter(i => i.categoryId === id && !i.isDeleted).length
+    };
 }
 
 // Update category

@@ -213,7 +213,7 @@ export default function EditCustomerPage({ params }) {
                                         value={formData.openingBalance}
                                         onChange={handleChange}
                                         placeholder="0.00"
-                                        step="1"
+                                        step="0.5"
                                         min="0"
                                         className="input-field pl-16 text-left font-mono"
                                         dir="rtl"

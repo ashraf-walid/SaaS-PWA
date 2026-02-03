@@ -196,7 +196,7 @@ export default function AddCustomer() {
                                     value={formData.openingBalance}
                                     onChange={handleChange}
                                     placeholder="0.00"
-                                    step="1"
+                                    step="0.5"
                                     min="0"
                                     className={`input-field ${isRTL ? 'text-right' : 'text-right'} font-mono`}
                                     dir="ltr"

@@ -26,7 +26,7 @@ const STORE_NAME = 'app-config';
  */
 
 export const initDB = async () => {
-    return openDB(DB_NAME, 17, {
+    return openDB(DB_NAME, 19, {
         upgrade(db, oldVersion, newVersion, transaction) {
             // ... (rest of stores)
             if (!db.objectStoreNames.contains('stock_movements')) {
@@ -135,6 +135,13 @@ export const initDB = async () => {
                 logStore.createIndex('type', 'type', { unique: false });
                 logStore.createIndex('timestamp', 'timestamp', { unique: false });
                 logStore.createIndex('severity', 'severity', { unique: false });
+            }
+
+            // Version 18: Price History - Track all cost price changes
+            if (!db.objectStoreNames.contains('price_history')) {
+                const priceStore = db.createObjectStore('price_history', { keyPath: 'id' });
+                priceStore.createIndex('itemId', 'itemId', { unique: false });
+                priceStore.createIndex('date', 'date', { unique: false });
             }
         },
     });

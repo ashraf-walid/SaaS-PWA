@@ -276,7 +276,7 @@ export default function AddItem() {
                   value={formData.costPrice}
                   onChange={handleChange}
                   placeholder="0.00"
-                  step="1"
+                  step="0.5"
                   min="0"
                   className={`w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono ${isRTL ? 'pl-16 pr-4' : 'pr-16 pl-4'}`}
                 />
@@ -293,7 +293,7 @@ export default function AddItem() {
                   value={formData.sellPrice}
                   onChange={handleChange}
                   placeholder="0.00"
-                  step="1"
+                  step="0.5"
                   min="0"
                   className={`w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono ${isRTL ? 'pl-16 pr-4' : 'pr-16 pl-4'}`}
                 />

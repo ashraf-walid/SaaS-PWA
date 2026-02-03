@@ -53,11 +53,12 @@ export async function addPurchase(rawPurchase) {
             return { success: false, errors: validation.errors };
         }
 
-        // Pre-import stock service
+        // Pre-import services
         const { recordMovement } = await import("./stock.service");
+        const { addPriceHistory } = await import("./priceHistory.service");
 
         // 4. Execute Transaction
-        const tx = db.transaction([STORE_PURCHASES, STORE_SUPPLIERS, STORE_STOCKS, STORE_ITEMS, STORE_TREASURY, STORE_MOVEMENTS], 'readwrite');
+        const tx = db.transaction([STORE_PURCHASES, STORE_SUPPLIERS, STORE_STOCKS, STORE_ITEMS, STORE_TREASURY, STORE_MOVEMENTS, "price_history"], 'readwrite');
 
         // A. Save Purchase Invoice
         await tx.objectStore(STORE_PURCHASES).add(purchase);
@@ -69,10 +70,9 @@ export async function addPurchase(rawPurchase) {
         for (const pItem of purchase.items) {
             const stockId = `${pItem.itemId}_${locationId}`;
             let stock = await stockStore.get(stockId);
+            const item = await itemStore.get(pItem.itemId);
 
             if (!stock) {
-                // Get unit conversion or metadata if needed from item, but here we just create stock
-                const item = await itemStore.get(pItem.itemId);
                 stock = {
                     id: stockId,
                     itemId: pItem.itemId,
@@ -85,12 +85,44 @@ export async function addPurchase(rawPurchase) {
 
             const currentQty = parseFloat(stock.quantity) || 0;
             const newQty = parseFloat(pItem.quantity) || 0;
+            const currentCost = parseFloat(stock.costPrice) || 0;
+            const newCost = parseFloat(pItem.purchasePrice) || 0;
 
-            stock.quantity = currentQty + newQty;
-            stock.costPrice = parseFloat(pItem.purchasePrice) || 0;
+            // Calculate weighted average cost
+            const totalQty = currentQty + newQty;
+            const newAvgCost = totalQty > 0 
+                ? ((currentQty * currentCost) + (newQty * newCost)) / totalQty 
+                : newCost;
+
+            // Update stock quantity and cost
+            stock.quantity = totalQty;
+            stock.costPrice = newAvgCost;
+
+            // Auto-update sell price based on profit margin
+            const profitMargin = item?.profitMargin || 15;
+            stock.sellPrice = Math.round(newAvgCost * (1 + profitMargin / 100) * 100) / 100;
+
+            // Update item's sell price as well
+            if (item) {
+                item.sellPrice = stock.sellPrice;
+                item.updatedAt = now;
+                await itemStore.put(item);
+            }
+
             stock.lastUpdated = now;
-
             await stockStore.put(stock);
+
+            // Record Price History
+            await addPriceHistory({
+                itemId: pItem.itemId,
+                costPrice: newCost,
+                source: 'PURCHASE',
+                sourceId: purchase.id,
+                locationId: locationId,
+                quantity: newQty,
+                notes: `فاتورة شراء رقم ${purchase.invoiceNumber}`,
+                date: purchase.invoiceDate || now
+            }, tx);
 
             // Record Movement
             await recordMovement(tx, {

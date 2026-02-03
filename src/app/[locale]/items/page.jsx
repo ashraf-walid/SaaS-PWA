@@ -173,8 +173,8 @@ export default function ItemsPage() {
                                 className="w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-lg px-4 py-2.5 text-foreground focus:outline-none focus:border-primary/50 transition-colors font-medium"
                             >
                                 {categories.map(cat => (
-                                    <option key={cat.id} value={cat.id}>
-                                        {cat.name}
+                                    <option key={cat.id} value={cat.id} className="bg-background dark:bg-gray-900">
+                                        {cat.name} {cat.id !== 'all' ? `(${cat.itemCount || 0})` : ''}
                                     </option>
                                 ))}
                             </select>

@@ -134,7 +134,9 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
                     >
                         <option value="all" className="bg-background dark:bg-gray-900">{t('all_categories')}</option>
                         {categories.map(cat => (
-                            <option key={cat.id} value={cat.id} className="bg-background dark:bg-gray-900">{cat.name}</option>
+                            <option key={cat.id} value={cat.id} className="bg-background dark:bg-gray-900">
+                                {cat.name} ({cat.itemCount || 0})
+                            </option>
                         ))}
                     </select>
                 </div>

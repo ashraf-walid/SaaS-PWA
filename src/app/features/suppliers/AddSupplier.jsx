@@ -204,7 +204,7 @@ export default function AddSupplier() {
                                     value={formData.openingBalance}
                                     onChange={handleChange}
                                     placeholder="0"
-                                    step="1"
+                                    step="0.5"
                                     min="0"
                                     className="input-field text-right font-mono"
                                     dir="ltr"

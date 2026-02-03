@@ -7,8 +7,9 @@ const ItemSchema = {
   description: "",
   categoryId: "",
   unit: "pcs",
-  costPrice: 0,
-  sellPrice: 0,
+  // costPrice removed - now tracked in price_history
+  sellPrice: 0, // Auto-calculated from latest cost + 15%
+  profitMargin: 15, // Default profit margin percentage
   isActive: true,
   isDeleted: false,
 

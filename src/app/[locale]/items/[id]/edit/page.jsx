@@ -339,7 +339,7 @@ export default function EditItemPage({ params }) {
                                         value={formData.costPrice}
                                         onChange={handleChange}
                                         min="0"
-                                        step="1"
+                                        step="0.5"
                                         className="input-field font-mono"
                                     />
                                 </div>
@@ -351,7 +351,7 @@ export default function EditItemPage({ params }) {
                                         value={formData.sellPrice}
                                         onChange={handleChange}
                                         min="0"
-                                        step="1"
+                                        step="0.5"
                                         className="input-field font-mono"
                                     />
                                 </div>

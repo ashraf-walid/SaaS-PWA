@@ -1225,6 +1225,36 @@
         "ADJUSTMENT": "Adjustment",
         "RETURN": "Return"
       }
+    },
+    "tabs": {
+      "stock": "Stock & Ledger",
+      "pricing": "Price Intelligence"
+    },
+    "pricing": {
+      "title": "Cost Price Intelligence",
+      "subtitle": "Procurement cost tracking and analytics",
+      "stats": {
+        "weighted_avg": "Weighted Average Cost",
+        "last_cost": "Last Purchase Cost",
+        "trend": "Price Trend",
+        "min_max": "Price Range (Min/Max)"
+      },
+      "history": {
+        "title": "Price History Ledger",
+        "date": "Date",
+        "source": "Source",
+        "qty": "Quantity",
+        "cost": "Unit Cost",
+        "total": "Total Value",
+        "initial": "Initial Stock",
+        "purchase": "Purchase Invoice"
+      },
+      "location_compare": {
+        "title": "Branch Cost Comparison",
+        "location": "Location",
+        "avg_cost": "Avg Cost",
+        "last_cost": "Last Cost"
+      }
     }
   },
   "SupplierStatement": {

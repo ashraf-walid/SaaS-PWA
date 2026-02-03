@@ -164,7 +164,7 @@ export default function SupplierPaymentPage({ params }) {
                             <div className="relative group">
                                 <input
                                     type="number"
-                                    step="1"
+                                    step="0.5"
                                     required
                                     className="w-full bg-background dark:bg-black/20 border-2 border-border group-focus-within:border-primary/50 rounded-xl px-4 py-3 text-2xl font-mono font-bold text-foreground transition-all outline-none pl-12"
                                     value={formData.amount}
