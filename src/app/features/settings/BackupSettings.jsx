@@ -14,6 +14,8 @@ export default function BackupSettings() {
   const [isExporting, setIsExporting] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const [isUploadingDrive, setIsUploadingDrive] = useState(false);
+  const [isListingDrive, setIsListingDrive] = useState(false);
+  const [driveBackups, setDriveBackups] = useState([]);
   const [showConfirm, setShowConfirm] = useState(false);
   const [pendingBackupData, setPendingBackupData] = useState(null);
   const [error, setError] = useState(null);
@@ -30,7 +32,7 @@ export default function BackupSettings() {
     if (clientId) {
       googleDriveService.init(clientId).catch(console.error);
     }
-  }, []);
+  }, [locale]);
 
   const handleExport = async () => {
     setIsExporting(true);
@@ -51,7 +53,8 @@ export default function BackupSettings() {
         URL.revokeObjectURL(url);
 
         setCheckBackupDate();
-        setLastBackup(new Date().toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US'));
+        const now = new Date();
+        setLastBackup(now.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US'));
         setSuccess(t('export_success'));
       } else {
         setError(result.errors.join(', '));
@@ -83,8 +86,14 @@ export default function BackupSettings() {
         await googleDriveService.uploadFile(result.data, fileName);
 
         setCheckBackupDate();
-        setLastBackup(new Date().toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US'));
+        const now = new Date();
+        setLastBackup(now.toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US'));
         setSuccess(t('google_drive_success'));
+
+        // Refresh list if it's already shown
+        if (driveBackups.length > 0) {
+          handleListGoogleDrive();
+        }
       } else {
         setError(result.errors.join(', '));
       }
@@ -97,6 +106,43 @@ export default function BackupSettings() {
       }
     } finally {
       setIsUploadingDrive(false);
+    }
+  };
+
+  const handleListGoogleDrive = async () => {
+    setIsListingDrive(true);
+    setError(null);
+    try {
+      const files = await googleDriveService.listFiles();
+      setDriveBackups(files);
+    } catch (err) {
+      console.error(err);
+      setError(t('google_auth_error'));
+    } finally {
+      setIsListingDrive(false);
+    }
+  };
+
+  const handleRestoreFromDrive = async (file) => {
+    setIsRestoring(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const content = await googleDriveService.getFileContent(file.id);
+      const validation = isValidBackup(content);
+
+      if (validation.valid) {
+        setPendingBackupData(content);
+        setShowConfirm(true);
+      } else {
+        setError(validation.error);
+      }
+    } catch (err) {
+      console.error(err);
+      setError(t('restore_error'));
+    } finally {
+      setIsRestoring(false);
     }
   };
 
@@ -232,7 +278,7 @@ export default function BackupSettings() {
           </div>
         </div>
 
-        {/* Google Drive Card */}
+        {/* Google Drive Upload Card */}
         <div className="bg-secondary/30 dark:bg-white/5 p-6 rounded-2xl border border-border/50 dark:border-white/10 space-y-4">
           <div className="flex items-center justify-between">
             <Icons.Google className="text-green-500 w-8 h-8" />
@@ -254,6 +300,56 @@ export default function BackupSettings() {
             {isUploadingDrive ? <Icons.RefreshCw className="w-5 h-5 animate-spin" /> : <Icons.CloudUpload className="w-5 h-5" />}
             {t('google_drive_btn')}
           </button>
+        </div>
+
+        {/* Google Drive Restore Card */}
+        <div className="bg-secondary/30 dark:bg-white/5 p-6 rounded-2xl border border-border/50 dark:border-white/10 space-y-4">
+          <div className="flex items-center justify-between">
+            <Icons.Google className="text-green-500 w-8 h-8" />
+            <span className="text-[10px] bg-amber-500/10 text-amber-500 px-2 py-1 rounded-full font-bold">
+              Google Drive Restore
+            </span>
+          </div>
+          <div>
+            <h3 className="text-xl font-bold text-foreground mb-1">{t('google_drive_restore_title')}</h3>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              {t('google_drive_no_backups')}
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            {!driveBackups.length ? (
+              <button
+                onClick={handleListGoogleDrive}
+                disabled={isListingDrive || isRestoring}
+                className="w-full bg-secondary hover:bg-secondary/80 text-foreground font-bold py-3 rounded-xl transition-all border border-border flex items-center justify-center gap-2"
+              >
+                {isListingDrive ? <Icons.RefreshCw className="w-5 h-5 animate-spin" /> : <Icons.Search className="w-5 h-5" />}
+                {t('google_drive_restore_btn')}
+              </button>
+            ) : (
+              <div className="space-y-2 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
+                {driveBackups.map((file) => (
+                  <div key={file.id} className="flex items-center justify-between bg-black/20 p-3 rounded-lg border border-white/5">
+                    <div className="flex flex-col">
+                      <span className="text-xs font-bold truncate max-w-[150px]">{file.name}</span>
+                      <span className="text-[10px] text-muted-foreground">
+                        {new Date(file.createdTime).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')}
+                      </span>
+                    </div>
+                    <button
+                      onClick={() => handleRestoreFromDrive(file)}
+                      disabled={isRestoring}
+                      className="text-[10px] bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1"
+                    >
+                      <Icons.RefreshCw className={`w-3 h-3 ${isRestoring ? 'animate-spin' : ''}`} />
+                      {t('google_drive_restore_confirm')}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

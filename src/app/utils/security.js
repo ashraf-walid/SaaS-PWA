@@ -174,3 +174,42 @@ export async function verifySystemIntegrity(config) {
         return { isValid: false, reason: 'ERROR' };
     }
 }
+
+/**
+ * Server Sync: Verifies local data with the server when online.
+ * This ensures the license hasn't been revoked and updates the "lastVerifiedTime".
+ */
+export async function syncLicenseWithServer(currentConfig) {
+    if (!navigator.onLine) return { status: 'OFFLINE' };
+
+    try {
+        console.log("🔄 Syncing license with server...");
+        const response = await fetch('/api/check-status', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ deviceId: currentConfig.deviceId })
+        });
+
+        const serverData = await response.json();
+
+        if (serverData.status === 'approved' && serverData.licenseToken === currentConfig.licenseToken) {
+            // Update the config with current server time and new checksum
+            const updatedConfig = await createSecureConfig({
+                ...currentConfig,
+                lastVerifiedTime: Date.now(),
+                serverValidated: true
+            });
+
+            console.log("✅ Server Sync Successful");
+            return { status: 'SYNCED', config: updatedConfig };
+        } else if (serverData.status === 'expired' || serverData.status === 'rejected') {
+            return { status: 'INVALID', reason: serverData.status.toUpperCase() };
+        } else {
+            // Revoked or token mismatch
+            return { status: 'INVALID', reason: 'REVOKED' };
+        }
+    } catch (error) {
+        console.error("❌ Sync Error:", error);
+        return { status: 'ERROR' };
+    }
+}

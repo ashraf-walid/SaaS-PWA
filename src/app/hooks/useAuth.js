@@ -33,7 +33,7 @@ export function useAuth() {
                 }
 
                 // 3. Perform security verification
-                const { verifySystemIntegrity, createSecureConfig } = await import('../utils/security');
+                const { verifySystemIntegrity, createSecureConfig, syncLicenseWithServer } = await import('../utils/security');
                 const integrity = await verifySystemIntegrity(dbData);
 
                 if (!integrity.isValid) {
@@ -51,10 +51,24 @@ export function useAuth() {
                     return;
                 }
 
-                // 4. Set verified data and update Moving High-Water Mark for time
-                // This prevents users from moving the clock back to bypass expiration in the future
+                // 4. Online Sync: Double-check with server if online
+                let finalConfig = dbData;
+                if (navigator.onLine) {
+                    const syncResult = await syncLicenseWithServer(dbData);
+                    if (syncResult.status === 'SYNCED') {
+                        finalConfig = syncResult.config;
+                    } else if (syncResult.status === 'INVALID') {
+                        console.error('License revoked by server. Clearing session.');
+                        localStorage.removeItem('app_session');
+                        // Optional: Clear IndexedDB as well if needed
+                        router.replace('/');
+                        return;
+                    }
+                }
+
+                // 5. Update Moving High-Water Mark for time and save
                 const updatedConfig = await createSecureConfig({
-                    ...dbData,
+                    ...finalConfig,
                     lastVerifiedTime: Date.now()
                 });
 

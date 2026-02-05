@@ -106,6 +106,57 @@ class GoogleDriveService {
 
         return await response.json();
     }
+
+    /**
+     * List Backup Files from Google Drive
+     */
+    async listFiles() {
+        if (!this.accessToken) {
+            await this.authenticate();
+        }
+
+        const query = "name contains 'saas-pwa-backup-' and mimeType = 'application/json'";
+        const url = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&orderBy=createdTime desc&fields=files(id, name, createdTime)`;
+
+        const response = await fetch(url, {
+            headers: {
+                Authorization: `Bearer ${this.accessToken}`,
+            },
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error?.message || 'Failed to list files from Google Drive');
+        }
+
+        const data = await response.json();
+        return data.files;
+    }
+
+    /**
+     * Download File Content from Google Drive
+     * @param {string} fileId - The ID of the file to download
+     */
+    async getFileContent(fileId) {
+        if (!this.accessToken) {
+            await this.authenticate();
+        }
+
+        const url = `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`;
+
+        const response = await fetch(url, {
+            headers: {
+                Authorization: `Bearer ${this.accessToken}`,
+            },
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error?.message || 'Failed to download file from Google Drive');
+        }
+
+        return await response.json();
+    }
 }
 
 export const googleDriveService = new GoogleDriveService();
