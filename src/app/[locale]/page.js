@@ -216,9 +216,7 @@ export default function InitializationPage() {
         console.log("Initialization Complete:", finalData);
 
         // Redirect
-        setTimeout(() => {
-          router.replace("/waiting-approval");
-        }, 2000);
+        router.replace("/waiting-approval");
         const { triggerPrecaching } = await import("@/app/utils/precache");
         await triggerPrecaching(router, locale);
         setCachingComplete(true);

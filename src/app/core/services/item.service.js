@@ -1,10 +1,13 @@
 // src/app/core/services/item.service.js
 
-import { initDB } from "../../utils/db";
+import { initDB, trackDataChange } from "../../utils/db";
 import { validateItem } from "../validators/item.validator";
 import { validateStock } from "../validators/stock.validator";
 import ItemSchema from "../schemas/item.schema";
 import StockSchema from "../schemas/stock.schema";
+import { addLog } from "./log.service";
+import { EVENT_TYPES } from "../../../constants/eventTypes";
+import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
 const STORE_ITEMS = "items";
 const STORE_STOCKS = "stocks";
@@ -42,9 +45,9 @@ export async function addItem(rawItem) {
 
     const initialCostPrice = parseFloat(rawItem.costPrice) || 0;
     const profitMargin = parseFloat(rawItem.profitMargin) || 15;
-    
+
     // Calculate auto sell price: cost + profit margin
-    const autoSellPrice = initialCostPrice > 0 
+    const autoSellPrice = initialCostPrice > 0
       ? Math.round(initialCostPrice * (1 + profitMargin / 100) * 100) / 100
       : 0;
 
@@ -125,6 +128,13 @@ export async function addItem(rawItem) {
     }
 
     await tx.done;
+    trackDataChange();
+
+    await addLog(EVENT_TYPES.ITEM_CREATED, {
+      itemId: item.id,
+      name: item.name,
+      sku: item.sku
+    }, LOG_SEVERITY.INFO, 'items');
 
     return { success: true, data: { ...item, stock } };
   } catch (error) {
@@ -144,7 +154,7 @@ export async function getItems(includeStock = true) {
   if (!includeStock) return activeItems;
 
   const stocks = await db.getAll(STORE_STOCKS);
-  
+
   // Import price history service
   const { getLatestCostPrice } = await import("./priceHistory.service");
 
@@ -196,6 +206,7 @@ export async function toggleItemStatus(itemId) {
   item.isActive = !item.isActive;
   item.updatedAt = Date.now();
   await db.put(STORE_ITEMS, item);
+  trackDataChange();
   return { success: true, data: item };
 }
 
@@ -250,6 +261,12 @@ export async function updateItem(itemId, updates) {
   if (!validation.isValid) return { success: false, errors: validation.errors };
 
   await db.put(STORE_ITEMS, updatedItem);
+  trackDataChange();
+
+  await addLog(EVENT_TYPES.ITEM_UPDATED, {
+    itemId: itemId,
+    name: updatedItem.name
+  }, LOG_SEVERITY.INFO, 'items');
 
   // If stock updates are provided for a specific location
   if (updates.locationId && (updates.quantity !== undefined || updates.minQuantity !== undefined)) {
@@ -262,7 +279,7 @@ export async function updateItem(itemId, updates) {
 
     if (updates.quantity !== undefined) stock.quantity = parseFloat(updates.quantity);
     if (updates.minQuantity !== undefined) stock.minQuantity = parseFloat(updates.minQuantity);
-    
+
     // Update sell price in stock if profit margin changed
     if (updates.profitMargin !== undefined) {
       stock.sellPrice = newSellPrice;
@@ -337,7 +354,7 @@ export async function importItem(rawItem) {
 
       // Calculate new cost and sell price
       let newCostPrice = await getLatestCostPrice(itemId, locationId);
-      
+
       if (importCostPrice > 0) {
         newCostPrice = importCostPrice;
       }
@@ -346,7 +363,7 @@ export async function importItem(rawItem) {
 
       // Auto-calculate sell price
       const profitMargin = existingItem.profitMargin || 15;
-      const newSellPrice = newCostPrice > 0 
+      const newSellPrice = newCostPrice > 0
         ? Math.round(newCostPrice * (1 + profitMargin / 100) * 100) / 100
         : existingItem.sellPrice;
 
@@ -389,6 +406,7 @@ export async function importItem(rawItem) {
       }
 
       await tx.done;
+      trackDataChange();
       return { success: true, data: { ...existingItem, stock }, isUpdate: true };
 
     } else {
@@ -452,6 +470,12 @@ export async function deleteItem(itemId) {
     item.updatedAt = Date.now();
 
     await db.put(STORE_ITEMS, item);
+    trackDataChange();
+
+    await addLog(EVENT_TYPES.ITEM_DELETED, {
+      itemId: itemId,
+      name: item.name
+    }, LOG_SEVERITY.WARNING, 'items');
     return { success: true };
 
   } catch (error) {

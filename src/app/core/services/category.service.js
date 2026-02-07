@@ -1,7 +1,10 @@
 // src/app/core/services/category.service.js
 
-import { initDB } from "../../utils/db";
+import { initDB, trackDataChange } from "../../utils/db";
 import CategorySchema from "../schemas/category.schema";
+import { addLog } from "./log.service";
+import { EVENT_TYPES } from "../../../constants/eventTypes";
+import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
 const STORE_NAME = "categories";
 
@@ -19,6 +22,12 @@ export async function addCategory(rawCategory) {
 
         const db = await initDB();
         await db.put(STORE_NAME, category);
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.CATEGORY_CREATED, {
+            categoryId: category.id,
+            name: category.name
+        }, LOG_SEVERITY.INFO, 'items');
 
         return { success: true, data: category };
     } catch (error) {
@@ -31,10 +40,10 @@ export async function addCategory(rawCategory) {
 export async function getCategories() {
     const db = await initDB();
     const categories = await db.getAll(STORE_NAME);
-    
+
     // Fallback: Get all items to calculate counts if itemCount in DB is not reliable or if we want on-the-fly accuracy
     const items = await db.getAll("items");
-    
+
     return categories.map(cat => ({
         ...cat,
         itemCount: items.filter(i => i.categoryId === cat.id && !i.isDeleted).length
@@ -70,6 +79,12 @@ export async function updateCategory(id, updates) {
     };
 
     await db.put(STORE_NAME, updatedCategory);
+    await trackDataChange();
+
+    await addLog(EVENT_TYPES.CATEGORY_UPDATED, {
+        categoryId: id,
+        name: updatedCategory.name
+    }, LOG_SEVERITY.INFO, 'items');
     return { success: true, data: updatedCategory };
 }
 

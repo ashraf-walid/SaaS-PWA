@@ -1,5 +1,8 @@
-import { initDB } from "../../utils/db";
+import { initDB, trackDataChange } from "../../utils/db";
 import { CustomerPaymentSchema } from "../schemas/customerPayment.schema";
+import { addLog } from "./log.service";
+import { EVENT_TYPES } from "../../../constants/eventTypes";
+import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
 const STORE_PAYMENTS = 'customer_payments';
 const STORE_CUSTOMERS = 'customers';
@@ -57,6 +60,15 @@ export async function addCustomerPayment(paymentData) {
         }
 
         await tx.done;
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.CUSTOMER_PAYMENT_CREATED, {
+            paymentId: payment.id,
+            customerId: payment.customerId,
+            customerName: payment.customerName,
+            amount: payment.amount
+        }, LOG_SEVERITY.INFO, 'customers');
+
         return { success: true, id: payment.id };
 
     } catch (error) {
@@ -120,6 +132,7 @@ export async function deleteCustomerPayment(id) {
         }
 
         await tx.done;
+        await trackDataChange();
         return { success: true };
 
     } catch (error) {

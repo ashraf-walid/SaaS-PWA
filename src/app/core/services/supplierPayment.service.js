@@ -1,8 +1,11 @@
 // src/app/core/services/supplierPayment.service.js
 
-import { initDB } from "../../utils/db";
+import { initDB, trackDataChange } from "../../utils/db";
 import SupplierPaymentSchema from "../schemas/supplierPayment.schema";
 import { validateSupplierPayment } from "../validators/supplierPayment.validator";
+import { addLog } from "./log.service";
+import { EVENT_TYPES } from "../../../constants/eventTypes";
+import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
 const STORE_PAYMENTS = "supplier_payments";
 const STORE_SUPPLIERS = "suppliers";
@@ -81,6 +84,14 @@ export async function addSupplierPayment(rawPayment) {
         }
 
         await tx.done;
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.SUPPLIER_PAYMENT_CREATED, {
+            paymentId: payment.id,
+            supplierId: payment.supplierId,
+            supplierName: payment.supplierName,
+            amount: payment.amount
+        }, LOG_SEVERITY.INFO, 'suppliers');
 
         return { success: true, data: payment };
     } catch (error) {
@@ -164,6 +175,7 @@ export async function deleteSupplierPayment(id) {
         }
 
         await tx.done;
+        await trackDataChange();
 
         return { success: true };
     } catch (error) {

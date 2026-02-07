@@ -4,8 +4,10 @@ import { useState, useEffect } from 'react';
 import Icons from '@/components/Icons';
 import { exportBackup, isValidBackup, restoreBackup, getLastBackupDate, setCheckBackupDate } from '@/app/core/services/backup.service';
 import { googleDriveService } from '@/app/core/services/googleDrive.service';
+import { getLastDataChange } from '@/app/utils/db';
 import RestoreConfirmationModal from '@/app/components/RestoreConfirmationModal';
 import { useTranslations, useLocale } from 'next-intl';
+import { checkTimeSkew } from '@/app/utils/timeSync';
 
 export default function BackupSettings() {
   const t = useTranslations('Settings');
@@ -20,6 +22,9 @@ export default function BackupSettings() {
   const [pendingBackupData, setPendingBackupData] = useState(null);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
+  const [hasListed, setHasListed] = useState(false);
+  const [lastDataUpdate, setLastDataUpdate] = useState(null);
+  const [timeSkew, setTimeSkew] = useState(null);
 
   useEffect(() => {
     const date = getLastBackupDate();
@@ -32,6 +37,23 @@ export default function BackupSettings() {
     if (clientId) {
       googleDriveService.init(clientId).catch(console.error);
     }
+
+    // Get last data update
+    const dataDate = getLastDataChange();
+    if (dataDate) {
+      const timestamp = parseInt(dataDate);
+      setLastDataUpdate({
+        formatted: new Date(timestamp).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US'),
+        raw: timestamp
+      });
+    }
+
+    // Check for clock skew
+    checkTimeSkew().then(result => {
+      if (result.isSkewed) {
+        setTimeSkew(result.diffMinutes);
+      }
+    });
   }, [locale]);
 
   const handleExport = async () => {
@@ -115,6 +137,7 @@ export default function BackupSettings() {
     try {
       const files = await googleDriveService.listFiles();
       setDriveBackups(files);
+      setHasListed(true);
     } catch (err) {
       console.error(err);
       setError(t('google_auth_error'));
@@ -209,6 +232,17 @@ export default function BackupSettings() {
         </div>
       </div>
 
+      {/* Time Skew Warning */}
+      {timeSkew && (
+        <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 flex items-center gap-3 text-amber-500">
+          <Icons.Clock className="w-5 h-5 shrink-0 animate-pulse" />
+          <div className="text-sm">
+            <p className="font-bold">{t('time_skew_warning')}</p>
+            <p className="opacity-80 text-xs">{t('time_skew_desc', { mins: timeSkew })}</p>
+          </div>
+        </div>
+      )}
+
       {/* Notifications */}
       {error && (
         <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 flex items-center gap-3 text-red-400">
@@ -239,6 +273,14 @@ export default function BackupSettings() {
             <p className="text-sm text-muted-foreground leading-relaxed">
               {t('export_desc')}
             </p>
+            {lastDataUpdate && (
+              <div className="flex items-center gap-2 mt-2">
+                <Icons.Clock className="w-3 h-3 text-amber-500" />
+                <span className="text-[10px] text-amber-500 font-medium">
+                  {t('last_data_update')}: {lastDataUpdate.formatted}
+                </span>
+              </div>
+            )}
           </div>
           <button
             onClick={handleExport}
@@ -313,40 +355,61 @@ export default function BackupSettings() {
           <div>
             <h3 className="text-xl font-bold text-foreground mb-1">{t('google_drive_restore_title')}</h3>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              {t('google_drive_no_backups')}
+              {t('google_drive_restore_desc')}
             </p>
           </div>
 
           <div className="space-y-4">
             {!driveBackups.length ? (
-              <button
-                onClick={handleListGoogleDrive}
-                disabled={isListingDrive || isRestoring}
-                className="w-full bg-secondary hover:bg-secondary/80 text-foreground font-bold py-3 rounded-xl transition-all border border-border flex items-center justify-center gap-2"
-              >
-                {isListingDrive ? <Icons.RefreshCw className="w-5 h-5 animate-spin" /> : <Icons.Search className="w-5 h-5" />}
-                {t('google_drive_restore_btn')}
-              </button>
+              <div className="space-y-4">
+                <button
+                  onClick={handleListGoogleDrive}
+                  disabled={isListingDrive || isRestoring}
+                  className="w-full bg-secondary hover:bg-secondary/80 text-foreground font-bold py-3 rounded-xl transition-all border border-border flex items-center justify-center gap-2"
+                >
+                  {isListingDrive ? <Icons.RefreshCw className="w-5 h-5 animate-spin" /> : <Icons.Search className="w-5 h-5" />}
+                  {t('google_drive_restore_btn')}
+                </button>
+                {hasListed && (
+                  <p className="text-xs text-amber-500/80 text-center animate-pulse">
+                    {t('google_drive_no_backups')}
+                  </p>
+                )}
+              </div>
             ) : (
               <div className="space-y-2 max-h-48 overflow-y-auto pr-2 custom-scrollbar">
-                {driveBackups.map((file) => (
-                  <div key={file.id} className="flex items-center justify-between bg-black/20 p-3 rounded-lg border border-white/5">
-                    <div className="flex flex-col">
-                      <span className="text-xs font-bold truncate max-w-[150px]">{file.name}</span>
-                      <span className="text-[10px] text-muted-foreground">
-                        {new Date(file.createdTime).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')}
-                      </span>
+                {driveBackups.map((file) => {
+                  const backupTime = new Date(file.createdTime).getTime();
+                  const isNewer = lastDataUpdate?.raw ? (backupTime > (lastDataUpdate.raw + 1000)) : true; // +1s buffer
+                  const isSame = lastDataUpdate?.raw ? (Math.abs(backupTime - lastDataUpdate.raw) < 2000) : false;
+
+                  return (
+                    <div key={file.id} className="flex items-center justify-between bg-black/20 p-3 rounded-lg border border-white/5 relative overflow-hidden group">
+                      {/* Freshness Indicator */}
+                      <div className={`absolute top-0 left-0 w-1 h-full ${isNewer ? 'bg-green-500' : isSame ? 'bg-blue-500' : 'bg-secondary'}`} />
+
+                      <div className="flex flex-col">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-bold truncate max-w-37.5">{file.name}</span>
+                          {isNewer && <span className="text-[8px] bg-green-500/20 text-green-400 px-1.5 py-0.5 rounded-md font-bold uppercase">{t('status_newer')}</span>}
+                          {isSame && <span className="text-[8px] bg-blue-500/20 text-blue-400 px-1.5 py-0.5 rounded-md font-bold uppercase">{t('status_same')}</span>}
+                        </div>
+                        <span className="text-[10px] text-muted-foreground">
+                          {new Date(file.createdTime).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')}
+                        </span>
+                      </div>
+                      <button
+                        onClick={() => handleRestoreFromDrive(file)}
+                        disabled={isRestoring}
+                        className={`text-[10px] font-bold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 ${isNewer ? 'bg-green-600 hover:bg-green-500 text-white' : 'bg-amber-500 hover:bg-amber-400 text-black'
+                          }`}
+                      >
+                        <Icons.RefreshCw className={`w-3 h-3 ${isRestoring ? 'animate-spin' : ''}`} />
+                        {t('google_drive_restore_confirm')}
+                      </button>
                     </div>
-                    <button
-                      onClick={() => handleRestoreFromDrive(file)}
-                      disabled={isRestoring}
-                      className="text-[10px] bg-amber-500 hover:bg-amber-400 text-black font-bold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1"
-                    >
-                      <Icons.RefreshCw className={`w-3 h-3 ${isRestoring ? 'animate-spin' : ''}`} />
-                      {t('google_drive_restore_confirm')}
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

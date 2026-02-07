@@ -1,4 +1,5 @@
 import { openDB } from 'idb';
+import { createSecureConfig } from './security';
 
 const DB_NAME = 'app-db';
 const STORE_NAME = 'app-config';
@@ -23,10 +24,48 @@ const STORE_NAME = 'app-config';
  * 2. Load actual data from IndexedDB (secure)
  * 3. Verify integrity
  * 4. Proceed
+ * 
+ * Data Tracking:
+ * - 'last_db_change' in localStorage tracks the last time any record was modified.
  */
+export const trackDataChange = async () => {
+    if (typeof window !== 'undefined') {
+        const now = Date.now();
+        localStorage.setItem('last_db_change', now);
+
+        // Update sequence in DB
+        try {
+            const db = await initDB();
+            const config = await db.get(STORE_NAME, 'config') || { id: 'config' };
+            config.sequence = (config.sequence || 0) + 1;
+            config.updatedAt = now;
+            const secureConfig = await createSecureConfig(config);
+            await db.put(STORE_NAME, secureConfig);
+        } catch (e) {
+            console.error("Failed to update sequence", e);
+        }
+    }
+};
+
+export const getLastDataChange = () => {
+    if (typeof window !== 'undefined') {
+        return localStorage.getItem('last_db_change');
+    }
+    return null;
+};
+
+export const getSequenceValue = async () => {
+    try {
+        const db = await initDB();
+        const config = await db.get(STORE_NAME, 'config');
+        return config?.sequence || 0;
+    } catch (e) {
+        return 0;
+    }
+};
 
 export const initDB = async () => {
-    return openDB(DB_NAME, 19, {
+    return openDB(DB_NAME, 20, {
         upgrade(db, oldVersion, newVersion, transaction) {
             // ... (rest of stores)
             if (!db.objectStoreNames.contains('stock_movements')) {
@@ -147,11 +186,17 @@ export const initDB = async () => {
     });
 };
 
-export const saveConfig = async (config) => {
-    console.log("Saving config to DB...");
+export const saveConfig = async (config, isInternal = false) => {
+    console.log("Saving config to DB...", isInternal ? "(Internal)" : "(Data Change)");
     const db = await initDB();
-    // Use the object directly. If it has an 'id', it will be used as the key.
-    await db.put(STORE_NAME, config);
+    // Wrap with secure checksum before saving
+    const secureConfig = await createSecureConfig(config);
+    await db.put(STORE_NAME, secureConfig);
+
+    // Only track as a data change if NOT an internal update (like heartbeat/auth check)
+    if (!isInternal) {
+        await trackDataChange();
+    }
 };
 
 export const getConfig = async () => {

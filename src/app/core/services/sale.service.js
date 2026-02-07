@@ -1,6 +1,6 @@
 // src/app/core/services/sale.service.js
 
-import { initDB } from "../../utils/db";
+import { initDB, trackDataChange } from "../../utils/db";
 import SaleSchema from "../schemas/sale.schema";
 import { validateSale } from "../validators/sale.validator";
 import { addLog } from "./log.service";
@@ -73,10 +73,10 @@ export async function addSale(rawSale) {
         // 3. Validation
         const validation = await validateSale(sale);
         if (!validation.isValid) {
-            await addLog(EVENT_TYPES.SALE_CREATE_FAILED, { 
-                reason: 'Validation Failed', 
-                errors: validation.errors, 
-                customer: sale.customerName 
+            await addLog(EVENT_TYPES.SALE_CREATE_FAILED, {
+                reason: 'Validation Failed',
+                errors: validation.errors,
+                customer: sale.customerName
             }, LOG_SEVERITY.WARNING, 'sales');
             return { success: false, errors: validation.errors };
         }
@@ -147,23 +147,24 @@ export async function addSale(rawSale) {
         }
 
         await tx.done;
+        trackDataChange();
 
         // Log Success
-        await addLog(EVENT_TYPES.SALE_CREATED, { 
-            saleId: sale.id, 
-            invoiceNumber: sale.invoiceNumber, 
+        await addLog(EVENT_TYPES.SALE_CREATED, {
+            saleId: sale.id,
+            invoiceNumber: sale.invoiceNumber,
             amount: grandTotal,
-            by: sale.userId || 'Unknown' 
+            by: sale.userId || 'Unknown'
         }, LOG_SEVERITY.INFO, 'sales');
 
         return { success: true, data: sale };
     } catch (error) {
         console.error("Add Sale Error:", error);
-        
-        await addLog(EVENT_TYPES.SALE_CREATE_FAILED, { 
-            reason: 'Exception', 
+
+        await addLog(EVENT_TYPES.SALE_CREATE_FAILED, {
+            reason: 'Exception',
             error: error.message,
-            stack: error.stack 
+            stack: error.stack
         }, LOG_SEVERITY.ERROR, 'sales');
 
         return { success: false, errors: ["حدث خطأ أثناء معالجة عملية البيع"] };

@@ -48,9 +48,9 @@ export async function getItemPriceHistory(itemId, locationId = null) {
     try {
         const db = await initDB();
         const allHistory = await db.getAllFromIndex(STORE_PRICE_HISTORY, 'itemId', itemId);
-        
+
         let history = allHistory;
-        
+
         // Filter by location if specified
         if (locationId) {
             history = history.filter(h => h.locationId === locationId);
@@ -75,7 +75,7 @@ export async function getItemPriceHistory(itemId, locationId = null) {
 export async function getLatestCostPrice(itemId, locationId = null) {
     try {
         const history = await getItemPriceHistory(itemId, locationId);
-        
+
         if (history.length === 0) {
             return 0;
         }
@@ -97,7 +97,7 @@ export async function getLatestCostPrice(itemId, locationId = null) {
 export async function calculateAutoSellPrice(itemId, profitMargin = 15, locationId = null) {
     try {
         const latestCost = await getLatestCostPrice(itemId, locationId);
-        
+
         if (latestCost === 0) {
             return 0;
         }
@@ -119,7 +119,7 @@ export async function calculateAutoSellPrice(itemId, profitMargin = 15, location
 export async function getItemPriceStats(itemId, locationId = null) {
     try {
         const history = await getItemPriceHistory(itemId, locationId);
-        
+
         if (history.length === 0) {
             return {
                 count: 0,
@@ -134,7 +134,7 @@ export async function getItemPriceStats(itemId, locationId = null) {
 
         const prices = history.map(h => h.costPrice);
         const quantities = history.map(h => h.quantity || 0);
-        
+
         // Calculate weighted average
         const totalCost = history.reduce((sum, h) => sum + (h.costPrice * (h.quantity || 0)), 0);
         const totalQty = quantities.reduce((sum, qty) => sum + qty, 0);
@@ -168,12 +168,12 @@ export async function compareItemPricesByLocation(itemId) {
     try {
         const db = await initDB();
         const allHistory = await db.getAllFromIndex(STORE_PRICE_HISTORY, 'itemId', itemId);
-        
+
         const locationPrices = {};
 
         for (const record of allHistory) {
             const locId = record.locationId || 'default';
-            
+
             if (!locationPrices[locId]) {
                 locationPrices[locId] = {
                     locationId: locId,
@@ -189,7 +189,7 @@ export async function compareItemPricesByLocation(itemId) {
                 quantity: record.quantity || 0,
                 source: record.source
             });
-            
+
             locationPrices[locId].totalQuantity += record.quantity || 0;
             locationPrices[locId].totalCost += record.costPrice * (record.quantity || 0);
         }

@@ -1,6 +1,9 @@
 // src/app/core/services/expense.service.js
 
-import { initDB } from "../../utils/db";
+import { initDB, trackDataChange } from "../../utils/db";
+import { addLog } from "./log.service";
+import { EVENT_TYPES } from "../../../constants/eventTypes";
+import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
 const STORE_EXPENSES = "expenses";
 const STORE_EXP_CATS = "expense_categories";
@@ -44,6 +47,7 @@ export async function addExpenseCategory(name) {
         createdAt: Date.now()
     };
     await db.add(STORE_EXP_CATS, category);
+    await trackDataChange();
     return { success: true, data: category };
 }
 
@@ -90,6 +94,14 @@ export async function addExpense(expenseData) {
         });
 
         await tx.done;
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.CASH_OUT, {
+            amount: expense.amount,
+            category: expense.categoryName,
+            note: expense.note
+        }, LOG_SEVERITY.INFO, 'treasury');
+
         return { success: true, data: expense };
     } catch (error) {
         console.error("Add Expense Error:", error);
@@ -103,5 +115,6 @@ export async function addExpense(expenseData) {
 export async function deleteExpense(id) {
     const db = await initDB();
     await db.delete(STORE_EXPENSES, id);
+    await trackDataChange();
     return { success: true };
 }

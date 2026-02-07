@@ -1,6 +1,9 @@
 // src/app/core/services/treasury.service.js
 
-import { initDB } from "../../utils/db";
+import { initDB, trackDataChange } from "../../utils/db";
+import { addLog } from "./log.service";
+import { EVENT_TYPES } from "../../../constants/eventTypes";
+import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
 const STORE_TREASURY = "treasury";
 
@@ -55,6 +58,15 @@ export async function addTransaction(transaction) {
         await tx.objectStore(STORE_TREASURY).add(newTx);
 
         await tx.done;
+        await trackDataChange();
+
+        const eventType = newTx.type === 'INCOME' ? EVENT_TYPES.CASH_IN : EVENT_TYPES.CASH_OUT;
+        await addLog(eventType, {
+            amount: newTx.amount,
+            category: newTx.category,
+            description: newTx.description
+        }, LOG_SEVERITY.INFO, 'treasury');
+
         return { success: true, data: newTx };
     } catch (error) {
         console.error("Error adding transaction:", error);

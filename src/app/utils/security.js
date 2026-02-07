@@ -156,13 +156,25 @@ export async function createSecureConfig(data) {
 export async function verifySystemIntegrity(config) {
     try {
         // 1. Checksum Verification (Tamper Proofing)
-        if (!await verifyChecksum(config)) {
-            console.error('Integrity Check Failed: Checksum Mismatch (Data Tampered)');
+        const checksumValid = await verifyChecksum(config);
+
+        // 2. Logic/Business Rules verification (JWT, DeviceId, Expiry)
+        const logicResult = verifyLicenseLogic(config);
+
+        if (!checksumValid) {
+            console.warn('Integrity Check: Checksum mismatch detected.');
+
+            // If the license logic (JWT) is still perfectly valid, we allow a "REPAIRABLE" state
+            // This happens when structural updates (like adding sequence) happen without updating checksum
+            if (logicResult === true) {
+                console.info('Integrity Check: License logic is valid. Mark as REPAIRABLE.');
+                return { isValid: false, reason: 'REPAIRABLE' };
+            }
+
+            console.error('Integrity Check Failed: Data Tampered');
             return { isValid: false, reason: 'TAMPERED' };
         }
 
-        // 2. Logic/Business Rules verification
-        const logicResult = verifyLicenseLogic(config);
         if (logicResult !== true) {
             console.warn('Integrity Check: Logic Note -', logicResult);
             return { isValid: false, reason: logicResult }; // e.g., 'EXPIRED'

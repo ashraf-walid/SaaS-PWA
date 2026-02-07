@@ -13,6 +13,14 @@ export default function WaitingApprovalPage() {
   const [status, setStatus] = useState('pending');
   const [showContact, setShowContact] = useState(false);
   const [restorePassword, setRestorePassword] = useState('');
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    if (!restorePassword) return;
+    navigator.clipboard.writeText(restorePassword);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   useEffect(() => {
     const checkStatus = async () => {
@@ -131,8 +139,29 @@ export default function WaitingApprovalPage() {
         {status === 'approved' && restorePassword && (
           <div className="bg-yellow-500/10 dark:bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-5 animate-fade-in text-center space-y-3">
             <p className="text-yellow-600 dark:text-yellow-400 font-bold text-sm">{t('important_password')}</p>
-            <div className="bg-secondary/50 dark:bg-black/40 p-3 rounded-lg border border-border/50 dark:border-white/10 flex items-center justify-center gap-3">
-              <code className="text-2xl font-mono text-foreground dark:text-white tracking-widest">{restorePassword}</code>
+            <div className="bg-secondary/50 dark:bg-black/40 p-3 rounded-lg border border-border/50 dark:border-white/10 flex items-center justify-center relative min-h-16 group">
+              <code className="text-2xl font-mono text-foreground dark:text-white tracking-widest leading-none">
+                {restorePassword}
+              </code>
+              <div className="absolute right-2 top-1/2 -translate-y-1/2">
+                <button
+                  onClick={handleCopy}
+                  className={`p-2 rounded-lg transition-all duration-300 flex items-center gap-2 ${copied
+                    ? 'bg-green-500/20 text-green-500 shadow-[0_0_15px_rgba(34,197,94,0.1)]'
+                    : 'bg-white/5 hover:bg-white/10 text-muted-foreground hover:text-foreground border border-transparent hover:border-border/50'
+                    }`}
+                  title={t('copy_button')}
+                >
+                  {copied ? (
+                    <>
+                      <Icons.Check className="w-5 h-5 animate-scale-in" />
+                      <span className="text-xs font-bold animate-fade-in">{t('copied')}</span>
+                    </>
+                  ) : (
+                    <Icons.Copy className="w-5 h-5" />
+                  )}
+                </button>
+              </div>
             </div>
             <button
               onClick={() => router.replace('/dashboard')}

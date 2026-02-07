@@ -1,7 +1,10 @@
 // src/app/core/services/location.service.js
 
-import { initDB } from "../../utils/db";
+import { initDB, trackDataChange } from "../../utils/db";
 import LocationSchema from "../schemas/location.schema";
+import { addLog } from "./log.service";
+import { EVENT_TYPES } from "../../../constants/eventTypes";
+import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
 const STORE_LOCATIONS = "locations";
 
@@ -30,6 +33,12 @@ export async function addLocation(rawLocation) {
         };
 
         await db.add(STORE_LOCATIONS, location);
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.LOCATION_CREATED, {
+            locationId: location.id,
+            name: location.name
+        }, LOG_SEVERITY.INFO, 'system');
         return { success: true, data: location };
     } catch (error) {
         console.error("Add Location Error:", error);
@@ -50,6 +59,12 @@ export async function updateLocation(id, updates) {
         };
 
         await db.put(STORE_LOCATIONS, updated);
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.LOCATION_UPDATED, {
+            locationId: id,
+            name: updated.name
+        }, LOG_SEVERITY.INFO, 'system');
         return { success: true, data: updated };
     } catch (error) {
         console.error("Update Location Error:", error);
@@ -77,6 +92,7 @@ export async function setDefaultLocation(locationId) {
         }
 
         await tx.done;
+        await trackDataChange();
         return { success: true };
     } catch (error) {
         console.error("Set Default Location Error:", error);
@@ -135,6 +151,11 @@ export async function deleteLocation(id) {
         }
 
         await db.delete(STORE_LOCATIONS, id);
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.LOCATION_DELETED, {
+            locationId: id
+        }, LOG_SEVERITY.WARNING, 'system');
         return { success: true };
     } catch (error) {
         console.error("Delete Location Error:", error);

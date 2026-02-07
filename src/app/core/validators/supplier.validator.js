@@ -18,7 +18,8 @@ export function validateSupplier(supplier) {
 
     // Optional but must be valid if provided: Phone
     if (supplier.phone && supplier.phone.trim() !== "") {
-        const phoneRegex = /^[0-9+()-\s]+$/;
+        // More lenient regex: allows digits (including Eastern Arabic), +, -, (, ), and spaces
+        const phoneRegex = /^[\d\s+\-()٠-٩]+$/;
         if (!phoneRegex.test(supplier.phone)) {
             errors.push("رقم الهاتف غير صحيح (Invalid phone number)");
         }

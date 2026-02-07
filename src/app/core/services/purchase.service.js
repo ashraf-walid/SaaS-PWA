@@ -1,8 +1,11 @@
 // src/app/core/services/purchase.service.js
 
-import { initDB } from "../../utils/db";
+import { initDB, trackDataChange } from "../../utils/db";
 import PurchaseSchema from "../schemas/purchase.schema";
 import { validatePurchase } from "../validators/purchase.validator";
+import { addLog } from "./log.service";
+import { EVENT_TYPES } from "../../../constants/eventTypes";
+import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
 const STORE_PURCHASES = "purchases";
 const STORE_SUPPLIERS = "suppliers";
@@ -90,8 +93,8 @@ export async function addPurchase(rawPurchase) {
 
             // Calculate weighted average cost
             const totalQty = currentQty + newQty;
-            const newAvgCost = totalQty > 0 
-                ? ((currentQty * currentCost) + (newQty * newCost)) / totalQty 
+            const newAvgCost = totalQty > 0
+                ? ((currentQty * currentCost) + (newQty * newCost)) / totalQty
                 : newCost;
 
             // Update stock quantity and cost
@@ -160,10 +163,21 @@ export async function addPurchase(rawPurchase) {
         }
 
         await tx.done;
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.PURCHASE_CREATED, {
+            purchaseId: purchase.id,
+            invoiceNumber: purchase.invoiceNumber,
+            amount: grandTotal,
+            supplier: purchase.supplierName
+        }, LOG_SEVERITY.INFO, 'purchases');
 
         return { success: true, data: purchase };
     } catch (error) {
         console.error("Add Purchase Error:", error);
+        await addLog(EVENT_TYPES.PURCHASE_CREATE_FAILED, {
+            error: error.message
+        }, LOG_SEVERITY.ERROR, 'purchases');
         return { success: false, errors: ["حدث خطأ أثناء معالجة عملية الشراء (Error processing purchase)"] };
     }
 }

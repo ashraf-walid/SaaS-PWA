@@ -90,7 +90,8 @@
     "google_drive_title": "Upload to Google Drive",
     "google_drive_desc": "Securely backup your data to your personal Google Drive account.",
     "google_drive_btn": "Backup to Drive",
-    "last_backup": "Last backup",
+    "last_backup": "Last uploaded backup",
+    "last_data_update": "Last data modification",
     "export_success": "Backup downloaded successfully",
     "google_drive_success": "Backup uploaded to Google Drive successfully!",
     "google_drive_error": "Failed to upload to Google Drive",
@@ -99,7 +100,12 @@
     "invalid_file": "Invalid file. Please make sure to choose the correct backup file.",
     "restore_success": "Data restored successfully! Page will reload...",
     "restore_error": "An error occurred during restoration",
+    "time_skew_warning": "Device Clock is Inaccurate!",
+    "time_skew_desc": "Your device clock differs from real-time by about {mins} minutes. This may cause issues with backup ordering and synchronization.",
+    "status_newer": "Newer than device",
+    "status_same": "Up to date",
     "google_drive_restore_title": "Restore from Google Drive",
+    "google_drive_restore_desc": "Search for saved backups in your account and restore them easily.",
     "google_drive_restore_btn": "View Available Backups",
     "google_drive_list_loading": "Fetching files...",
     "google_drive_no_backups": "No backups found in Drive.",
@@ -552,7 +558,9 @@
     "contact_name": "Name:",
     "contact_phone": "Phone:",
     "contact_email": "Email:",
-    "contact_location": "Location:"
+    "contact_location": "Location:",
+    "copy_button": "Copy",
+    "copied": "Copied!"
   },
   "RestoreModal": {
     "title": "Warning: Restore Data",

@@ -1,8 +1,11 @@
 // src/app/core/services/supplier.service.js
 
-import { initDB } from "../../utils/db";
+import { initDB, trackDataChange } from "../../utils/db";
 import SupplierSchema from "../schemas/supplier.schema";
 import { validateSupplier } from "../validators/supplier.validator";
+import { addLog } from "./log.service";
+import { EVENT_TYPES } from "../../../constants/eventTypes";
+import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
 const STORE_NAME = "suppliers";
 
@@ -31,6 +34,12 @@ export async function addSupplier(rawSupplier) {
 
         const db = await initDB();
         await db.put(STORE_NAME, supplier);
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.SUPPLIER_CREATED, {
+            supplierId: supplier.id,
+            name: supplier.name
+        }, LOG_SEVERITY.INFO, 'suppliers');
 
         return { success: true, data: supplier };
     } catch (error) {
@@ -84,6 +93,12 @@ export async function updateSupplier(id, updates) {
         }
 
         await db.put(STORE_NAME, updatedSupplier);
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.SUPPLIER_UPDATED, {
+            supplierId: id,
+            name: updatedSupplier.name
+        }, LOG_SEVERITY.INFO, 'suppliers');
         return { success: true, data: updatedSupplier };
     } catch (error) {
         console.error("Update Supplier Error:", error);

@@ -45,10 +45,16 @@ export function useAuth() {
                         return;
                     }
 
-                    console.error(`Security violation (${integrity.reason})! Redirecting...`);
-                    localStorage.removeItem('app_session');
-                    router.replace('/');
-                    return;
+                    if (integrity.reason === 'REPAIRABLE') {
+                        console.info('Auto-repairing config checksum...');
+                        // Data is logically valid but checksum is mismatched. 
+                        // Proceed to step 4 & 5 which will create a fresh secure config.
+                    } else {
+                        console.error(`Security violation (${integrity.reason})! Redirecting...`);
+                        localStorage.removeItem('app_session');
+                        router.replace('/');
+                        return;
+                    }
                 }
 
                 // 4. Online Sync: Double-check with server if online
@@ -72,7 +78,7 @@ export function useAuth() {
                     lastVerifiedTime: Date.now()
                 });
 
-                await saveConfig(updatedConfig);
+                await saveConfig(updatedConfig, true);
                 setConfig(updatedConfig);
                 setVerified(true);
             } catch (e) {

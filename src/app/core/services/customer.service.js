@@ -1,8 +1,11 @@
 // src/app/core/services/customer.service.js
 
-import { initDB } from "../../utils/db";
+import { initDB, trackDataChange } from "../../utils/db";
 import CustomerSchema from "../schemas/customer.schema";
 import { validateCustomer } from "../validators/customer.validator";
+import { addLog } from "./log.service";
+import { EVENT_TYPES } from "../../../constants/eventTypes";
+import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
 const STORE_NAME = "customers";
 
@@ -32,6 +35,12 @@ export async function addCustomer(rawCustomer) {
         // Save to DB
         const db = await initDB();
         await db.put(STORE_NAME, customer);
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.CUSTOMER_CREATED, {
+            customerId: customer.id,
+            name: customer.name
+        }, LOG_SEVERITY.INFO, 'customers');
 
         return { success: true, data: customer };
     } catch (error) {
@@ -86,6 +95,12 @@ export async function updateCustomer(id, updates) {
         }
 
         await db.put(STORE_NAME, updatedCustomer);
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.CUSTOMER_UPDATED, {
+            customerId: id,
+            name: updatedCustomer.name
+        }, LOG_SEVERITY.INFO, 'customers');
         return { success: true, data: updatedCustomer };
     } catch (error) {
         console.error("Update Customer Error:", error);

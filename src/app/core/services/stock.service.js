@@ -1,8 +1,11 @@
 // src/app/core/services/stock.service.js
 
-import { initDB } from "../../utils/db";
+import { initDB, trackDataChange } from "../../utils/db";
 import StockSchema from "../schemas/stock.schema";
 import StockMovementSchema from "../schemas/stockMovement.schema";
+import { addLog } from "./log.service";
+import { EVENT_TYPES } from "../../../constants/eventTypes";
+import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
 const STORE_STOCKS = "stocks";
 const STORE_MOVEMENTS = "stock_movements";
@@ -90,6 +93,15 @@ export async function transferStock({ items, fromLocationId, toLocationId, descr
         }
 
         await tx.done;
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.STOCK_INCREASED, {
+            count: items.length,
+            from: fromLocationId,
+            to: toLocationId,
+            description: description || 'Bulk Transfer'
+        }, LOG_SEVERITY.INFO, 'inventory');
+
         return { success: true };
     } catch (error) {
         console.error("Transfer Error:", error);

@@ -1,7 +1,10 @@
 // src/app/core/services/saleReturn.service.js
 
-import { initDB } from "../../utils/db";
+import { initDB, trackDataChange } from "../../utils/db";
 import SaleReturnSchema from "../schemas/saleReturn.schema";
+import { addLog } from "./log.service";
+import { EVENT_TYPES } from "../../../constants/eventTypes";
+import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
 const STORE_RETURNS = "sale_returns";
 const STORE_SALES = "sales";
@@ -107,6 +110,14 @@ export async function addSaleReturn(rawReturn) {
         }
 
         await tx.done;
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.SALE_RETURN_CREATED, {
+            returnId: saleReturn.id,
+            returnNumber: saleReturn.returnNumber,
+            amount: grandTotal
+        }, LOG_SEVERITY.INFO, 'sales');
+
         return { success: true, data: saleReturn };
     } catch (error) {
         console.error("Add Sale Return Error:", error);

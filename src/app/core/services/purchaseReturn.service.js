@@ -1,5 +1,8 @@
-import { initDB } from "../../utils/db";
+import { initDB, trackDataChange } from "../../utils/db";
 import PurchaseReturnSchema from "../schemas/purchaseReturn.schema";
+import { addLog } from "./log.service";
+import { EVENT_TYPES } from "../../../constants/eventTypes";
+import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
 const STORE_PURCHASE_RETURNS = "purchase_returns";
 const STORE_PURCHASES = "purchases";
@@ -100,6 +103,14 @@ export async function addPurchaseReturn(rawReturn) {
         }
 
         await tx.done;
+        await trackDataChange();
+
+        await addLog(EVENT_TYPES.PURCHASE_RETURN_CREATED, {
+            returnId: purchaseReturn.id,
+            returnNumber: purchaseReturn.returnNumber,
+            amount: grandTotal
+        }, LOG_SEVERITY.INFO, 'purchases');
+
         return { success: true, data: purchaseReturn };
     } catch (error) {
         console.error("Add Purchase Return Error:", error);
