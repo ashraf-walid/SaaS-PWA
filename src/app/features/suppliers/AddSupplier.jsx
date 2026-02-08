@@ -126,7 +126,7 @@ export default function AddSupplier() {
                                     className={`input-field ${isRTL ? 'pr-10' : 'pl-10'}`}
                                     required
                                 />
-                                <Icons.User className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-muted-foreground`} />
+                                <Icons.User className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground`} />
                             </div>
                         </div>
 
@@ -141,7 +141,7 @@ export default function AddSupplier() {
                                     placeholder={t('form.company_placeholder')}
                                     className={`input-field ${isRTL ? 'pr-10' : 'pl-10'}`}
                                 />
-                                <Icons.Factory className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
+                                <Icons.Factory className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
                             </div>
                         </div>
 
@@ -209,7 +209,7 @@ export default function AddSupplier() {
                                     className="input-field text-right font-mono"
                                     dir="ltr"
                                 />
-                                <span className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-muted-foreground text-sm`}>EGP</span>
+                                <span className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground text-sm`}>EGP</span>
                             </div>
                         </div>
 

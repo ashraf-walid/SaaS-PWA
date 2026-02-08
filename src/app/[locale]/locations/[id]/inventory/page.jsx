@@ -118,7 +118,7 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
                 {/* Filters */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-secondary/30 dark:bg-white/5 border border-border/50 dark:border-white/10 p-4 rounded-2xl">
                     <div className="relative">
-                        <Icons.Search className={`absolute ${locale === 'ar' ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
+                        <Icons.Search className={`absolute ${locale === 'ar' ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
                         <input
                             type="text"
                             placeholder={t('search_placeholder')}
@@ -167,9 +167,12 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
                                         return (
                                             <tr key={stock.id} className="hover:bg-secondary/40 dark:hover:bg-white/5 transition-colors group">
                                                 <td className="px-6 py-4">
-                                                    <div className="font-bold text-foreground group-hover:text-primary transition-colors">
+                                                    <Link
+                                                        href={`/items/${stock.itemId}`}
+                                                        className="font-bold text-foreground hover:text-primary transition-colors block"
+                                                    >
                                                         {stock.itemName}
-                                                    </div>
+                                                    </Link>
                                                 </td>
                                                 <td className="px-6 py-4 text-muted-foreground font-mono text-sm uppercase">
                                                     {stock.itemSku}

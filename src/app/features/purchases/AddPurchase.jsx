@@ -294,7 +294,7 @@ export default function AddPurchase() {
                   <option key={s.id} value={s.id} className="bg-background dark:bg-gray-900 text-foreground">{s.companyName || s.name}</option>
                 ))}
               </select>
-              <Icons.User className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
+              <Icons.User className={`absolute ${isRTL ? 'left-4' : 'right-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
             </div>
           </div>
 

@@ -210,7 +210,7 @@ export default function AddItem() {
                   className={`w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all ${isRTL ? 'pr-10' : 'pl-10'}`}
                   required
                 />
-                <Icons.Package className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-muted-foreground`} />
+                <Icons.Package className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground`} />
               </div>
             </div>
 

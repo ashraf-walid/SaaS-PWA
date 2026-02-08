@@ -32,7 +32,8 @@ export default function SalesPage() {
 
   const filteredSales = sales.filter(sale =>
     sale.invoiceNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    sale.customerName.toLowerCase().includes(searchQuery.toLowerCase())
+    sale.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    (sale.notes && sale.notes.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
   return (
@@ -104,6 +105,7 @@ export default function SalesPage() {
                 <th className="px-8 py-6 text-start">{t('invoice_number')}</th>
                 <th className="px-8 py-6 text-start">{t('date')}</th>
                 <th className="px-8 py-6 text-start">{t('customer')}</th>
+                <th className="px-8 py-6 text-start">{t('notes')}</th>
                 <th className="px-8 py-6 text-center">{t('total')}</th>
                 <th className="px-8 py-6 text-center">{t('collection')}</th>
                 <th className="px-8 py-6 text-center">{t('status')}</th>
@@ -128,6 +130,18 @@ export default function SalesPage() {
                       </div>
                       <span className="text-foreground/90 font-bold whitespace-nowrap">{sale.customerName}</span>
                     </div>
+                  </td>
+                  <td className="px-8 py-6">
+                    {sale.notes ? (
+                      <div className="flex items-center gap-2 group/note relative">
+                        <Icons.MessageSquare className="w-4 h-4 text-muted-foreground/50 shrink-0" />
+                        <span className="text-muted-foreground text-xs line-clamp-1 max-w-[150px] font-medium italic" title={sale.notes}>
+                          {sale.notes}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-muted-foreground/30 text-[10px]">—</span>
+                    )}
                   </td>
                   <td className="px-8 py-6 text-center font-mono font-black text-foreground">
                     {sale.grandTotal.toLocaleString()}

@@ -123,11 +123,19 @@ export default function ItemSearchSelect({
                             onClick={() => handleSelect(item)}
                             className={`w-full ${locale === 'ar' ? 'text-right' : 'text-left'} px-4 py-3 rounded-xl transition-all flex items-center justify-between group ${item.id === value ? 'bg-primary/20 text-primary' : 'hover:bg-secondary/50 dark:hover:bg-white/5 text-muted-foreground'}`}
                         >
-                            <div className="flex flex-col">
-                                <span className={`font-bold ${item.id === value ? 'text-primary' : 'text-foreground'}`}>{item.name}</span>
+                            <div className="flex flex-col flex-1">
+                                <div className="flex justify-between items-center">
+                                    <span className={`font-bold ${item.id === value ? 'text-primary' : 'text-foreground'}`}>{item.name}</span>
+                                    {item.quantity !== undefined && (
+                                        <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${item.quantity > 0 ? 'bg-primary/10 text-primary' : 'bg-red-500/10 text-red-500'} border border-current/10`}>
+                                            <Icons.Package className="w-3 h-3" />
+                                            <span className="text-[10px] font-black font-mono">{item.quantity}</span>
+                                        </div>
+                                    )}
+                                </div>
                                 <span className="text-[11px] text-muted-foreground font-mono tracking-widest uppercase">{item.sku || ct('no_sku')}</span>
                             </div>
-                            <Icons.CornerDownLeft className={`w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity ${item.id === value ? 'text-primary opacity-100' : 'text-gray-600'} ${locale === 'ar' ? '' : 'rotate-180'}`} />
+                            <Icons.CornerDownLeft className={`w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity ${item.id === value ? 'text-primary opacity-100' : 'text-gray-600'} ${locale === 'ar' ? '' : 'rotate-180'} ${locale === 'ar' ? 'mr-3' : 'ml-3'}`} />
                         </button>
                     ))}
                 </div>

@@ -173,6 +173,7 @@
     "status_paid": "مكتمل",
     "status_partial": "جزئي",
     "status_open": "مفتوح",
+    "notes": "الملاحظات",
     "create_return": "إنشاء مرتجع",
     "view_invoice": "عرض الفاتورة",
     "return_title": "مرتجع مبيعات",

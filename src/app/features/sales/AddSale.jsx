@@ -362,7 +362,7 @@ export default function AddSale() {
                     <option key={c.id} value={c.id} className="bg-background dark:bg-gray-900 text-foreground">{c.name} {c.phone ? `(${c.phone})` : ''}</option>
                   ))}
                 </select>
-                <Icons.Users className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
+                <Icons.Users className={`absolute ${isRTL ? 'left-4' : 'right-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
               </div>
 
               <div className="bg-primary/5 rounded-xl border border-primary/20 p-4 flex flex-col justify-center">
@@ -526,7 +526,7 @@ export default function AddSale() {
                       placeholder="0"
                       readOnly={formData.customerId === 'CASH'}
                     />
-                    <Icons.Wallet className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-primary/30 group-focus-within:text-primary transition-colors`} />
+                    <Icons.Wallet className={`absolute ${isRTL ? 'left-4' : 'right-4'} top-1/2 -translate-y-1/2 text-primary/30 group-focus-within:text-primary transition-colors`} />
                   </div>
                 </div>
 

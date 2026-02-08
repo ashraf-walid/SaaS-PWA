@@ -179,7 +179,7 @@ export default function EditCustomerPage({ params }) {
                                         className={`input-field ${isRTL ? 'text-left pr-10' : 'text-left pl-10'}`}
                                         dir="ltr"
                                     />
-                                    <Icons.Email className={`absolute ${isRTL ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-muted-foreground size-4`} />
+                                    <Icons.Email className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground size-4`} />
                                 </div>
                             </div>
 

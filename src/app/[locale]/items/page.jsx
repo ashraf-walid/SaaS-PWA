@@ -145,7 +145,7 @@ export default function ItemsPage() {
                                     placeholder={t('search_placeholder')}
                                     className={`w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-lg py-2.5 ${locale === 'ar' ? 'pr-10 pl-4' : 'pl-10 pr-4'} text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/50 transition-colors font-medium`}
                                 />
-                                <Icons.Search className={`absolute ${locale === 'ar' ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
+                                <Icons.Search className={`absolute ${locale === 'ar' ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
                             </div>
                         </div>
 

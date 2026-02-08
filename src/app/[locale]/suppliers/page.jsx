@@ -136,7 +136,7 @@ export default function SuppliersPage() {
                                 placeholder={t('search_placeholder')}
                                 className={`w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-lg px-4 py-2.5 ${locale === 'ar' ? 'pr-10' : 'pl-10'} text-foreground placeholder-muted-foreground focus:border-primary/50 outline-none transition-all`}
                             />
-                            <Icons.Search className={`absolute ${locale === 'ar' ? 'right-3' : 'left-3'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
+                            <Icons.Search className={`absolute ${locale === 'ar' ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
                         </div>
                     </div>
                     <div>
