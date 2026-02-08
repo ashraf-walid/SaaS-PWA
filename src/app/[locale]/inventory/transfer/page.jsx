@@ -277,7 +277,7 @@ export default function TransferPage() {
                                             className="w-full bg-background dark:bg-black/40 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary outline-none font-bold"
                                             placeholder="0"
                                         />
-                                        <span className={`absolute ${isRTL ? 'left-4' : 'right-4'} top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground font-black uppercase`}>{tempItem.unit}</span>
+                                        <span className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground font-black uppercase`}>{tempItem.unit}</span>
                                     </div>
                                 </div>
 

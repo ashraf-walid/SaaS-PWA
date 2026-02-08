@@ -294,7 +294,7 @@ export default function AddPurchase() {
                   <option key={s.id} value={s.id} className="bg-background dark:bg-gray-900 text-foreground">{s.companyName || s.name}</option>
                 ))}
               </select>
-              <Icons.User className={`absolute ${isRTL ? 'left-4' : 'right-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
+              <Icons.User className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
             </div>
           </div>
 
@@ -431,16 +431,26 @@ export default function AddPurchase() {
 
               {/* Payment Section */}
               <div className="pt-2">
-                <label className="text-sm font-bold text-primary mb-2 block uppercase">{t('checkout.amount_paid')}</label>
+                <div className="flex justify-between items-center mb-2">
+                  <label className="text-sm font-bold text-primary uppercase">{t('checkout.amount_paid')}</label>
+                  <button
+                    type="button"
+                    onClick={() => setFormData(prev => ({ ...prev, paidAmount: totals.grandTotal }))}
+                    className="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-md transition-all active:scale-95"
+                  >
+                    {t('checkout.pay_full')}
+                  </button>
+                </div>
                 <div className="relative">
                   <input
                     type="number"
+                    step="any"
                     value={formData.paidAmount}
                     onChange={(e) => setFormData(prev => ({ ...prev, paidAmount: e.target.value }))}
                     className={`w-full bg-primary/10 border-2 border-primary/30 dark:border-primary/20 rounded-2xl px-4 py-4 text-2xl font-black text-foreground focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/20 font-mono transition-all ${isRTL ? 'text-right' : 'text-left'}`}
                     placeholder="0"
                   />
-                  <Icons.Wallet className={`absolute ${isRTL ? 'left-4' : 'right-4'} top-1/2 -translate-y-1/2 text-primary/50`} />
+                  <Icons.Wallet className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-primary/50`} />
                 </div>
               </div>
 

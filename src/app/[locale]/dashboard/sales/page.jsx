@@ -128,7 +128,13 @@ export default function SalesPage() {
                       <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 ${sale.customerId === 'CASH' ? 'bg-green-500/10 text-green-500' : 'bg-blue-500/10 text-blue-500'}`}>
                         {sale.customerId === 'CASH' ? 'C' : 'R'}
                       </div>
-                      <span className="text-foreground/90 font-bold whitespace-nowrap">{sale.customerName}</span>
+                      {sale.customerId !== 'CASH' ? (
+                        <Link href={`/customers/${sale.customerId}`} className="text-foreground/90 font-bold whitespace-nowrap hover:text-primary transition-colors">
+                          {sale.customerName}
+                        </Link>
+                      ) : (
+                        <span className="text-foreground/90 font-bold whitespace-nowrap">{sale.customerName}</span>
+                      )}
                     </div>
                   </td>
                   <td className="px-8 py-6">

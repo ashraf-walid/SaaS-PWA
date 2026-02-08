@@ -619,6 +619,7 @@
       "discount": "Discount (-)",
       "tax": "Tax (+)",
       "amount_paid": "Amount Paid Now",
+      "pay_full": "Pay Full Amount",
       "change": "Change to Customer",
       "debt": "Remaining (Debt)",
       "submit": "Complete Sale Now",
@@ -697,6 +698,7 @@
       "discount": "Discount (-)",
       "tax": "Tax (+)",
       "amount_paid": "Amount Paid",
+      "pay_full": "Pay Full Amount",
       "remaining_to_supplier": "Remaining to Supplier",
       "submit": "Save Invoice",
       "disclaimer": "By clicking save, stock quantities will be updated immediately and remaining debt will be added to the supplier account."

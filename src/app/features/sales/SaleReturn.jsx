@@ -329,7 +329,7 @@ export default function SaleReturn() {
       {/* Invoice Search Bar */}
       <div className={`glass-panel p-6 mb-8 rounded-2xl border border-border/50 dark:border-white/5 flex flex-col md:flex-row items-center gap-4 transition-all duration-500 ${!formData.saleId ? 'scale-105 shadow-2xl border-red-500/30' : ''}`}>
         <div className="flex-1 w-full relative">
-          <Icons.Search className={`absolute ${locale === 'ar' ? 'left-4' : 'right-4'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
+          <Icons.Search className={`absolute ${locale === 'ar' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
           <input
             type="text"
             placeholder={t('search_placeholder')}
@@ -519,7 +519,7 @@ export default function SaleReturn() {
                       value={formData.refundedAmount}
                       onChange={(e) => setFormData(prev => ({ ...prev, refundedAmount: e.target.value }))}
                     />
-                    <Icons.Wallet className={`absolute ${locale === 'ar' ? 'left-4' : 'right-4'} top-1/2 -translate-y-1/2 text-red-500/30 group-focus-within:text-red-500 transition-colors`} />
+                    <Icons.Wallet className={`absolute ${locale === 'ar' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-red-500/30 group-focus-within:text-red-500 transition-colors`} />
                   </div>
                 </div>
 

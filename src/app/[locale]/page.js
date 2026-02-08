@@ -622,7 +622,7 @@ export default function InitializationPage() {
           <div className="glass-panel w-full max-w-md p-8 rounded-2xl border border-border/50 dark:border-white/10 shadow-2xl relative">
             <button
               onClick={() => setShowRestore(false)}
-              className={`absolute top-4 ${locale === 'ar' ? 'left-4' : 'right-4'} text-muted-foreground hover:text-foreground`}
+              className={`absolute top-4 ${locale === 'ar' ? 'right-4' : 'left-4'} text-muted-foreground hover:text-foreground`}
             >
               <Icons.X />
             </button>

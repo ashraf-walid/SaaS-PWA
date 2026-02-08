@@ -362,7 +362,7 @@ export default function AddSale() {
                     <option key={c.id} value={c.id} className="bg-background dark:bg-gray-900 text-foreground">{c.name} {c.phone ? `(${c.phone})` : ''}</option>
                   ))}
                 </select>
-                <Icons.Users className={`absolute ${isRTL ? 'left-4' : 'right-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
+                <Icons.Users className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
               </div>
 
               <div className="bg-primary/5 rounded-xl border border-primary/20 p-4 flex flex-col justify-center">
@@ -425,16 +425,17 @@ export default function AddSale() {
                       <td className="px-4 py-5">
                         <input
                           type="number"
+                          step="any"
                           className="w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-lg px-3 py-2 text-center text-foreground font-mono font-bold focus:ring-1 focus:ring-primary outline-none"
                           value={item.quantity}
                           onChange={(e) => handleItemChange(index, 'quantity', e.target.value)}
-                          min="1"
+                          min="0"
                         />
                       </td>
                       <td className="px-4 py-5">
                         <input
                           type="number"
-                          step="0.5"
+                          step="any"
                           className="w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-lg px-3 py-2 text-center text-foreground font-mono font-bold focus:ring-1 focus:ring-primary outline-none"
                           value={item.unitPrice}
                           onChange={(e) => handleItemChange(index, 'unitPrice', e.target.value)}
@@ -499,6 +500,7 @@ export default function AddSale() {
                   <span className="text-muted-foreground">{t('checkout.discount')}</span>
                   <input
                     type="number"
+                    step="any"
                     className="bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-lg px-3 py-1.5 w-24 text-center text-foreground font-mono focus:ring-1 focus:ring-primary outline-none"
                     value={formData.discount}
                     onChange={(e) => setFormData(prev => ({ ...prev, discount: e.target.value }))}
@@ -508,6 +510,7 @@ export default function AddSale() {
                   <span className="text-muted-foreground">{t('checkout.tax')}</span>
                   <input
                     type="number"
+                    step="any"
                     className="bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-lg px-3 py-1.5 w-24 text-center text-foreground font-mono focus:ring-1 focus:ring-primary outline-none"
                     value={formData.tax}
                     onChange={(e) => setFormData(prev => ({ ...prev, tax: e.target.value }))}
@@ -516,17 +519,28 @@ export default function AddSale() {
                 <div className="h-px bg-border/50 dark:bg-white/10 my-4 shadow-sm"></div>
 
                 <div className="space-y-3 pt-2">
-                  <label className="text-sm font-black text-primary uppercase tracking-widest text-center block">{t('checkout.amount_paid')}</label>
+                  <div className="flex justify-between items-center px-1">
+                    <label className="text-sm font-black text-primary uppercase tracking-widest">{t('checkout.amount_paid')}</label>
+                    <button
+                      type="button"
+                      onClick={() => setFormData(prev => ({ ...prev, paidAmount: stats.grandTotal }))}
+                      className="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-md transition-all active:scale-95 disabled:opacity-30 disabled:pointer-events-none"
+                      disabled={formData.customerId === 'CASH'}
+                    >
+                      {t('checkout.pay_full')}
+                    </button>
+                  </div>
                   <div className="relative group">
                     <input
                       type="number"
+                      step="any"
                       className={`w-full bg-background dark:bg-white/5 border-2 border-border dark:border-white/10 group-focus-within:border-primary group-focus-within:bg-primary/5 rounded-2xl px-6 py-5 text-3xl font-black text-foreground text-center font-mono transition-all outline-none ${formData.customerId === 'CASH' ? 'opacity-75 cursor-not-allowed bg-secondary/50 border-primary/20' : ''}`}
                       value={formData.paidAmount}
                       onChange={(e) => setFormData(prev => ({ ...prev, paidAmount: e.target.value }))}
                       placeholder="0"
                       readOnly={formData.customerId === 'CASH'}
                     />
-                    <Icons.Wallet className={`absolute ${isRTL ? 'left-4' : 'right-4'} top-1/2 -translate-y-1/2 text-primary/30 group-focus-within:text-primary transition-colors`} />
+                    <Icons.Wallet className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-primary/30 group-focus-within:text-primary transition-colors`} />
                   </div>
                 </div>
 

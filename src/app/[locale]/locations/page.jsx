@@ -125,7 +125,7 @@ export default function LocationsPage() {
 
                     <div className="flex flex-wrap items-center gap-4">
                         <div className="relative">
-                            <Icons.Search className={`absolute ${locale === 'ar' ? 'left-4' : 'right-4'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
+                            <Icons.Search className={`absolute ${locale === 'ar' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
                             <input
                                 type="text"
                                 placeholder={ct('search')}

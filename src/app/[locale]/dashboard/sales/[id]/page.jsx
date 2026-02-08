@@ -5,6 +5,7 @@ import { useRouter } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
 import { getSaleById } from '@/app/core/services/sale.service';
 import { getLocations } from '@/app/core/services/location.service';
+import { getConfig } from '@/app/utils/db';
 import { useTranslations, useLocale } from 'next-intl';
 
 export default function SaleDetailsPage({ params }) {
@@ -16,6 +17,7 @@ export default function SaleDetailsPage({ params }) {
     const router = useRouter();
     const [sale, setSale] = useState(null);
     const [location, setLocation] = useState(null);
+    const [businessInfo, setBusinessInfo] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -24,9 +26,13 @@ export default function SaleDetailsPage({ params }) {
                 const saleData = await getSaleById(id);
                 if (saleData) {
                     setSale(saleData);
-                    const locs = await getLocations();
+                    const [locs, config] = await Promise.all([
+                        getLocations(),
+                        getConfig()
+                    ]);
                     const activeLoc = locs.find(l => l.id === (saleData.locationId || 'default'));
                     setLocation(activeLoc);
+                    setBusinessInfo(config?.businessData);
                 }
             } catch (error) {
                 console.error("Load Sale Details Error:", error);
@@ -107,7 +113,7 @@ export default function SaleDetailsPage({ params }) {
                         </div>
 
                         <div className={`${isRTL ? 'text-right' : 'text-left'} space-y-2`}>
-                            <h2 className="text-2xl font-black text-primary">{t('invoice.company_name')}</h2>
+                            <h2 className="text-2xl font-black text-primary">{businessInfo?.businessName || t('invoice.company_name')}</h2>
                             <p className="text-gray-500 text-sm font-medium">{location?.name || t('invoice.default_location')}</p>
                             <p className="text-gray-400 text-xs font-mono">{new Date(sale.createdAt).toLocaleString(locale === 'ar' ? 'ar-EG' : 'en-US')}</p>
                         </div>

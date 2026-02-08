@@ -444,7 +444,7 @@ export default function ExpensesPage() {
                                                 <option key={c.id} value={c.id} className="bg-background dark:bg-gray-950 text-foreground">{c.name}</option>
                                             ))}
                                         </select>
-                                        <div className={`absolute inset-y-0 ${locale === 'ar' ? 'left-4' : 'right-4'} flex items-center pointer-events-none text-muted-foreground`}>
+                                        <div className={`absolute inset-y-0 ${locale === 'ar' ? 'right-4' : 'left-4'} flex items-center pointer-events-none text-muted-foreground`}>
                                             <Icons.ChevronDown className="w-5 h-5" />
                                         </div>
                                     </div>
