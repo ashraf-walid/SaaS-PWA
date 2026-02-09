@@ -238,8 +238,8 @@ export default function AddPurchase() {
             <input
               type="date"
               value={formData.invoiceDate}
-              onChange={(e) => setFormData(prev => ({ ...prev, invoiceDate: e.target.value }))}
-              className="bg-transparent text-foreground outline-none font-mono text-sm cursor-pointer"
+              className="bg-transparent text-foreground outline-none font-mono text-sm cursor-not-allowed opacity-70"
+              readOnly
             />
           </div>
           <div className="px-4 py-2">

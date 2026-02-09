@@ -300,9 +300,9 @@ export default function AddSale() {
             <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('date_label')}</label>
             <input
               type="date"
-              className="bg-transparent text-foreground font-mono text-sm outline-none"
+              className="bg-transparent text-foreground font-mono text-sm outline-none cursor-not-allowed opacity-70"
               value={formData.invoiceDate}
-              onChange={(e) => setFormData(prev => ({ ...prev, invoiceDate: e.target.value }))}
+              readOnly
             />
           </div>
           <div className="px-4">

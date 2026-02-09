@@ -50,14 +50,11 @@ export default function InitializationPage() {
     if (!preloading || !cachingComplete) return;
 
     // If no prompt, redirect faster. If prompt exists, give user time to see it.
-    const delay = deferredPrompt ? 8000 : 2000;
+    // We reduced the PWA delay to 7s and ensured it ALWAYS redirects.
+    const delay = deferredPrompt ? 7000 : 2000;
 
     const timer = setTimeout(() => {
-      // Only auto-redirect if the prompt wasn't accepted/dismissed 
-      // or if it was never there to begin with.
-      if (!deferredPrompt) {
-        router.replace("/dashboard");
-      }
+      router.replace("/dashboard");
     }, delay);
 
     return () => clearTimeout(timer);
