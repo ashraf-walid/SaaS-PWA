@@ -180,9 +180,9 @@ export default function SupplierPaymentPage({ params }) {
                             <input
                                 type="date"
                                 required
-                                className="w-full bg-background dark:bg-black/20 border-2 border-border focus:border-primary/50 rounded-xl px-4 py-3 text-foreground font-mono hover:bg-muted/50 transition-all outline-none"
+                                className="w-full bg-background dark:bg-black/20 border-2 border-border rounded-xl px-4 py-3 text-foreground font-mono transition-all outline-none cursor-not-allowed opacity-70"
                                 value={formData.paymentDate}
-                                onChange={(e) => setFormData(prev => ({ ...prev, paymentDate: e.target.value }))}
+                                readOnly
                             />
                         </div>
                     </div>
@@ -258,9 +258,9 @@ export default function SupplierPaymentPage({ params }) {
                                 <input
                                     type="date"
                                     required
-                                    className="w-full bg-background dark:bg-black/20 border border-border rounded-xl px-4 py-3 text-foreground outline-none focus:border-primary/50"
+                                    className="w-full bg-background dark:bg-black/20 border border-border rounded-xl px-4 py-3 text-foreground outline-none cursor-not-allowed opacity-70"
                                     value={formData.checkDate}
-                                    onChange={(e) => setFormData(prev => ({ ...prev, checkDate: e.target.value }))}
+                                    readOnly
                                 />
                             </div>
                         </div>

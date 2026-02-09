@@ -214,9 +214,9 @@ export default function CustomerPaymentPage({ params }) {
                                             <label className="block text-xs font-bold text-muted-foreground mb-1">{t('form.payment_date_label')}</label>
                                             <input
                                                 type="date"
-                                                className="w-full bg-background dark:bg-black/20 border border-border rounded-xl px-4 py-3 text-foreground outline-none focus:border-green-500/50"
+                                                className="w-full bg-background dark:bg-black/20 border border-border rounded-xl px-4 py-3 text-foreground outline-none cursor-not-allowed opacity-70"
                                                 value={form.paymentDate}
-                                                onChange={(e) => setForm({ ...form, paymentDate: e.target.value })}
+                                                readOnly
                                             />
                                         </div>
 
@@ -264,9 +264,9 @@ export default function CustomerPaymentPage({ params }) {
                                                         <label className="block text-xs font-bold text-muted-foreground mb-1">{t('form.check_date_label')}</label>
                                                         <input
                                                             type="date"
-                                                            className="w-full bg-background dark:bg-black/20 border border-border rounded-xl px-4 py-3 text-foreground outline-none focus:border-green-500/50"
+                                                            className="w-full bg-background dark:bg-black/20 border border-border rounded-xl px-4 py-3 text-foreground outline-none cursor-not-allowed opacity-70"
                                                             value={form.checkDate}
-                                                            onChange={(e) => setForm({ ...form, checkDate: e.target.value })}
+                                                            readOnly
                                                         />
                                                     </div>
                                                 </div>

@@ -69,6 +69,10 @@ export async function validateSale(sale) {
         errors.push("المبلغ المدفوع لا يمكن أن يكون سالباً");
     }
 
+    if (sale.paidAmount > sale.grandTotal) {
+        errors.push("لا يمكن تحصيل مبلغ أكبر من إجمالي الفاتورة");
+    }
+
     return {
         isValid: errors.length === 0,
         errors

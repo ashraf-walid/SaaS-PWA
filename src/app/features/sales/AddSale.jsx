@@ -223,6 +223,11 @@ export default function AddSale() {
       return;
     }
 
+    if (parseFloat(formData.paidAmount) > stats.grandTotal) {
+      setErrors([t('errors.paid_amount_exceeded')]);
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const saleData = {
@@ -309,9 +314,9 @@ export default function AddSale() {
             <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('invoice_number')}</label>
             <input
               type="text"
-              className="bg-transparent text-foreground font-mono text-sm outline-none w-24"
+              className="bg-transparent text-foreground font-mono text-sm outline-none w-24 cursor-not-allowed opacity-70"
               value={formData.invoiceNumber}
-              onChange={(e) => setFormData(prev => ({ ...prev, invoiceNumber: e.target.value }))}
+              readOnly
             />
           </div>
         </div>

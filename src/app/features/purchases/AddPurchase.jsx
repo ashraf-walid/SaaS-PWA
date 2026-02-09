@@ -247,8 +247,8 @@ export default function AddPurchase() {
             <input
               type="text"
               value={formData.invoiceNumber}
-              onChange={(e) => setFormData(prev => ({ ...prev, invoiceNumber: e.target.value }))}
-              className="bg-transparent text-foreground outline-none font-mono text-sm w-24"
+              className="bg-transparent text-foreground outline-none font-mono text-sm w-24 cursor-not-allowed opacity-70"
+              readOnly
             />
           </div>
         </div>

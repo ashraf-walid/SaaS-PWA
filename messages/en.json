@@ -634,13 +634,14 @@
       "title": "Quick Review",
       "tip1": "Cannot sell more than available stock.",
       "tip2": "Selling to cash customer doesn't record previous debts.",
-      "tip3": "Make sure to review customer change accurately."
+      "tip3": "Paid amount cannot exceed invoice total."
     },
     "errors": {
       "fetch": "Error loading data",
       "process": "Error processing sale",
       "unexpected": "Unexpected error",
-      "loading": "Loading data..."
+      "loading": "Loading data...",
+      "paid_amount_exceeded": "Paid amount cannot exceed invoice total"
     }
   },
   "Subscription": {

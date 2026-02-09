@@ -309,18 +309,18 @@ export default function SaleReturn() {
             <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('return_date')}</label>
             <input
               type="date"
-              className="bg-transparent text-foreground font-mono text-sm outline-none"
+              className="bg-transparent text-foreground font-mono text-sm outline-none cursor-not-allowed opacity-70"
               value={formData.returnDate}
-              onChange={(e) => setFormData(prev => ({ ...prev, returnDate: e.target.value }))}
+              readOnly
             />
           </div>
           <div className="px-4">
             <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('return_number')}</label>
             <input
               type="text"
-              className="bg-transparent text-foreground font-mono text-sm outline-none w-24"
+              className="bg-transparent text-foreground font-mono text-sm outline-none w-24 cursor-not-allowed opacity-70"
               value={formData.returnNumber}
-              onChange={(e) => setFormData(prev => ({ ...prev, returnNumber: e.target.value }))}
+              readOnly
             />
           </div>
         </div>
