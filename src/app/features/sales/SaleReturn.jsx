@@ -28,6 +28,7 @@ export default function SaleReturn() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState([]);
+  const [warnings, setWarnings] = useState([]);
   const [searchInvoice, setSearchInvoice] = useState('');
 
   const [formData, setFormData] = useState({
@@ -45,11 +46,10 @@ export default function SaleReturn() {
   });
 
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchInitialData = async () => {
       try {
-        const [customersData, itemsData, locationsData] = await Promise.all([
+        const [customersData, locationsData] = await Promise.all([
           getCustomers(),
-          getItems(false),
           getLocations()
         ]);
 
@@ -57,28 +57,16 @@ export default function SaleReturn() {
         setCustomers(activeCustomers);
         setLocations(locationsData);
 
-        const locId = locationsData.length > 0 ? locationsData[0].id : 'default';
-
-        setFormData(prev => ({
-          ...prev,
-          locationId: locId
-        }));
-
-        const itemsWithStock = await Promise.all(itemsData.map(async item => {
-          const stock = await getStock(item.id, locId);
-          return {
-            ...item,
-            quantity: stock.quantity,
-            sellPrice: stock.sellPrice
-          };
-        }));
-
-        setAvailableItems(itemsWithStock.filter(i => i.isActive));
+        if (!formData.locationId && locationsData.length > 0) {
+          setFormData(prev => ({
+            ...prev,
+            locationId: locationsData[0].id
+          }));
+        }
 
         if (preSelectedSaleId) {
           await loadSale(preSelectedSaleId);
         }
-
       } catch (error) {
         console.error("Fetch Error:", error);
         setErrors([t('errors.load_data')]);
@@ -86,10 +74,33 @@ export default function SaleReturn() {
         setIsLoading(false);
       }
     };
-    fetchData();
+    fetchInitialData();
   }, [preSelectedSaleId, locale]);
 
+  useEffect(() => {
+    const fetchItemsForLocation = async () => {
+      if (!formData.locationId) return;
+      try {
+        const itemsData = await getItems(false);
+        const itemsWithStock = await Promise.all(itemsData.map(async item => {
+          const stock = await getStock(item.id, formData.locationId);
+          return {
+            ...item,
+            quantity: stock.quantity,
+            sellPrice: stock.sellPrice
+          };
+        }));
+        setAvailableItems(itemsWithStock.filter(i => i.isActive));
+      } catch (error) {
+        console.error("Fetch Items Error:", error);
+      }
+    };
+    fetchItemsForLocation();
+  }, [formData.locationId]);
+
   const loadSale = async (saleId) => {
+    setErrors([]);
+    setWarnings([]);
     try {
       const [sale, previousReturns] = await Promise.all([
         getSaleById(saleId),
@@ -114,9 +125,10 @@ export default function SaleReturn() {
             ...item,
             maxReturnQty: remainingQty,
             maxReturnPrice: item.unitPrice,
-            quantity: remainingQty > 0 ? (remainingQty < 1 ? remainingQty : 1) : 0,
+            quantity: remainingQty,
             originalQuantity: item.quantity,
-            alreadyReturned
+            alreadyReturned,
+            total: remainingQty * item.unitPrice
           };
         }).filter(item => item.maxReturnQty > 0);
 
@@ -138,6 +150,10 @@ export default function SaleReturn() {
           refundedAmount: 0,
           notes: `${t('return_title')} - ${sale.invoiceNumber}`
         }));
+
+        if (sale.discount > 0) {
+          setWarnings([t('warnings.original_has_discount')]);
+        }
       } else {
         setErrors([t('errors.invoice_not_found')]);
       }
@@ -167,6 +183,16 @@ export default function SaleReturn() {
 
     return { subTotal, grandTotal, remaining };
   }, [formData.items, formData.discount, formData.tax, formData.refundedAmount]);
+
+  // Sync refunded amount for CASH customers
+  useEffect(() => {
+    if (formData.customerId === 'CASH' && formData.refundedAmount !== stats.grandTotal) {
+      setFormData(prev => ({
+        ...prev,
+        refundedAmount: stats.grandTotal
+      }));
+    }
+  }, [stats.grandTotal, formData.customerId, formData.refundedAmount]);
 
   const handleItemChange = (index, field, value) => {
     const newItems = [...formData.items];
@@ -301,9 +327,17 @@ export default function SaleReturn() {
         <div className="flex flex-wrap gap-4 p-3 bg-secondary/30 dark:bg-white/5 backdrop-blur-md rounded-2xl border border-border/50 dark:border-white/10 shadow-2xl animate-fade-in delay-100">
           <div className={`px-4 ${locale === 'ar' ? 'border-l' : 'border-r'} border-border/50 dark:border-white/10`}>
             <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('location')}</label>
-            <div className="text-foreground font-bold text-sm bg-transparent py-1">
-              {locations.find(l => l.id === formData.locationId)?.name || '---'}
-            </div>
+            <select
+              className="bg-transparent text-foreground font-bold text-sm outline-none cursor-pointer hover:text-red-500 transition-colors"
+              value={formData.locationId}
+              onChange={(e) => setFormData(prev => ({ ...prev, locationId: e.target.value }))}
+            >
+              {locations.map(loc => (
+                <option key={loc.id} value={loc.id} className="bg-background dark:bg-gray-900">
+                  {loc.name}
+                </option>
+              ))}
+            </select>
           </div>
           <div className={`px-4 ${locale === 'ar' ? 'border-l' : 'border-r'} border-border/50 dark:border-white/10`}>
             <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('return_date')}</label>
@@ -353,6 +387,16 @@ export default function SaleReturn() {
           {errors.map((err, i) => (
             <div key={i} className="flex items-center gap-2 text-red-400 text-sm">
               <span className="text-lg">⚠️</span> {err}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {warnings.length > 0 && (
+        <div className="mb-8 p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl animate-fade-in">
+          {warnings.map((warn, i) => (
+            <div key={i} className="flex items-center gap-2 text-amber-500 dark:text-amber-400 text-sm font-bold">
+              <span className="text-lg">💡</span> {warn}
             </div>
           ))}
         </div>
@@ -515,9 +559,10 @@ export default function SaleReturn() {
                   <div className="relative group">
                     <input
                       type="number"
-                      className="w-full bg-background dark:bg-white/5 border-2 border-border dark:border-white/10 group-focus-within:border-red-500 group-focus-within:bg-red-500/5 rounded-2xl px-6 py-5 text-3xl font-black text-foreground text-center font-mono transition-all outline-none"
+                      className={`w-full bg-background dark:bg-white/5 border-2 border-border dark:border-white/10 group-focus-within:border-red-500 group-focus-within:bg-red-500/5 rounded-2xl px-6 py-5 text-3xl font-black text-foreground text-center font-mono transition-all outline-none ${formData.customerId === 'CASH' ? 'opacity-70 cursor-not-allowed' : ''}`}
                       value={formData.refundedAmount}
                       onChange={(e) => setFormData(prev => ({ ...prev, refundedAmount: e.target.value }))}
+                      readOnly={formData.customerId === 'CASH'}
                     />
                     <Icons.Wallet className={`absolute ${locale === 'ar' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-red-500/30 group-focus-within:text-red-500 transition-colors`} />
                   </div>

@@ -212,7 +212,14 @@
       "min_one_item": "يرجى تحديد كمية مستردة لصنف واحد على الأقل",
       "process_error": "خطأ في معالجة المرتجع",
       "unexpected_error": "خطأ غير متوقع"
-    }
+    },
+    "warnings": {
+      "original_has_discount": "تنبيه: تحتوي الفاتورة الأصلية على خصم، يرجى مراجعة الخصم المسترد"
+    },
+    "return_badge": "مرتجع",
+    "return_status": "مرتجع",
+    "return_record": "سجل مرتجع",
+    "view_return": "عرض المرتجع"
   },
   "Purchases": {
     "title": "سجل المشتريات",
@@ -765,9 +772,11 @@
       "credit": "دائن (له)"
     },
     "stats": {
-      "total_sales": "إجمالي المبيعات:",
-      "total_paid": "إجمالي المدفوع:",
-      "total_remaining": "المتبقي ذمة:"
+      "total_sales": "صافي المبيعات:",
+      "total_returns": "إجمالي المرتجع:",
+      "total_paid": "صافي التحصيل:",
+      "total_refunded": "إجمالي المسترد:",
+      "total_remaining": "الرصيد المتبقي:"
     },
     "transactions_title": "تاريخ الفواتير",
     "table": {
@@ -780,6 +789,7 @@
     "no_transactions": "لا توجد معاملات مسجلة لهذا العميل بعد.",
     "type_sale": "فاتورة مبيعات",
     "type_collection": "سند تحصيل",
+    "type_return": "فاتورة مرتجع",
     "ref_bank": "تحويل بنكي",
     "ref_check": "شيك",
     "ref_cash": "تحصيل نقدي",
@@ -791,7 +801,8 @@
       "completed": "مكتمل",
       "success": "ناجح",
       "partial": "جزئي",
-      "open": "مفتوح"
+      "open": "مفتوح",
+      "returned": "مرتجع"
     },
     "expanded": {
       "items_title": "أصناف الفاتورة ({count})",
@@ -805,6 +816,7 @@
       "tax": "الضريبة:",
       "grand_total": "الإجمالي النهائي:",
       "paid": "المدفوع:",
+      "refunded": "المسترد:",
       "remaining": "المتبقي:",
       "notes": "ملاحظات:",
       "view_full": "عرض الفاتورة الكاملة",
@@ -1364,6 +1376,49 @@
       "cancel": "إلغاء",
       "save": "حفظ الصنف",
       "saving": "جاري الحفظ..."
+    }
+  },
+  "SaleReturnDetails": {
+    "loading": "جاري التحميل...",
+    "not_found": {
+      "title": "فاتورة المرتجع غير موجودة",
+      "back_button": "العودة للخلف"
+    },
+    "actions": {
+      "back": "رجوع",
+      "print": "طباعة"
+    },
+    "invoice": {
+      "title": "فاتورة مرتجع مبيعات",
+      "number_label": "رقم المرتجع",
+      "original_invoice": "الفاتورة الأصلية",
+      "company_name": "اسم الشركة",
+      "default_location": "الموقع الافتراضي"
+    },
+    "details": {
+      "customer_label": "العميل",
+      "cash_customer": "عميل نقدي",
+      "registered_data": "بيانات مسجلة",
+      "return_date_label": "تاريخ المرتجع",
+      "transaction_date": "تاريخ العملية",
+      "status_label": "الحالة"
+    },
+    "status": {
+      "return": "مرتجع"
+    },
+    "table": {
+      "item": "الصنف",
+      "quantity": "الكمية",
+      "price": "السعر",
+      "total": "الإجمالي"
+    },
+    "summary": {
+      "note": "شكراً لتعاملكم معنا",
+      "subtotal": "المجموع الفرعي",
+      "discount": "الخصم",
+      "grand_total": "الإجمالي الكلي",
+      "refunded_amount": "المبلغ المسترد",
+      "remaining_credit": "الرصيد المتبقي"
     }
   }
 }

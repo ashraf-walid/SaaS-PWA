@@ -213,7 +213,14 @@
       "min_one_item": "Please specify a return quantity for at least one item",
       "process_error": "Error processing return",
       "unexpected_error": "Unexpected error"
-    }
+    },
+    "warnings": {
+      "original_has_discount": "Warning: The original invoice contains a discount, please review the recovered discount"
+    },
+    "return_badge": "RETURN",
+    "return_status": "RETURN",
+    "return_record": "Return Record",
+    "view_return": "View Return"
   },
   "Purchases": {
     "title": "Purchases Record",
@@ -766,9 +773,11 @@
       "credit": "Credit (Owed to them)"
     },
     "stats": {
-      "total_sales": "Total Sales:",
-      "total_paid": "Total Paid:",
-      "total_remaining": "Remaining Debt:"
+      "total_sales": "Net Sales:",
+      "total_returns": "Total Returns:",
+      "total_paid": "Net Collected:",
+      "total_refunded": "Total Refunded:",
+      "total_remaining": "Remaining Balance:"
     },
     "transactions_title": "Invoice History",
     "table": {
@@ -781,6 +790,7 @@
     "no_transactions": "No transactions recorded for this customer yet.",
     "type_sale": "Sales Invoice",
     "type_collection": "Collection Receipt",
+    "type_return": "Sales Return",
     "ref_bank": "Bank Transfer",
     "ref_check": "Check",
     "ref_cash": "Cash Collection",
@@ -792,7 +802,8 @@
       "completed": "Completed",
       "success": "Success",
       "partial": "Partial",
-      "open": "Open"
+      "open": "Open",
+      "returned": "Returned"
     },
     "expanded": {
       "items_title": "Invoice Items ({count})",
@@ -806,6 +817,7 @@
       "tax": "Tax:",
       "grand_total": "Final Total:",
       "paid": "Paid:",
+      "refunded": "Refunded:",
       "remaining": "Remaining:",
       "notes": "Notes:",
       "view_full": "View Full Invoice",
@@ -1365,6 +1377,49 @@
       "cancel": "Cancel",
       "save": "Save Item",
       "saving": "Saving..."
+    }
+  },
+  "SaleReturnDetails": {
+    "loading": "Loading...",
+    "not_found": {
+      "title": "Return Invoice Not Found",
+      "back_button": "Go Back"
+    },
+    "actions": {
+      "back": "Back",
+      "print": "Print"
+    },
+    "invoice": {
+      "title": "Sales Return Invoice",
+      "number_label": "Return Number",
+      "original_invoice": "Original Invoice",
+      "company_name": "Company Name",
+      "default_location": "Default Location"
+    },
+    "details": {
+      "customer_label": "Customer",
+      "cash_customer": "Cash Customer",
+      "registered_data": "Registered Data",
+      "return_date_label": "Return Date",
+      "transaction_date": "Transaction Date",
+      "status_label": "Status"
+    },
+    "status": {
+      "return": "RETURN"
+    },
+    "table": {
+      "item": "Item",
+      "quantity": "Quantity",
+      "price": "Price",
+      "total": "Total"
+    },
+    "summary": {
+      "note": "Thank you for your business",
+      "subtotal": "Subtotal",
+      "discount": "Discount",
+      "grand_total": "Grand Total",
+      "refunded_amount": "Refunded Amount",
+      "remaining_credit": "Remaining Credit"
     }
   }
 }

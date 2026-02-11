@@ -6,6 +6,7 @@ import Icons from '@/components/Icons';
 import DashboardLayout from '@/app/components/DashboardLayout';
 import { getCustomerById } from '@/app/core/services/customer.service';
 import { getSales } from '@/app/core/services/sale.service';
+import { getSaleReturns } from '@/app/core/services/saleReturn.service';
 import { getCustomerPaymentsByCustomerId } from '@/app/core/services/customerPayment.service';
 import { useTranslations, useLocale } from 'next-intl';
 
@@ -22,7 +23,10 @@ export default function CustomerTransactionsPage({ params }) {
     const [expandedItemId, setExpandedItemId] = useState(null);
     const [stats, setStats] = useState({
         totalSales: 0,
+        grossSales: 0,
+        totalReturns: 0,
         totalPaid: 0,
+        totalRefunded: 0,
         totalRemaining: 0
     });
 
@@ -30,9 +34,10 @@ export default function CustomerTransactionsPage({ params }) {
         const loadData = async () => {
             setLoading(true);
             try {
-                const [custData, allSales, allPayments] = await Promise.all([
+                const [custData, allSales, allReturns, allPayments] = await Promise.all([
                     getCustomerById(customerId),
                     getSales(),
+                    getSaleReturns(),
                     getCustomerPaymentsByCustomerId(customerId)
                 ]);
 
@@ -43,9 +48,9 @@ export default function CustomerTransactionsPage({ params }) {
 
                 setCustomer(custData);
 
-                // Filter sales for this customer
-                const customerSales = allSales
-                    .filter(sale => sale.customerId === customerId);
+                // Filter sales and returns for this customer
+                const customerSales = allSales.filter(sale => sale.customerId === customerId);
+                const customerReturns = (allReturns || []).filter(ret => ret.customerId === customerId);
 
                 // Create Unified History
                 const unifiedHistory = [
@@ -59,6 +64,17 @@ export default function CustomerTransactionsPage({ params }) {
                         reference: `#${s.invoiceNumber}`,
                         status: s.status,
                         raw: s
+                    })),
+                    ...customerReturns.map(r => ({
+                        id: r.id,
+                        type: 'RETURN',
+                        date: r.returnDate || r.createdAt,
+                        amount: -r.grandTotal,
+                        paid: -r.refundedAmount,
+                        remaining: 0,
+                        reference: `#${r.returnNumber}`,
+                        status: 'RETURNED',
+                        raw: r
                     })),
                     ...allPayments.map(p => ({
                         id: p.id,
@@ -77,17 +93,24 @@ export default function CustomerTransactionsPage({ params }) {
                 setHistory(unifiedHistory);
 
                 // Calculate stats
-                const totalSales = customerSales.reduce((sum, s) => sum + (s.grandTotal || 0), 0);
+                const grossSales = customerSales.reduce((sum, s) => sum + (s.grandTotal || 0), 0);
+                const totalReturns = customerReturns.reduce((sum, r) => sum + (r.grandTotal || 0), 0);
+                const totalSales = grossSales - totalReturns;
+
                 const paidOnInvoices = customerSales.reduce((sum, s) => sum + (s.paidAmount || 0), 0);
+                const refundedOnReturns = customerReturns.reduce((sum, r) => sum + (r.refundedAmount || 0), 0);
                 const directCollectionsTotal = allPayments.reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
 
-                const totalPaid = paidOnInvoices + directCollectionsTotal;
+                const totalPaid = (paidOnInvoices - refundedOnReturns) + directCollectionsTotal;
                 const totalRemaining = totalSales - totalPaid;
 
                 setStats({
-                    totalSales,
+                    totalSales, // Net
+                    grossSales,
+                    totalReturns,
                     totalPaid,
-                    totalRemaining: totalRemaining > 0 ? totalRemaining : 0
+                    totalRefunded: refundedOnReturns,
+                    totalRemaining: Math.abs(totalRemaining) < 0.01 ? 0 : totalRemaining
                 });
 
             } catch (err) {
@@ -191,13 +214,30 @@ export default function CustomerTransactionsPage({ params }) {
                             <span className="text-gray-400">{t('stats.total_sales')}</span>
                             <span className="text-white font-bold font-mono">{stats.totalSales.toLocaleString()}</span>
                         </div>
+                        {stats.totalReturns > 0 && (
+                            <div className="flex justify-between items-center text-xs text-red-400/80">
+                                <span>{t('stats.total_returns')}</span>
+                                <span className="font-mono">-{stats.totalReturns.toLocaleString()}</span>
+                            </div>
+                        )}
                         <div className="flex justify-between items-center text-sm">
                             <span className="text-gray-400">{t('stats.total_paid')}</span>
                             <span className="text-green-400 font-bold font-mono">{stats.totalPaid.toLocaleString()}</span>
                         </div>
+                        {stats.totalRefunded > 0 && (
+                            <div className="flex justify-between items-center text-xs text-amber-400/80">
+                                <span>{t('stats.total_refunded')}</span>
+                                <span className="font-mono">-{stats.totalRefunded.toLocaleString()}</span>
+                            </div>
+                        )}
                         <div className="flex justify-between items-center text-sm border-t border-white/5 pt-2">
                             <span className="text-gray-400">{t('stats.total_remaining')}</span>
-                            <span className="text-red-400 font-bold font-mono">{stats.totalRemaining.toLocaleString()}</span>
+                            <span className={`font-bold font-mono ${stats.totalRemaining > 0 ? 'text-red-400' : stats.totalRemaining < 0 ? 'text-green-400' : 'text-gray-400'}`}>
+                                {Math.abs(stats.totalRemaining).toLocaleString()}
+                                <span className="text-[10px] mx-1 opacity-70">
+                                    {stats.totalRemaining > 0 ? t('balance_status.debit') : stats.totalRemaining < 0 ? t('balance_status.credit') : ''}
+                                </span>
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -233,16 +273,18 @@ export default function CustomerTransactionsPage({ params }) {
                                         history.map((item) => {
                                             const isExpanded = expandedItemId === item.id;
                                             const isSale = item.type === 'SALE';
-                                            const sale = item.raw;
-                                            const hasItems = isSale && sale.items && sale.items.length > 0;
-                                            const hasDiscount = isSale && sale.discount && sale.discount > 0;
-                                            const hasTax = isSale && sale.tax && sale.tax > 0;
+                                            const isReturn = item.type === 'RETURN';
+                                            const isCollection = item.type === 'COLLECTION';
+                                            const rawData = item.raw;
+                                            const hasItems = (isSale || isReturn) && rawData.items && rawData.items.length > 0;
+                                            const hasDiscount = isSale && rawData.discount && rawData.discount > 0;
+                                            const hasTax = isSale && rawData.tax && rawData.tax > 0;
 
                                             return (
                                                 <Fragment key={`${item.type}-${item.id}`}>
                                                     <tr
-                                                        onClick={() => item.type === 'SALE' && toggleItem(item.id)}
-                                                        className={`hover:bg-white/5 transition-all duration-200 ${item.type === 'SALE' ? 'cursor-pointer' : ''} ${isRTL ? 'border-r-4' : 'border-l-4'} ${isExpanded ? 'bg-white/5 border-primary shadow-lg' : 'border-transparent'
+                                                        onClick={() => (isSale || isReturn) && toggleItem(item.id)}
+                                                        className={`hover:bg-white/5 transition-all duration-200 ${(isSale || isReturn) ? 'cursor-pointer' : ''} ${isRTL ? 'border-r-4' : 'border-l-4'} ${isExpanded ? 'bg-white/5 border-primary shadow-lg' : 'border-transparent'
                                                             }`}
                                                     >
                                                         <td className="px-6 py-4 text-sm text-gray-400 font-mono">
@@ -250,41 +292,60 @@ export default function CustomerTransactionsPage({ params }) {
                                                         </td>
                                                         <td className="px-6 py-4">
                                                             <div className="flex items-center gap-2">
-                                                                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isSale ? 'bg-blue-500/10 text-blue-400' : 'bg-green-500/10 text-green-400'
+                                                                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isSale ? 'bg-blue-500/10 text-blue-400' :
+                                                                    isReturn ? 'bg-red-500/10 text-red-400' :
+                                                                        'bg-green-500/10 text-green-400'
                                                                     }`}>
-                                                                    {isSale ? <Icons.Receipt className="w-4 h-4" /> : <Icons.Banknote className="w-4 h-4" />}
+                                                                    {isSale ? <Icons.Receipt className="w-4 h-4" /> :
+                                                                        isReturn ? <Icons.CornerUpLeft className="w-4 h-4" /> :
+                                                                            <Icons.Banknote className="w-4 h-4" />}
                                                                 </div>
-                                                                <span className={`text-sm font-bold ${isSale ? 'text-blue-100' : 'text-green-100'
+                                                                <span className={`text-sm font-bold ${isSale ? 'text-blue-100' :
+                                                                    isReturn ? 'text-red-100' :
+                                                                        'text-green-100'
                                                                     }`}>
-                                                                    {isSale ? t('type_sale') : t('type_collection')}
+                                                                    {isSale ? t('type_sale') :
+                                                                        isReturn ? t('type_return') :
+                                                                            t('type_collection')}
                                                                 </span>
                                                             </div>
                                                         </td>
                                                         <td className="px-6 py-4">
-                                                            {isSale ? (
-                                                                <span className="font-mono text-sm font-bold text-white">
+                                                            {(isSale || isReturn) ? (
+                                                                <Link
+                                                                    href={isSale ? `/dashboard/sales/${item.id}` : `/dashboard/sales/return/${item.id}`}
+                                                                    className={`font-mono text-sm font-bold hover:underline ${isReturn ? 'text-red-400' : 'text-white'}`}
+                                                                    onClick={(e) => e.stopPropagation()}
+                                                                >
                                                                     {item.reference}
-                                                                </span>
+                                                                </Link>
                                                             ) : (
                                                                 <span className="font-mono text-sm text-gray-300">{item.reference}</span>
                                                             )}
                                                         </td>
-                                                        <td className="px-6 py-4 text-center font-mono font-bold text-white">
+                                                        <td className={`px-6 py-4 text-center font-mono font-bold ${isReturn ? 'text-red-400' : 'text-white'}`}>
                                                             {item.amount.toLocaleString()}
-                                                            <span className="text-[10px] text-gray-500 mx-1">{isSale ? t('amount_label.debit') : t('amount_label.credit')}</span>
+                                                            <span className="text-[10px] text-gray-500 mx-1">
+                                                                {isSale ? t('amount_label.debit') :
+                                                                    isReturn ? t('amount_label.credit') :
+                                                                        t('amount_label.credit')}
+                                                            </span>
                                                         </td>
                                                         <td className="px-6 py-4 text-center">
-                                                            <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${item.status === 'PAID' || item.status === 'COMPLETED' ? 'bg-green-500/10 text-green-400' :
+                                                            <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${(item.status === 'PAID' || item.status === 'COMPLETED') ? 'bg-green-500/10 text-green-400' :
                                                                 item.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-400' :
-                                                                    'bg-red-500/10 text-red-400'
+                                                                    item.status === 'RETURNED' ? 'bg-red-500/10 text-red-400' :
+                                                                        'bg-red-500/10 text-red-400'
                                                                 }`}>
                                                                 {item.status === 'PAID' ? t('status.completed') :
                                                                     item.status === 'COMPLETED' ? t('status.success') :
-                                                                        item.status === 'PARTIAL' ? t('status.partial') : t('status.open')}
+                                                                        item.status === 'PARTIAL' ? t('status.partial') :
+                                                                            item.status === 'RETURNED' ? t('status.returned') :
+                                                                                t('status.open')}
                                                             </span>
                                                         </td>
                                                         <td className="px-6 py-4 text-left">
-                                                            {isSale && (
+                                                            {(isSale || isReturn) && (
                                                                 isRTL ? (
                                                                     <Icons.ChevronLeft
                                                                         className={`w-5 h-5 text-gray-500 transition-transform duration-200 ${isExpanded ? '-rotate-90 text-primary' : ''}`}
@@ -298,8 +359,8 @@ export default function CustomerTransactionsPage({ params }) {
                                                         </td>
                                                     </tr>
 
-                                                    {/* Expanded Details Row (For Sales Only) */}
-                                                    {isExpanded && isSale && (
+                                                    {/* Expanded Details Row (For Sales & Returns) */}
+                                                    {isExpanded && (isSale || isReturn) && (
                                                         <tr className="bg-black/20">
                                                             <td colSpan="7" className="p-0 overflow-hidden">
                                                                 <div
@@ -317,7 +378,7 @@ export default function CustomerTransactionsPage({ params }) {
                                                                                     style={{ animationDelay: '50ms' }}
                                                                                 >
                                                                                     <Icons.ShoppingCart className="w-5 h-5 text-primary animate-in zoom-in duration-300" style={{ animationDelay: '100ms' }} />
-                                                                                    {t('expanded.items_title', { count: sale.items.length })}
+                                                                                    {t('expanded.items_title', { count: rawData.items.length })}
                                                                                 </h4>
 
                                                                                 <div
@@ -334,7 +395,7 @@ export default function CustomerTransactionsPage({ params }) {
                                                                                             </tr>
                                                                                         </thead>
                                                                                         <tbody className="divide-y divide-white/5">
-                                                                                            {sale.items.map((item, idx) => (
+                                                                                            {rawData.items.map((item, idx) => (
                                                                                                 <tr
                                                                                                     key={idx}
                                                                                                     className="hover:bg-white/5 transition-all duration-200 animate-in fade-in slide-in-from-right-1"
@@ -350,7 +411,7 @@ export default function CustomerTransactionsPage({ params }) {
                                                                                                         {(item.unitPrice || 0).toLocaleString()}
                                                                                                     </td>
                                                                                                     <td className={`px-4 py-3 ${isRTL ? 'text-right' : 'text-left'} font-mono text-primary font-bold`}>
-                                                                                                        {(item.total || 0).toLocaleString()}
+                                                                                                        {(item.quantity * item.unitPrice || 0).toLocaleString()}
                                                                                                     </td>
                                                                                                 </tr>
                                                                                             ))}
@@ -361,12 +422,12 @@ export default function CustomerTransactionsPage({ params }) {
                                                                                 {/* Financial Summary */}
                                                                                 <div
                                                                                     className="bg-black/40 rounded-xl p-4 border border-white/5 shadow-lg animate-in fade-in slide-in-from-bottom-2 duration-400"
-                                                                                    style={{ animationDelay: `${200 + sale.items.length * 50}ms` }}
+                                                                                    style={{ animationDelay: `${200 + rawData.items.length * 50}ms` }}
                                                                                 >
                                                                                     <div className="space-y-2 text-sm">
                                                                                         <div className="flex justify-between items-center transition-all hover:translate-x-1 duration-200">
                                                                                             <span className="text-gray-400">{t('expanded.subtotal')}</span>
-                                                                                            <span className="font-mono text-white">{(sale.subTotal || 0).toLocaleString()} EGP</span>
+                                                                                            <span className="font-mono text-white">{(rawData.subTotal || rawData.grandTotal || 0).toLocaleString()} EGP</span>
                                                                                         </div>
 
                                                                                         {hasDiscount && (
@@ -374,49 +435,50 @@ export default function CustomerTransactionsPage({ params }) {
                                                                                                 <span className="flex items-center gap-1">
                                                                                                     <Icons.Tag className="w-3 h-3 animate-pulse" /> {t('expanded.discount')}
                                                                                                 </span>
-                                                                                                <span className="font-mono">- {sale.discount.toLocaleString()} EGP</span>
+                                                                                                <span className="font-mono">- {rawData.discount.toLocaleString()} EGP</span>
                                                                                             </div>
                                                                                         )}
 
                                                                                         {hasTax && (
                                                                                             <div className="flex justify-between items-center text-blue-400/80 transition-all hover:translate-x-1 duration-200">
                                                                                                 <span>{t('expanded.tax')}</span>
-                                                                                                <span className="font-mono">+ {sale.tax.toLocaleString()} EGP</span>
+                                                                                                <span className="font-mono">+ {rawData.tax.toLocaleString()} EGP</span>
                                                                                             </div>
                                                                                         )}
 
                                                                                         <div className="flex justify-between items-center pt-2 border-t border-white/10 transition-all hover:translate-x-1 duration-200">
-                                                                                            <span className="font-bold text-gray-300">{t('expanded.grand_total')}</span>
-                                                                                            <span className="font-mono font-bold text-white text-lg">
-                                                                                                {(sale.grandTotal || 0).toLocaleString()} EGP
+                                                                                            <span className={`font-bold ${isReturn ? 'text-red-400' : 'text-gray-300'}`}>{t('expanded.grand_total')}</span>
+                                                                                            <span className={`font-mono font-bold text-lg ${isReturn ? 'text-red-400' : 'text-white'}`}>
+                                                                                                {isReturn && '-'}
+                                                                                                {(rawData.grandTotal || 0).toLocaleString()} EGP
                                                                                             </span>
                                                                                         </div>
 
                                                                                         <div className="flex justify-between items-center text-green-400/80 transition-all hover:translate-x-1 duration-200">
-                                                                                            <span>{t('expanded.paid')}</span>
-                                                                                            <span className="font-mono">{(sale.paidAmount || 0).toLocaleString()} EGP</span>
+                                                                                            <span>{isReturn ? t('expanded.refunded') : t('expanded.paid')}</span>
+                                                                                            <span className="font-mono">{(isReturn ? rawData.refundedAmount : rawData.paidAmount || 0).toLocaleString()} EGP</span>
                                                                                         </div>
 
-                                                                                        {sale.remainingAmount > 0 && (
+                                                                                        {isSale && rawData.remainingAmount > 0 && (
                                                                                             <div className="flex justify-between items-center text-red-400/80 transition-all hover:translate-x-1 duration-200 animate-pulse">
                                                                                                 <span>{t('expanded.remaining')}</span>
-                                                                                                <span className="font-mono font-bold">{sale.remainingAmount.toLocaleString()} EGP</span>
+                                                                                                <span className="font-mono font-bold">{rawData.remainingAmount.toLocaleString()} EGP</span>
                                                                                             </div>
                                                                                         )}
                                                                                     </div>
                                                                                 </div>
 
                                                                                 {/* Notes Section */}
-                                                                                {sale.notes && (
+                                                                                {rawData.notes && (
                                                                                     <div
                                                                                         className="bg-amber-500/5 border border-amber-500/20 rounded-lg p-3 animate-in fade-in zoom-in-95 duration-400"
-                                                                                        style={{ animationDelay: `${250 + sale.items.length * 50}ms` }}
+                                                                                        style={{ animationDelay: `${250 + rawData.items.length * 50}ms` }}
                                                                                     >
                                                                                         <div className="flex items-start gap-2">
                                                                                             <Icons.FileText className="w-4 h-4 text-amber-400 mt-0.5 shrink-0 animate-bounce" style={{ animationDuration: '2s' }} />
                                                                                             <div>
                                                                                                 <p className="text-xs text-amber-400/70 font-bold mb-1">{t('expanded.notes')}</p>
-                                                                                                <p className="text-sm text-gray-300">{sale.notes}</p>
+                                                                                                <p className="text-sm text-gray-300">{rawData.notes}</p>
                                                                                             </div>
                                                                                         </div>
                                                                                     </div>
@@ -425,10 +487,10 @@ export default function CustomerTransactionsPage({ params }) {
                                                                                 {/* Actions */}
                                                                                 <div
                                                                                     className="flex justify-end gap-2 pt-2 animate-in fade-in slide-in-from-bottom-1 duration-400"
-                                                                                    style={{ animationDelay: `${300 + sale.items.length * 50}ms` }}
+                                                                                    style={{ animationDelay: `${300 + rawData.items.length * 50}ms` }}
                                                                                 >
                                                                                     <Link
-                                                                                        href={`/dashboard/sales/${sale.id}`}
+                                                                                        href={isSale ? `/dashboard/sales/${rawData.id}` : `/dashboard/sales/return/${rawData.id}`}
                                                                                         className="text-xs bg-primary/10 hover:bg-primary/20 hover:scale-105 px-4 py-2 rounded-lg text-primary transition-all duration-200 flex items-center gap-2 border border-primary/30 font-bold shadow-lg hover:shadow-primary/20"
                                                                                         onClick={(e) => e.stopPropagation()}
                                                                                     >
