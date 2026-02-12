@@ -74,6 +74,15 @@
     "suppliers_quick": {
       "new_supplier": "New Supplier",
       "all_suppliers": "All Suppliers"
+    },
+    "retry": "Retry",
+    "try_again": "Try Again",
+    "reload": "Reload",
+    "errors": {
+      "offline_title": "No Internet Connection",
+      "offline_desc": "It seems you are offline. Check your connection and try again.",
+      "general_title": "Something went wrong",
+      "general_desc": "An unexpected error occurred."
     }
   },
   "Settings": {

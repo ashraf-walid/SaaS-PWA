@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.2.9";
+const CACHE_VERSION = "v1.3.0";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 

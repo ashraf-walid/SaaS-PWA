@@ -74,6 +74,15 @@
     "suppliers_quick": {
       "new_supplier": "مورد جديد",
       "all_suppliers": "كل الموردين"
+    },
+    "retry": "إعادة المحاولة",
+    "try_again": "حاول مرة أخرى",
+    "reload": "إعادة تحميل",
+    "errors": {
+      "offline_title": "لا يوجد اتصال بالإنترنت",
+      "offline_desc": "يبدو أنك غير متصل حاليًا. تحقق من اتصالك وحاول مرة أخرى.",
+      "general_title": "حدث خطأ ما",
+      "general_desc": "حدث خطأ غير متوقع."
     }
   },
   "Settings": {
