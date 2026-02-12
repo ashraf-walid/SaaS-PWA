@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.3.2";
+const CACHE_VERSION = "v1.3.3";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 
@@ -96,7 +96,68 @@ self.addEventListener("fetch", (event) => {
           const cachedResponse = await caches.match(event.request);
           if (cachedResponse) return cachedResponse;
 
-          // Fallback to Offline Page
+          // --- Dynamic Route Fallback Logic (Regex Based) ---
+          const pathname = url.pathname;
+
+          const dynamicMatchers = [
+            // Customers: /ar/customers/123 or /ar/customers/123/edit
+            { regex: /^\/([a-z]{2})\/customers\/([^/]+)(\/.*)?$/, base: 'customers', exclude: ['add'] },
+
+            // Items: /ar/items/123
+            { regex: /^\/([a-z]{2})\/items\/([^/]+)(\/.*)?$/, base: 'items', exclude: ['add', 'import'] },
+
+            // Suppliers: /ar/suppliers/123
+            { regex: /^\/([a-z]{2})\/suppliers\/([^/]+)(\/.*)?$/, base: 'suppliers', exclude: ['add'] },
+
+            // Locations: /ar/locations/123
+            { regex: /^\/([a-z]{2})\/locations\/([^/]+)(\/.*)?$/, base: 'locations' },
+
+            // Expenses (if any dynamic)
+
+            // Dashboard - Sales Return (Deepest first)
+            // /ar/dashboard/sales/return/123
+            { regex: /^\/([a-z]{2})\/dashboard\/sales\/return\/([^/]+)(\/.*)?$/, base: 'dashboard/sales/return' },
+
+            // Dashboard - Purchases Return (Deepest first)
+            { regex: /^\/([a-z]{2})\/dashboard\/purchases\/return\/([^/]+)(\/.*)?$/, base: 'dashboard/purchases/return' },
+
+            // Dashboard - Sales
+            // /ar/dashboard/sales/123 -> Exclude 'new', 'collection', 'return'
+            { regex: /^\/([a-z]{2})\/dashboard\/sales\/([^/]+)(\/.*)?$/, base: 'dashboard/sales', exclude: ['new', 'collection', 'return'] },
+
+            // Dashboard - Purchases
+            // /ar/dashboard/purchases/123 -> Exclude 'new', 'payment', 'return'
+            { regex: /^\/([a-z]{2})\/dashboard\/purchases\/([^/]+)(\/.*)?$/, base: 'dashboard/purchases', exclude: ['new', 'payment', 'return'] },
+
+            // Dashboard - Customers sub-routes (Payment)
+            { regex: /^\/([a-z]{2})\/dashboard\/customers\/([^/]+)(\/.*)?$/, base: 'dashboard/customers' },
+          ];
+
+          for (const matcher of dynamicMatchers) {
+            const match = pathname.match(matcher.regex);
+            if (match) {
+              const locale = match[1];
+              const segment = match[2]; // The dynamic ID or special keyword
+              const suffix = match[3] || ''; // /edit, /payment, etc.
+
+              // If the segment is a static keyword (like 'new' in /sales/new), ignore this matcher
+              // These are served by exact cache matches, not shells.
+              if (matcher.exclude && matcher.exclude.includes(segment)) {
+                continue;
+              }
+
+              // Construct Shell URL: /ar/customers/OFFLINE_CACHE/edit
+              const shellUrl = `/${locale}/${matcher.base}/OFFLINE_CACHE${suffix}`;
+
+              const shellResponse = await caches.match(shellUrl);
+              if (shellResponse) {
+                console.log(`⚡ Serving Offline Shell: ${shellUrl} for ${pathname}`);
+                return shellResponse;
+              }
+            }
+          }
+
+          // Fallback to Offline Page (Final Resort)
           const offlineResponse = await caches.match(OFFLINE_URL);
           if (offlineResponse) return offlineResponse;
 

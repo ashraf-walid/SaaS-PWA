@@ -26,7 +26,7 @@ export async function triggerPrecaching(router, locale = 'ar') {
         // Remove /[locale] prefix - router handles localization automatically
         let path = route.replace('/[locale]', '') || '/';
         // Replace dynamic segments with placeholder
-        return path.replace(/\[.*?\]/g, '0');
+        return path.replace(/\[.*?\]/g, 'OFFLINE_CACHE');
     });
 
     // Add critical static routes (without locale - router adds it)
