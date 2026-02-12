@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.3.3";
+const CACHE_VERSION = "v1.3.4";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 
@@ -223,8 +223,8 @@ self.addEventListener("message", (event) => {
                   // Regex to find Next.js static chunks
                   // Matches: /_next/static/chunks/....js
                   // Matches: /_next/static/css/....css
-                  const scriptRegex = /src="(\/_next\/static\/chunks\/[^"]+\.js)"/g;
-                  const cssRegex = /href="(\/_next\/static\/css\/[^"]+\.css)"/g;
+                  const scriptRegex = /src="(\/(_?next)\/static\/chunks\/[^"]+\.js)"/g;
+                  const cssRegex = /href="(\/(_?next)\/static\/css\/[^"]+\.css)"/g;
 
                   const assets = new Set();
                   let match;
