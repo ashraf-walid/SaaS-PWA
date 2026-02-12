@@ -3,11 +3,13 @@
 import { useEffect, useState } from 'react';
 import Icons from '@/components/Icons';
 import { useTranslations } from 'next-intl';
+import { useRouter } from '@/i18n/navigation';
 
 export default function Error({ error, reset }) {
     // Use translations safely - if context fails (rare in error boundaries inside layout), we might need fallback
     // ignoring fallback for now as layout wraps this.
     const t = useTranslations('Common');
+    const router = useRouter();
     const [isOffline, setIsOffline] = useState(false);
 
     useEffect(() => {
@@ -41,13 +43,21 @@ export default function Error({ error, reset }) {
                     {t('errors.offline_desc') || 'It seems you are offline. Check your connection and try again.'}
                 </p>
 
-                <button
-                    onClick={handleReload}
-                    className="flex items-center gap-3 px-8 py-4 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black transition-all shadow-lg shadow-primary/25 active:scale-95"
-                >
-                    <Icons.RefreshCw className="w-5 h-5" />
-                    {t('retry') || 'Retry'}
-                </button>
+                <div className="flex gap-4">
+                    <button
+                        onClick={() => router.back()}
+                        className="flex items-center gap-2 px-8 py-4 bg-secondary/80 hover:bg-secondary text-foreground rounded-2xl font-black transition-all border border-border/50"
+                    >
+                        {t('back') || 'Back'}
+                    </button>
+                    <button
+                        onClick={handleReload}
+                        className="flex items-center gap-3 px-8 py-4 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black transition-all shadow-lg shadow-primary/25 active:scale-95"
+                    >
+                        <Icons.RefreshCw className="w-5 h-5" />
+                        {t('retry') || 'Retry'}
+                    </button>
+                </div>
             </div>
         );
     }
@@ -69,6 +79,12 @@ export default function Error({ error, reset }) {
 
             <div className="flex gap-4">
                 <button
+                    onClick={() => router.back()}
+                    className="flex items-center gap-2 px-6 py-3 bg-secondary/80 hover:bg-secondary text-foreground rounded-xl font-bold transition-all border border-border/50"
+                >
+                    {t('back') || 'Back'}
+                </button>
+                <button
                     onClick={() => reset()}
                     className="flex items-center gap-2 px-6 py-3 bg-secondary/80 hover:bg-secondary text-foreground rounded-xl font-bold transition-all border border-border/50"
                 >
@@ -85,3 +101,4 @@ export default function Error({ error, reset }) {
         </div>
     );
 }
+

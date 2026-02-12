@@ -78,6 +78,7 @@
     "retry": "Retry",
     "try_again": "Try Again",
     "reload": "Reload",
+    "back": "Back",
     "errors": {
       "offline_title": "No Internet Connection",
       "offline_desc": "It seems you are offline. Check your connection and try again.",

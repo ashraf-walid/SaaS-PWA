@@ -19,8 +19,23 @@ export default function DashboardLayout({ children }) {
     const { verified, loading, config, isOnline } = useAuth();
     const t = useTranslations('Common');
     const locale = useLocale();
-    const router = useRouter();
     const pathname = usePathname();
+    const router = useRouter();
+
+    // Trigger background precache to ensure full offline capability
+    useEffect(() => {
+        if (!loading && verified && typeof window !== 'undefined') {
+            const hasPrecached = sessionStorage.getItem('precached_session');
+            if (!hasPrecached) {
+                setTimeout(() => {
+                    import('@/app/utils/precache').then(({ triggerPrecaching }) => {
+                        triggerPrecaching(router, locale);
+                        sessionStorage.setItem('precached_session', 'true');
+                    });
+                }, 3000);
+            }
+        }
+    }, [loading, verified, router, locale]);
 
     const licenseStatus = config?.status || 'PENDING_APPROVAL';
     const isOperationLocked = licenseStatus !== 'ACTIVE';

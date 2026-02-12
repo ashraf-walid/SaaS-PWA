@@ -2,27 +2,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
-// import UpdateNotification from "./UpdateNotification";
+import UpdateNotification from "./UpdateNotification";
 
 export default function ClientWrapper({ children }) {
-  // const [updateAvailable, setUpdateAvailable] = useState(false);
-  // const [updateInfo, setUpdateInfo] = useState(null);
+  const [updateAvailable, setUpdateAvailable] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState(null);
 
   useEffect(() => {
     // Don't register service worker in development
     if (process.env.NODE_ENV === "development") {
-      return;
+      // console.log("🚧 Service Worker skipped in development mode");
+      // return; // Force enable for testing if needed, but standard is to skip
     }
 
     if ("serviceWorker" in navigator) {
       // Register the Service Worker
       const version = process.env.NEXT_PUBLIC_APP_VERSION || "1.0.0";
       navigator.serviceWorker
-        .register(`/sw.js?v${version}`)
+        .register("/sw.js") // Removed query param to avoid cache busting the SW file itself unnecessarily
         .then((registration) => {
           console.log("✅ Service Worker Registered");
-          // Check for updates
+
+          // Check for updates periodically
           registration.update();
+          setInterval(() => registration.update(), 60 * 60 * 1000); // Check every hour
         })
         .catch((error) => {
           console.warn("❌ Service Worker registration failed:", error);
@@ -52,12 +55,12 @@ export default function ClientWrapper({ children }) {
 
   return (
     <>
-      {/* {updateAvailable && updateInfo && (
+      {updateAvailable && updateInfo && (
         <UpdateNotification
           updateInfo={updateInfo}
           onDismiss={() => setUpdateAvailable(false)}
         />
-      )} */}
+      )}
       {children}
     </>
   );
