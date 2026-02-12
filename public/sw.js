@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.2.8";
+const CACHE_VERSION = "v1.2.9";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 
@@ -113,14 +113,17 @@ self.addEventListener("fetch", (event) => {
       const cached = await caches.match(event.request);
       if (cached) return cached;
 
-      try {
-        const networkResponse = await fetch(event.request);
+      // Note: We do NOT catch errors here. If fetch fails (offline),
+      // let the browser handle the network error naturally.
+      // Returning a 404 here confuses Next.js into thinking the chunk is missing forever.
+      const networkResponse = await fetch(event.request);
+
+      if (networkResponse.ok) {
         const cache = await caches.open(CACHE_NAME);
         cache.put(event.request, networkResponse.clone());
-        return networkResponse;
-      } catch (err) {
-        return new Response("", { status: 404, statusText: "Not Found" });
       }
+
+      return networkResponse;
     })()
   );
 });
