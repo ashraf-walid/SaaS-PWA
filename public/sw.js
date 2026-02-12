@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.3.1";
+const CACHE_VERSION = "v1.3.2";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 
@@ -131,6 +131,7 @@ self.addEventListener("fetch", (event) => {
 /**
  * MESSAGE
  * Handle manual caching requests from the UI.
+ * Enhanced to support Deep Caching of JS/CSS chunks found in HTML.
  */
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "CACHE_URLS") {
@@ -138,16 +139,61 @@ self.addEventListener("message", (event) => {
     console.log(`🔹 SW received ${urlsToCache.length} URLs to cache`);
 
     event.waitUntil(
-      caches.open(CACHE_NAME).then((cache) => {
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
         let successCount = 0;
-        return Promise.all(
+        let deepCacheCount = 0;
+
+        await Promise.all(
           urlsToCache.map(async (url) => {
             try {
               const response = await fetch(url);
               if (response.ok) {
-                await cache.put(url, response);
+                // 1. Cache the page itself
+                await cache.put(url, response.clone());
                 successCount++;
                 console.log(`✅ Cached: ${url}`);
+
+                // 2. Identify if it is HTML and parse for chunks (JS/CSS)
+                const contentType = response.headers.get('content-type') || '';
+                if (contentType.includes('text/html')) {
+                  const html = await response.text();
+
+                  // Regex to find Next.js static chunks
+                  // Matches: /_next/static/chunks/....js
+                  // Matches: /_next/static/css/....css
+                  const scriptRegex = /src="(\/_next\/static\/chunks\/[^"]+\.js)"/g;
+                  const cssRegex = /href="(\/_next\/static\/css\/[^"]+\.css)"/g;
+
+                  const assets = new Set();
+                  let match;
+
+                  while ((match = scriptRegex.exec(html)) !== null) {
+                    assets.add(match[1]);
+                  }
+                  while ((match = cssRegex.exec(html)) !== null) {
+                    assets.add(match[1]);
+                  }
+
+                  // Cache found assets
+                  for (const assetUrl of assets) {
+                    try {
+                      // Check if already cached to avoid redundant fetches
+                      const isCached = await cache.match(assetUrl);
+                      if (!isCached) {
+                        const assetRes = await fetch(assetUrl);
+                        if (assetRes.ok) {
+                          await cache.put(assetUrl, assetRes);
+                          deepCacheCount++;
+                          console.log(`   └─ Deep Cached: ${assetUrl}`);
+                        }
+                      }
+                    } catch (e) {
+                      console.warn(`   └─ Failed deep cache: ${assetUrl}`, e);
+                    }
+                  }
+                }
+
               } else {
                 console.warn(`⚠️ Failed to cache ${url}: ${response.status}`);
               }
@@ -155,10 +201,10 @@ self.addEventListener("message", (event) => {
               console.warn(`❌ Error caching ${url}:`, err.message);
             }
           })
-        ).then(() => {
-          console.log(`✅ Successfully cached ${successCount}/${urlsToCache.length} URLs`);
-        });
-      })
+        );
+
+        console.log(`✅ Cache Complete. Pages: ${successCount}, Deep Assets: ${deepCacheCount}`);
+      })()
     );
   }
 });
