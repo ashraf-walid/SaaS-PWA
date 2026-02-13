@@ -17,9 +17,22 @@ export default function SaleDetailsPage({ params }) {
 
     const paramsValues = use(params);
     const clientParams = useParams();
-    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
-        ? (clientParams?.id || paramsValues?.id)
-        : paramsValues.id;
+
+    // Extract real ID from URL pathname in offline mode
+    const getRealId = () => {
+        if (typeof window === 'undefined') return paramsValues?.id;
+
+        if (paramsValues?.id && paramsValues.id !== 'OFFLINE_CACHE') {
+            return paramsValues.id;
+        }
+
+        // Extract from URL: /ar/dashboard/sales/123 -> 123
+        const pathname = window.location.pathname;
+        const match = pathname.match(/\/sales\/([^/]+)/);
+        return match ? match[1] : paramsValues?.id;
+    };
+
+    const id = getRealId();
     const router = useRouter();
     const [sale, setSale] = useState(null);
     const [location, setLocation] = useState(null);

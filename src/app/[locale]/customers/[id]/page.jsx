@@ -9,20 +9,14 @@ import { getSales } from '@/app/core/services/sale.service';
 import { getSaleReturns } from '@/app/core/services/saleReturn.service';
 import { getCustomerPaymentsByCustomerId } from '@/app/core/services/customerPayment.service';
 import { useTranslations, useLocale } from 'next-intl';
-
-import { useParams } from 'next/navigation';
+import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
 
 export default function CustomerTransactionsPage({ params }) {
     const t = useTranslations('CustomerDetails');
     const locale = useLocale();
     const isRTL = locale === 'ar';
-
     const paramsValues = use(params);
-    const clientParams = useParams();
-    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
-        ? (clientParams?.id || paramsValues?.id)
-        : paramsValues.id;
-    const customerId = id;
+    const customerId = getRealIdFromUrl(paramsValues, ID_PATTERNS.customers);
     const router = useRouter();
     const [customer, setCustomer] = useState(null);
     const [history, setHistory] = useState([]);

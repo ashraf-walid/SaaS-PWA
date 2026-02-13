@@ -8,20 +8,14 @@ import { getAllLocations } from '@/app/core/services/location.service';
 import { getCategories } from '@/app/core/services/category.service';
 import { useRouter, Link } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
-
-import { useParams } from 'next/navigation';
+import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
 
 export default function LocationInventoryPage({ params: paramsPromise }) {
     const t = useTranslations('Inventory');
     const ct = useTranslations('Common');
     const locale = useLocale();
-
     const paramsValues = use(paramsPromise);
-    const clientParams = useParams();
-    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
-        ? (clientParams?.id || paramsValues?.id)
-        : paramsValues.id;
-    const locationId = id;
+    const locationId = getRealIdFromUrl(paramsValues, ID_PATTERNS.locations);
     const router = useRouter();
 
     const [location, setLocation] = useState(null);

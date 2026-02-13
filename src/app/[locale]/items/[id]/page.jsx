@@ -11,27 +11,14 @@ import { getItemStock, getStockMovements } from '@/app/core/services/stock.servi
 import { getLocations } from '@/app/core/services/location.service';
 import { getItemPriceHistory, getItemPriceStats, compareItemPricesByLocation } from '@/app/core/services/priceHistory.service';
 import { useTranslations, useLocale } from 'next-intl';
-
-import { useParams } from 'next/navigation';
+import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
 
 export default function ItemDetailsPage({ params }) {
     const t = useTranslations('ItemDetails');
     const locale = useLocale();
     const isRTL = locale === 'ar';
     const paramsValues = use(params);
-    const clientParams = useParams();
-
-    // Debugging logs to identify ID issues in offline mode
-    console.log('📦 ItemDetails - Server Params:', paramsValues);
-    console.log('📦 ItemDetails - Client Params:', clientParams);
-
-    // In offline mode, the SW serves a shell where id='OFFLINE_CACHE'.
-    // We must fallback to client-side params to get the real ID from the URL.
-    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
-        ? (clientParams?.id || paramsValues?.id)
-        : paramsValues.id;
-
-    console.log('📦 ItemDetails - Resolved ID:', id);
+    const id = getRealIdFromUrl(paramsValues, ID_PATTERNS.items);
 
     const router = useRouter();
 

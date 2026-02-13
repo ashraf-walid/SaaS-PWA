@@ -7,19 +7,14 @@ import { getPurchaseById } from '@/app/core/services/purchase.service';
 import { getLocations } from '@/app/core/services/location.service';
 import { getConfig } from '@/app/utils/db';
 import { useTranslations, useLocale } from 'next-intl';
-
-import { useParams } from 'next/navigation';
+import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
 
 export default function PurchaseDetailsPage({ params }) {
     const t = useTranslations('PurchaseDetails');
     const locale = useLocale();
     const isRTL = locale === 'ar';
-
     const paramsValues = use(params);
-    const clientParams = useParams();
-    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
-        ? (clientParams?.id || paramsValues?.id)
-        : paramsValues.id;
+    const id = getRealIdFromUrl(paramsValues, ID_PATTERNS.purchases);
     const router = useRouter();
     const [purchase, setPurchase] = useState(null);
     const [location, setLocation] = useState(null);
