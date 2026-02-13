@@ -12,11 +12,27 @@ import { getLocations } from '@/app/core/services/location.service';
 import { getItemPriceHistory, getItemPriceStats, compareItemPricesByLocation } from '@/app/core/services/priceHistory.service';
 import { useTranslations, useLocale } from 'next-intl';
 
+import { useParams } from 'next/navigation';
+
 export default function ItemDetailsPage({ params }) {
     const t = useTranslations('ItemDetails');
     const locale = useLocale();
     const isRTL = locale === 'ar';
-    const { id } = use(params);
+    const paramsValues = use(params);
+    const clientParams = useParams();
+
+    // Debugging logs to identify ID issues in offline mode
+    console.log('📦 ItemDetails - Server Params:', paramsValues);
+    console.log('📦 ItemDetails - Client Params:', clientParams);
+
+    // In offline mode, the SW serves a shell where id='OFFLINE_CACHE'.
+    // We must fallback to client-side params to get the real ID from the URL.
+    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
+        ? (clientParams?.id || paramsValues?.id)
+        : paramsValues.id;
+
+    console.log('📦 ItemDetails - Resolved ID:', id);
+
     const router = useRouter();
 
     // State
@@ -29,33 +45,62 @@ export default function ItemDetailsPage({ params }) {
     const [priceStats, setPriceStats] = useState(null);
     const [locationPrices, setLocationPrices] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
 
     useEffect(() => {
         const loadItemData = async () => {
-            const [itemData, stockData, moveData, locationsData, phData, statsData, locCompareData] = await Promise.all([
-                getItemById(id),
-                getItemStock(id),
-                getStockMovements(id),
-                getLocations(),
-                getItemPriceHistory(id),
-                getItemPriceStats(id),
-                compareItemPricesByLocation(id)
-            ]);
+            if (!id || id === 'OFFLINE_CACHE') {
+                console.warn('⚠️ ItemDetails: Still waiting for a valid ID...');
+                return;
+            }
 
-            setItem(itemData);
-            setStocks(stockData);
-            setMovements(moveData.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
-            setAllLocations(locationsData);
-            setPriceHistory(phData);
-            setPriceStats(statsData);
-            setLocationPrices(locCompareData);
-            setLoading(false);
+            try {
+                setLoading(true);
+                const [itemData, stockData, moveData, locationsData, phData, statsData, locCompareData] = await Promise.all([
+                    getItemById(id),
+                    getItemStock(id),
+                    getStockMovements(id),
+                    getLocations(),
+                    getItemPriceHistory(id),
+                    getItemPriceStats(id),
+                    compareItemPricesByLocation(id)
+                ]);
+
+                if (!itemData) {
+                    console.error(`❌ Item not found in DB: ${id}`);
+                    setError(t('not_found'));
+                } else {
+                    setItem(itemData);
+                    setStocks(stockData);
+                    setMovements(moveData.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)));
+                    setAllLocations(locationsData);
+                    setPriceHistory(phData);
+                    setPriceStats(statsData);
+                    setLocationPrices(locCompareData);
+                }
+            } catch (err) {
+                console.error("❌ Error loading item details:", err);
+                setError(err.message || "Failed to load item data");
+            } finally {
+                setLoading(false);
+            }
         };
         loadItemData();
     }, [id]);
 
-    if (loading) return <DashboardLayout><p className="text-foreground">{t('loading')}</p></DashboardLayout>;
-    if (!item) return <DashboardLayout><p className="text-foreground">{t('not_found')}</p></DashboardLayout>;
+    if (loading) return <DashboardLayout><div className="p-8 flex items-center gap-3"><Icons.RefreshCw className="animate-spin" /> <p>{t('loading')}</p></div></DashboardLayout>;
+
+    if (error || !item) {
+        return (
+            <DashboardLayout>
+                <div className="p-8 space-y-4">
+                    <p className="text-red-500 font-bold">{error || t('not_found')}</p>
+                    <p className="text-xs text-muted-foreground font-mono">ID: {id}</p>
+                    <button onClick={() => router.back()} className="text-primary hover:underline">{t('back_to_items')}</button>
+                </div>
+            </DashboardLayout>
+        );
+    }
 
     const getMovementTypeLabel = (type) => {
         const types = {

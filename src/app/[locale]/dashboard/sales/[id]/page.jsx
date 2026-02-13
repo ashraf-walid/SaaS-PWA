@@ -8,12 +8,16 @@ import { getLocations } from '@/app/core/services/location.service';
 import { getConfig } from '@/app/utils/db';
 import { useTranslations, useLocale } from 'next-intl';
 
+import { useParams } from 'next/navigation';
+
 export default function SaleDetailsPage({ params }) {
     const t = useTranslations('SaleDetails');
     const locale = useLocale();
     const isRTL = locale === 'ar';
 
-    const { id } = use(params);
+    const paramsValues = use(params);
+    const clientParams = useParams();
+    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
     const router = useRouter();
     const [sale, setSale] = useState(null);
     const [location, setLocation] = useState(null);
@@ -22,6 +26,7 @@ export default function SaleDetailsPage({ params }) {
 
     useEffect(() => {
         const loadData = async () => {
+            if (!id || id === 'OFFLINE_CACHE') return;
             try {
                 const saleData = await getSaleById(id);
                 if (saleData) {

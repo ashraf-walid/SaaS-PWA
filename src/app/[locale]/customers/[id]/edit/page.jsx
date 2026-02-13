@@ -9,12 +9,18 @@ import { getCustomerById, updateCustomer } from "@/app/core/services/customer.se
 import DashboardLayout from '@/app/components/DashboardLayout';
 import { useTranslations, useLocale } from 'next-intl';
 
+import { useParams } from 'next/navigation';
+
 export default function EditCustomerPage({ params }) {
     const t = useTranslations('EditCustomer');
     const locale = useLocale();
     const isRTL = locale === 'ar';
     const router = useRouter();
-    const { id: customerId } = use(params);
+
+    const paramsValues = use(params);
+    const clientParams = useParams();
+    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const customerId = id;
 
     const [formData, setFormData] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -23,6 +29,7 @@ export default function EditCustomerPage({ params }) {
 
     useEffect(() => {
         const loadCustomer = async () => {
+            if (!customerId || customerId === 'OFFLINE_CACHE') return;
             setLoading(true);
             try {
                 const customer = await getCustomerById(customerId);

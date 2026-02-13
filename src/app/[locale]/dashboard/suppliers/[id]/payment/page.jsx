@@ -7,12 +7,17 @@ import { getSupplierById } from '@/app/core/services/supplier.service';
 import { addSupplierPayment } from '@/app/core/services/supplierPayment.service';
 import { useTranslations, useLocale } from 'next-intl';
 
+import { useParams } from 'next/navigation';
+
 export default function SupplierPaymentPage({ params }) {
     const t = useTranslations('SupplierPayment');
     const locale = useLocale();
     const isRTL = locale === 'ar';
 
-    const { id: supplierId } = use(params);
+    const paramsValues = use(params);
+    const clientParams = useParams();
+    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const supplierId = id;
     const router = useRouter();
 
     const [supplier, setSupplier] = useState(null);
@@ -36,6 +41,7 @@ export default function SupplierPaymentPage({ params }) {
 
     useEffect(() => {
         const loadSupplier = async () => {
+            if (!supplierId || supplierId === 'OFFLINE_CACHE') return;
             try {
                 const data = await getSupplierById(supplierId);
                 if (!data) {

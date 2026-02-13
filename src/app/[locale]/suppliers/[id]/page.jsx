@@ -10,8 +10,13 @@ import { getSupplierPaymentsBySupplierId } from '@/app/core/services/supplierPay
 import { Link } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 
+import { useParams } from 'next/navigation';
+
 export default function SupplierStatementPage({ params }) {
-    const { id: supplierId } = use(params);
+    const paramsValues = use(params);
+    const clientParams = useParams();
+    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const supplierId = id;
     const router = useRouter();
     const t = useTranslations('SupplierStatement');
     const commonT = useTranslations('Common');
@@ -29,6 +34,7 @@ export default function SupplierStatementPage({ params }) {
 
     useEffect(() => {
         const loadData = async () => {
+            if (!supplierId || supplierId === 'OFFLINE_CACHE') return;
             setLoading(true);
             try {
                 const [supData, allPurchases, allPayments] = await Promise.all([

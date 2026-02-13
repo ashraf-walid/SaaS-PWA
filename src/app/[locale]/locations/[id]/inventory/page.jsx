@@ -9,12 +9,17 @@ import { getCategories } from '@/app/core/services/category.service';
 import { useRouter, Link } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 
+import { useParams } from 'next/navigation';
+
 export default function LocationInventoryPage({ params: paramsPromise }) {
     const t = useTranslations('Inventory');
     const ct = useTranslations('Common');
     const locale = useLocale();
-    const params = use(paramsPromise);
-    const locationId = params.id;
+
+    const paramsValues = use(paramsPromise);
+    const clientParams = useParams();
+    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const locationId = id;
     const router = useRouter();
 
     const [location, setLocation] = useState(null);
@@ -29,6 +34,7 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
     }, [locationId]);
 
     const loadData = async () => {
+        if (!locationId || locationId === 'OFFLINE_CACHE') return;
         setLoading(true);
         try {
             const [locations, stocksData, catsData] = await Promise.all([

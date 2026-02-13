@@ -9,13 +9,18 @@ import { getSupplierById, updateSupplier } from "@/app/core/services/supplier.se
 import DashboardLayout from '@/app/components/DashboardLayout';
 import { useTranslations, useLocale } from 'next-intl';
 
+import { useParams } from 'next/navigation';
+
 export default function EditSupplierPage({ params }) {
     const t = useTranslations('EditSupplier');
     const locale = useLocale();
     const isRTL = locale === 'ar';
 
     const router = useRouter();
-    const { id: supplierId } = use(params);
+    const paramsValues = use(params);
+    const clientParams = useParams();
+    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const supplierId = id;
 
     const [formData, setFormData] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -24,6 +29,7 @@ export default function EditSupplierPage({ params }) {
 
     useEffect(() => {
         const loadData = async () => {
+            if (!supplierId || supplierId === 'OFFLINE_CACHE') return;
             setLoading(true);
             try {
                 const supplier = await getSupplierById(supplierId);

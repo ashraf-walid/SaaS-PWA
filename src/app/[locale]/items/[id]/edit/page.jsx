@@ -9,13 +9,18 @@ import DashboardLayout from '@/app/components/DashboardLayout';
 import Icons from '@/components/Icons';
 import { useTranslations, useLocale } from 'next-intl';
 
+import { useParams } from 'next/navigation';
+
 export default function EditItemPage({ params }) {
     const t = useTranslations('EditItem');
     const locale = useLocale();
     const isRTL = locale === 'ar';
 
     const router = useRouter();
-    const { id: itemId } = use(params);
+    const paramsValues = use(params);
+    const clientParams = useParams();
+    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const itemId = id;
 
     const [formData, setFormData] = useState(null);
     const [categoryName, setCategoryName] = useState('');
@@ -28,6 +33,7 @@ export default function EditItemPage({ params }) {
 
     useEffect(() => {
         const loadData = async () => {
+            if (!itemId || itemId === 'OFFLINE_CACHE') return;
             setLoading(true);
             try {
                 const [targetItem, allCats, allLocs] = await Promise.all([

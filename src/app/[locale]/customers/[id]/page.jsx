@@ -10,12 +10,17 @@ import { getSaleReturns } from '@/app/core/services/saleReturn.service';
 import { getCustomerPaymentsByCustomerId } from '@/app/core/services/customerPayment.service';
 import { useTranslations, useLocale } from 'next-intl';
 
+import { useParams } from 'next/navigation';
+
 export default function CustomerTransactionsPage({ params }) {
     const t = useTranslations('CustomerDetails');
     const locale = useLocale();
     const isRTL = locale === 'ar';
 
-    const { id: customerId } = use(params);
+    const paramsValues = use(params);
+    const clientParams = useParams();
+    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const customerId = id;
     const router = useRouter();
     const [customer, setCustomer] = useState(null);
     const [history, setHistory] = useState([]);
@@ -32,6 +37,7 @@ export default function CustomerTransactionsPage({ params }) {
 
     useEffect(() => {
         const loadData = async () => {
+            if (!customerId || customerId === 'OFFLINE_CACHE') return;
             setLoading(true);
             try {
                 const [custData, allSales, allReturns, allPayments] = await Promise.all([
