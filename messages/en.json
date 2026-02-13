@@ -84,7 +84,12 @@
       "offline_desc": "It seems you are offline. Check your connection and try again.",
       "general_title": "Something went wrong",
       "general_desc": "An unexpected error occurred."
-    }
+    },
+    "cachingComplete": "Ready for Offline Use",
+    "preparingOffline": "Preparing Offline Mode",
+    "complete": "Complete",
+    "inProgress": "In Progress",
+    "cachingInfo": "This ensures the app works without internet connection"
   },
   "Settings": {
     "title": "Settings",

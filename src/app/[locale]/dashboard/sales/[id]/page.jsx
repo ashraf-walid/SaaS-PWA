@@ -29,7 +29,6 @@ export default function SaleDetailsPage({ params }) {
     useEffect(() => {
         const loadData = async () => {
             if (!id || id === 'OFFLINE_CACHE') {
-                setIsLoading(false);
                 return;
             }
             try {
@@ -53,20 +52,24 @@ export default function SaleDetailsPage({ params }) {
         loadData();
     }, [id]);
 
-    if (isLoading) {
+    if (isLoading || id === 'OFFLINE_CACHE') {
         return (
             <div className="flex items-center justify-center min-h-[400px] flex-col gap-4">
                 <Icons.RefreshCw className="w-10 h-10 animate-spin text-primary/50" />
-                <p className="text-muted-foreground animate-pulse">{t('loading')}</p>
+                <p className="text-muted-foreground font-medium italic">System is resolving offline data...</p>
             </div>
         );
     }
 
     if (!sale) {
         return (
-            <div className="text-center py-20">
-                <h2 className="text-2xl font-bold text-white mb-4">{t('not_found.title')}</h2>
-                <button onClick={() => router.back()} className="text-primary hover:underline">{t('not_found.back_button')}</button>
+            <div className="text-center py-20 bg-secondary/10 rounded-[2.5rem] border border-dashed border-border/50">
+                <div className="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <Icons.AlertCircle className="w-10 h-10 text-red-500" />
+                </div>
+                <h2 className="text-2xl font-bold text-foreground mb-4">{t('not_found.title')}</h2>
+                <p className="text-muted-foreground mb-8 max-w-sm mx-auto">Reference ID: <code className="bg-background px-2 py-1 rounded">{id}</code></p>
+                <button onClick={() => router.back()} className="px-8 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary/90 transition-all shadow-lg shadow-primary/20">{t('not_found.back_button')}</button>
             </div>
         );
     }

@@ -23,9 +23,9 @@ export default function ClientWrapper({ children }) {
         .then((registration) => {
           console.log("✅ Service Worker Registered");
 
-          // Check for updates periodically
-          registration.update();
-          setInterval(() => registration.update(), 60 * 60 * 1000); // Check every hour
+          // Check for updates periodically (catch errors if offline)
+          registration.update().catch(() => {}); 
+          setInterval(() => registration.update().catch(() => {}), 60 * 60 * 1000); // Check every hour
         })
         .catch((error) => {
           console.warn("❌ Service Worker registration failed:", error);

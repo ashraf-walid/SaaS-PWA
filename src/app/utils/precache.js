@@ -8,12 +8,13 @@ import { ROUTES } from './preloadRoutes';
  * 
  * @param {Object} router - Next.js App Router instance
  * @param {string} locale - Current locale (ar/en)
- * @returns {Promise<void>}
+ * @param {Function} onProgress - Optional callback for progress updates (current, total, message)
+ * @returns {Promise<Object>} - Returns { success: boolean, cached: number, failed: number }
  */
-export async function triggerPrecaching(router, locale = 'ar') {
+export async function triggerPrecaching(router, locale = 'ar', onProgress = null) {
     if (!router) {
         console.warn('⚠️ Router instance not provided for precaching.');
-        return;
+        return { success: false, cached: 0, failed: 0 };
     }
 
     console.log('📦 Starting immersive application precache...');
@@ -43,16 +44,21 @@ export async function triggerPrecaching(router, locale = 'ar') {
 
     // Phase 1: Prefetch JavaScript chunks
     console.log('📥 Phase 1: Prefetching JavaScript chunks...');
+    let prefetchCount = 0;
     for (const route of routesForPrefetch) {
         try {
             router.prefetch(route);
+            prefetchCount++;
+            if (onProgress) {
+                onProgress(prefetchCount, routesForPrefetch.length, `Prefetching: ${route}`);
+            }
             await delay(50);
         } catch (e) {
             console.warn(`Failed to prefetch ${route}:`, e);
         }
     }
 
-    // Phase 2: Request Service Worker to cache HTML
+    // Phase 2: Request Service Worker to cache HTML with verification
     if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
         console.log('📤 Phase 2: Requesting Service Worker to cache pages...');
 
@@ -66,14 +72,33 @@ export async function triggerPrecaching(router, locale = 'ar') {
             return `/${locale}${url}`;
         });
 
-        navigator.serviceWorker.controller.postMessage({
-            type: 'CACHE_URLS',
-            payload: urlsForSW
+        // Send message and wait for response
+        const cacheResult = await new Promise((resolve) => {
+            const messageHandler = (event) => {
+                if (event.data && event.data.type === 'CACHE_COMPLETE') {
+                    navigator.serviceWorker.removeEventListener('message', messageHandler);
+                    resolve(event.data.result);
+                }
+            };
+
+            navigator.serviceWorker.addEventListener('message', messageHandler);
+
+            navigator.serviceWorker.controller.postMessage({
+                type: 'CACHE_URLS',
+                payload: urlsForSW
+            });
+
+            // Timeout after 60 seconds
+            setTimeout(() => {
+                navigator.serviceWorker.removeEventListener('message', messageHandler);
+                resolve({ cached: 0, failed: urlsForSW.length });
+            }, 60000);
         });
-        await delay(1000);
+
+        console.log(`✅ Application precache complete. Cached: ${cacheResult.cached}, Failed: ${cacheResult.failed}`);
+        return { success: cacheResult.cached > 0, ...cacheResult };
     } else {
         console.warn('⚠️ Service Worker not active, skipping HTML caching');
+        return { success: false, cached: 0, failed: allUrls.length };
     }
-
-    console.log('✅ Application precache sequence complete.');
 }

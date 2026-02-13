@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.3.6";
+const CACHE_VERSION = "v1.3.7";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 // A minimal offline fallback page that MUST exist in /public/offline.html
@@ -157,9 +157,9 @@ self.addEventListener("fetch", (event) => {
         return networkResponse;
       } catch (error) {
         console.warn(`🌐 SW: Static asset fetch failed (Offline): ${url.pathname}`);
-        // For static assets, we just let it fail naturally. 
-        // Returning a custom Response can confuse the browser or Next.js loader.
-        throw error;
+        // Return a generic error response for static assets instead of throwing.
+        // This is safer for browser internals and service worker updates.
+        return new Response("Asset not available offline", { status: 404, statusText: "Offline" });
       }
     })()
   );
@@ -175,6 +175,7 @@ self.addEventListener("message", (event) => {
       (async () => {
         const cache = await caches.open(CACHE_NAME);
         let successCount = 0;
+        let failedCount = 0;
         let deepCacheCount = 0;
 
         await Promise.all(
@@ -201,21 +202,43 @@ self.addEventListener("message", (event) => {
                   for (const assetUrl of assets) {
                     const isCached = await cache.match(assetUrl);
                     if (!isCached) {
-                      const assetRes = await fetch(assetUrl);
-                      if (assetRes.ok) {
-                        await cache.put(assetUrl, assetRes);
-                        deepCacheCount++;
+                      try {
+                        const assetRes = await fetch(assetUrl);
+                        if (assetRes.ok) {
+                          await cache.put(assetUrl, assetRes);
+                          deepCacheCount++;
+                        }
+                      } catch (assetErr) {
+                        console.warn(`⚠️ Failed to cache asset ${assetUrl}:`, assetErr.message);
                       }
                     }
                   }
                 }
+              } else {
+                failedCount++;
+                console.warn(`❌ Failed to cache ${url}: ${response.status}`);
               }
             } catch (err) {
+              failedCount++;
               console.warn(`❌ Error caching ${url}:`, err.message);
             }
           })
         );
-        console.log(`✅ Cache Complete. Pages: ${successCount}, Deep Assets: ${deepCacheCount}`);
+        
+        console.log(`✅ Cache Complete. Pages: ${successCount}, Failed: ${failedCount}, Deep Assets: ${deepCacheCount}`);
+        
+        // Send completion message back to client
+        const clients = await self.clients.matchAll();
+        for (const client of clients) {
+          client.postMessage({
+            type: 'CACHE_COMPLETE',
+            result: {
+              cached: successCount,
+              failed: failedCount,
+              deepAssets: deepCacheCount
+            }
+          });
+        }
       })()
     );
   }

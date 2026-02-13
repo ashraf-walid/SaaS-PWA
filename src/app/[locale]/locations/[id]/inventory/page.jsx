@@ -37,7 +37,6 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
 
     const loadData = async () => {
         if (!locationId || locationId === 'OFFLINE_CACHE') {
-            setLoading(false);
             return;
         }
         setLoading(true);
@@ -77,17 +76,27 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
         return { text: t('status_ok'), color: 'text-green-400', bgColor: 'bg-green-500/10' };
     };
 
-    if (loading) {
+    if (loading || locationId === 'OFFLINE_CACHE') {
         return (
             <DashboardLayout>
-                <div className="flex items-center justify-center min-h-[400px]">
+                <div className="flex items-center justify-center min-h-[400px] flex-col gap-4">
                     <Icons.RefreshCw className="w-8 h-8 text-primary animate-spin" />
+                    <p className="text-muted-foreground">System is resolving offline data...</p>
                 </div>
             </DashboardLayout>
         );
     }
 
-    if (!location) return null;
+    if (!location) {
+        return (
+            <DashboardLayout>
+                <div className="p-8 text-center space-y-4">
+                    <p className="text-red-500 font-bold">{t('not_found')}</p>
+                    <button onClick={() => router.back()} className="text-primary hover:underline">{ct('back')}</button>
+                </div>
+            </DashboardLayout>
+        );
+    }
 
     return (
         <DashboardLayout>

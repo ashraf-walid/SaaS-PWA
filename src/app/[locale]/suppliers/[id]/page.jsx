@@ -37,7 +37,6 @@ export default function SupplierStatementPage({ params }) {
     useEffect(() => {
         const loadData = async () => {
             if (!supplierId || supplierId === 'OFFLINE_CACHE') {
-                setLoading(false);
                 return;
             }
             setLoading(true);
@@ -133,17 +132,30 @@ export default function SupplierStatementPage({ params }) {
         loadData();
     }, [supplierId, router, t]);
 
-    if (loading) {
+    if (loading || supplierId === 'OFFLINE_CACHE') {
         return (
             <DashboardLayout>
-                <div className="flex items-center justify-center min-h-[400px]">
-                    <Icons.RefreshCw className="w-10 h-10 animate-spin text-primary/50" />
+                <div className="flex items-center justify-center min-h-[400px] flex-col gap-4">
+                    <Icons.RefreshCw className="w-10 h-10 text-primary animate-spin" />
+                    <p className="text-muted-foreground font-medium">System is resolving offline data...</p>
                 </div>
             </DashboardLayout>
         );
     }
 
-    if (!supplier) return null;
+    if (!supplier) {
+        return (
+            <DashboardLayout>
+                <div className="p-8 text-center space-y-4">
+                    <div className="bg-red-500/10 border border-red-500/20 p-6 rounded-2xl max-w-lg mx-auto">
+                        <p className="text-red-500 font-bold text-xl mb-2">{t('not_found')}</p>
+                        <p className="text-sm text-muted-foreground font-mono">Reference: {supplierId}</p>
+                    </div>
+                    <button onClick={() => router.back()} className="text-primary hover:underline font-bold transition-all px-8 py-2 bg-primary/10 rounded-full">{commonT('back')}</button>
+                </div>
+            </DashboardLayout>
+        );
+    }
 
     const balanceDisplay = supplier.currentBalance === 0
         ? { text: '0.00', color: 'text-gray-400', label: t('balance_status.settled') }

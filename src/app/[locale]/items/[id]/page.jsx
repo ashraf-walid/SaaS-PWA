@@ -88,15 +88,32 @@ export default function ItemDetailsPage({ params }) {
         loadItemData();
     }, [id]);
 
-    if (loading) return <DashboardLayout><div className="p-8 flex items-center gap-3"><Icons.RefreshCw className="animate-spin" /> <p>{t('loading')}</p></div></DashboardLayout>;
+    if (loading || id === 'OFFLINE_CACHE') {
+        return (
+            <DashboardLayout>
+                <div className="p-8 flex items-center justify-center min-h-[400px] flex-col gap-4">
+                    <Icons.RefreshCw className="w-10 h-10 text-primary animate-spin" />
+                    <div className="text-center">
+                        <p className="text-lg font-bold text-foreground">{t('loading')}</p>
+                        <p className="text-xs text-muted-foreground mt-1">System is resolving offline data...</p>
+                    </div>
+                </div>
+            </DashboardLayout>
+        );
+    }
 
     if (error || !item) {
         return (
             <DashboardLayout>
                 <div className="p-8 space-y-4">
-                    <p className="text-red-500 font-bold">{error || t('not_found')}</p>
-                    <p className="text-xs text-muted-foreground font-mono">ID: {id}</p>
-                    <button onClick={() => router.back()} className="text-primary hover:underline">{t('back_to_items')}</button>
+                    <div className="bg-red-500/10 border border-red-500/20 p-6 rounded-2xl max-w-lg">
+                        <p className="text-red-500 font-bold text-xl mb-2">{error || t('not_found')}</p>
+                        <p className="text-sm text-muted-foreground font-mono">Reference: {id}</p>
+                    </div>
+                    <button onClick={() => router.back()} className="flex items-center gap-2 text-primary hover:underline font-bold">
+                        {isRTL ? <Icons.ArrowRight className="w-4 h-4" /> : <Icons.ArrowLeft className="w-4 h-4" />}
+                        {t('back_to_items')}
+                    </button>
                 </div>
             </DashboardLayout>
         );

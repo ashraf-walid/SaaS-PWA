@@ -16,7 +16,9 @@ export default function SupplierPaymentPage({ params }) {
 
     const paramsValues = use(params);
     const clientParams = useParams();
-    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
+        ? (clientParams?.id || paramsValues?.id)
+        : paramsValues.id;
     const supplierId = id;
     const router = useRouter();
 
@@ -41,7 +43,9 @@ export default function SupplierPaymentPage({ params }) {
 
     useEffect(() => {
         const loadSupplier = async () => {
-            if (!supplierId || supplierId === 'OFFLINE_CACHE') return;
+            if (!supplierId || supplierId === 'OFFLINE_CACHE') {
+                return;
+            }
             try {
                 const data = await getSupplierById(supplierId);
                 if (!data) {
@@ -110,16 +114,31 @@ export default function SupplierPaymentPage({ params }) {
         }
     };
 
-    if (loading) {
+    if (loading || supplierId === 'OFFLINE_CACHE') {
         return (
-            <div className="flex items-center justify-center min-h-[400px] flex-col gap-4">
-                <Icons.RefreshCw className="w-10 h-10 animate-spin text-primary/50" />
-                <p className="text-muted-foreground animate-pulse">{t('loading')}</p>
-            </div>
+            <DashboardLayout>
+                <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+                    <Icons.RefreshCw className="w-10 h-10 text-primary animate-spin" />
+                    <p className="text-muted-foreground font-medium italic">System is resolving offline data...</p>
+                </div>
+            </DashboardLayout>
         );
     }
 
-    if (!supplier) return null;
+    if (!supplier) {
+        return (
+            <DashboardLayout>
+                <div className="p-12 text-center space-y-4">
+                    <div className="bg-red-500/10 border border-red-500/20 p-6 rounded-[2rem] max-w-md mx-auto">
+                        <Icons.AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-4" />
+                        <p className="text-red-500 font-bold text-xl">{t('errors.load_failed')}</p>
+                        <p className="text-sm text-muted-foreground mt-2 font-mono">Reference: {supplierId}</p>
+                    </div>
+                    <button onClick={() => router.back()} className="text-primary hover:underline font-bold transition-all px-8 py-2 bg-primary/10 rounded-full">{t('back')}</button>
+                </div>
+            </DashboardLayout>
+        );
+    }
 
     return (
         <div className="max-w-3xl mx-auto space-y-6" dir={isRTL ? 'rtl' : 'ltr'}>

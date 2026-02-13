@@ -40,7 +40,6 @@ export default function CustomerTransactionsPage({ params }) {
     useEffect(() => {
         const loadData = async () => {
             if (!customerId || customerId === 'OFFLINE_CACHE') {
-                setLoading(false);
                 return;
             }
             setLoading(true);
@@ -134,18 +133,27 @@ export default function CustomerTransactionsPage({ params }) {
         loadData();
     }, [customerId, router, t]);
 
-    if (loading) {
+    if (loading || customerId === 'OFFLINE_CACHE') {
         return (
             <DashboardLayout>
                 <div className="flex items-center justify-center min-h-[400px] flex-col gap-4">
-                    <Icons.RefreshCw className="w-10 h-10 animate-spin text-primary/50" />
-                    <p className="text-muted-foreground animate-pulse">{t('loading')}</p>
+                    <Icons.RefreshCw className="w-10 h-10 text-primary animate-spin" />
+                    <p className="text-muted-foreground">System is resolving offline data...</p>
                 </div>
             </DashboardLayout>
         );
     }
 
-    if (!customer) return null;
+    if (!customer) {
+        return (
+            <DashboardLayout>
+                <div className="p-8 text-center space-y-4">
+                    <p className="text-red-500 font-bold">{t('not_found')}</p>
+                    <button onClick={() => router.back()} className="text-primary hover:underline">{t('back')}</button>
+                </div>
+            </DashboardLayout>
+        );
+    }
 
     const balanceDisplay = customer.currentBalance === 0
         ? { text: '0.00', color: 'text-gray-400', label: t('balance_status.settled') }

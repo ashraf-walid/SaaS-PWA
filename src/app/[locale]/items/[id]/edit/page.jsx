@@ -36,7 +36,6 @@ export default function EditItemPage({ params }) {
     useEffect(() => {
         const loadData = async () => {
             if (!itemId || itemId === 'OFFLINE_CACHE') {
-                setLoading(false);
                 return;
             }
             setLoading(true);
@@ -192,12 +191,23 @@ export default function EditItemPage({ params }) {
         }
     };
 
-    if (loading) {
+    if (loading || itemId === 'OFFLINE_CACHE') {
         return (
             <DashboardLayout>
-                <div className="flex items-center justify-center min-h-[400px] flex-col gap-4">
-                    <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-                    <p className="text-muted-foreground animate-pulse">{t('loading')}</p>
+                <div className="p-8 flex items-center justify-center min-h-[400px] flex-col gap-4">
+                    <Icons.RefreshCw className="w-10 h-10 text-primary animate-spin" />
+                    <p className="text-muted-foreground">System is resolving offline data...</p>
+                </div>
+            </DashboardLayout>
+        );
+    }
+
+    if (!formData) {
+        return (
+            <DashboardLayout>
+                <div className="p-8 text-center space-y-4">
+                    <p className="text-red-500 font-bold">{t('not_found')}</p>
+                    <button onClick={() => router.back()} className="text-primary hover:underline">{t('back')}</button>
                 </div>
             </DashboardLayout>
         );
