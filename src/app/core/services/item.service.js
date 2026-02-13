@@ -8,6 +8,7 @@ import StockSchema from "../schemas/stock.schema";
 import { addLog } from "./log.service";
 import { EVENT_TYPES } from "../../../constants/eventTypes";
 import { LOG_SEVERITY } from "../../../constants/logSeverity";
+import { recordMovement } from "./stock.service";
 
 const STORE_ITEMS = "items";
 const STORE_STOCKS = "stocks";
@@ -94,7 +95,6 @@ export async function addItem(rawItem) {
     }
 
     // Pre-import services
-    const { recordMovement } = await import("./stock.service");
     const { addPriceHistory } = await import("./priceHistory.service");
 
     // 5. Atomic Save

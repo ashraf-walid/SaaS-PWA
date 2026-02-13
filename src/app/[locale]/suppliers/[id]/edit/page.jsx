@@ -19,7 +19,9 @@ export default function EditSupplierPage({ params }) {
     const router = useRouter();
     const paramsValues = use(params);
     const clientParams = useParams();
-    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
+        ? (clientParams?.id || paramsValues?.id)
+        : paramsValues.id;
     const supplierId = id;
 
     const [formData, setFormData] = useState(null);
@@ -29,7 +31,10 @@ export default function EditSupplierPage({ params }) {
 
     useEffect(() => {
         const loadData = async () => {
-            if (!supplierId || supplierId === 'OFFLINE_CACHE') return;
+            if (!supplierId || supplierId === 'OFFLINE_CACHE') {
+                setLoading(false);
+                return;
+            }
             setLoading(true);
             try {
                 const supplier = await getSupplierById(supplierId);

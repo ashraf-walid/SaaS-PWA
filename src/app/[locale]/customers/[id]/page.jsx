@@ -19,7 +19,9 @@ export default function CustomerTransactionsPage({ params }) {
 
     const paramsValues = use(params);
     const clientParams = useParams();
-    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
+        ? (clientParams?.id || paramsValues?.id)
+        : paramsValues.id;
     const customerId = id;
     const router = useRouter();
     const [customer, setCustomer] = useState(null);
@@ -37,7 +39,10 @@ export default function CustomerTransactionsPage({ params }) {
 
     useEffect(() => {
         const loadData = async () => {
-            if (!customerId || customerId === 'OFFLINE_CACHE') return;
+            if (!customerId || customerId === 'OFFLINE_CACHE') {
+                setLoading(false);
+                return;
+            }
             setLoading(true);
             try {
                 const [custData, allSales, allReturns, allPayments] = await Promise.all([

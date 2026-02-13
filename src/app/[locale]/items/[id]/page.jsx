@@ -50,7 +50,7 @@ export default function ItemDetailsPage({ params }) {
     useEffect(() => {
         const loadItemData = async () => {
             if (!id || id === 'OFFLINE_CACHE') {
-                console.warn('⚠️ ItemDetails: Still waiting for a valid ID...');
+                setLoading(false);
                 return;
             }
 

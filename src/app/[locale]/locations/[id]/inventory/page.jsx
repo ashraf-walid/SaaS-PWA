@@ -18,7 +18,9 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
 
     const paramsValues = use(paramsPromise);
     const clientParams = useParams();
-    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
+        ? (clientParams?.id || paramsValues?.id)
+        : paramsValues.id;
     const locationId = id;
     const router = useRouter();
 
@@ -34,7 +36,10 @@ export default function LocationInventoryPage({ params: paramsPromise }) {
     }, [locationId]);
 
     const loadData = async () => {
-        if (!locationId || locationId === 'OFFLINE_CACHE') return;
+        if (!locationId || locationId === 'OFFLINE_CACHE') {
+            setLoading(false);
+            return;
+        }
         setLoading(true);
         try {
             const [locations, stocksData, catsData] = await Promise.all([

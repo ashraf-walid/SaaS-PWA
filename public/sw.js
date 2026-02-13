@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.3.5";
+const CACHE_VERSION = "v1.3.6";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 // A minimal offline fallback page that MUST exist in /public/offline.html
@@ -157,7 +157,9 @@ self.addEventListener("fetch", (event) => {
         return networkResponse;
       } catch (error) {
         console.warn(`🌐 SW: Static asset fetch failed (Offline): ${url.pathname}`);
-        return new Response("Network error", { status: 404, statusText: "Offline" });
+        // For static assets, we just let it fail naturally. 
+        // Returning a custom Response can confuse the browser or Next.js loader.
+        throw error;
       }
     })()
   );
@@ -188,11 +190,13 @@ self.addEventListener("message", (event) => {
                   const html = await response.text();
                   const scriptRegex = /src="(\/(_?next)\/static\/chunks\/[^"]+\.js)"/g;
                   const cssRegex = /href="(\/(_?next)\/static\/css\/[^"]+\.css)"/g;
+                  const linkRegex = /href="(\/(_?next)\/static\/chunks\/[^"]+\.js)"/g;
                   const assets = new Set();
                   let match;
 
                   while ((match = scriptRegex.exec(html)) !== null) assets.add(match[1]);
                   while ((match = cssRegex.exec(html)) !== null) assets.add(match[1]);
+                  while ((match = linkRegex.exec(html)) !== null) assets.add(match[1]);
 
                   for (const assetUrl of assets) {
                     const isCached = await cache.match(assetUrl);

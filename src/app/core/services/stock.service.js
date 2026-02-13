@@ -39,9 +39,7 @@ export async function transferStock({ items, fromLocationId, toLocationId, descr
     try {
         const db = await initDB();
 
-        // Pre-import recordMovement to avoid transaction timeout
-        const { recordMovement } = await import("./stock.service");
-
+        // Execution (Atomic Transaction)
         const tx = db.transaction([STORE_STOCKS, STORE_MOVEMENTS, STORE_ITEMS], 'readwrite');
         const stockStore = tx.objectStore(STORE_STOCKS);
         const itemStore = tx.objectStore(STORE_ITEMS);

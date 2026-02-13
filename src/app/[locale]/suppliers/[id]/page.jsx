@@ -15,7 +15,9 @@ import { useParams } from 'next/navigation';
 export default function SupplierStatementPage({ params }) {
     const paramsValues = use(params);
     const clientParams = useParams();
-    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
+        ? (clientParams?.id || paramsValues?.id)
+        : paramsValues.id;
     const supplierId = id;
     const router = useRouter();
     const t = useTranslations('SupplierStatement');
@@ -34,7 +36,10 @@ export default function SupplierStatementPage({ params }) {
 
     useEffect(() => {
         const loadData = async () => {
-            if (!supplierId || supplierId === 'OFFLINE_CACHE') return;
+            if (!supplierId || supplierId === 'OFFLINE_CACHE') {
+                setLoading(false);
+                return;
+            }
             setLoading(true);
             try {
                 const [supData, allPurchases, allPayments] = await Promise.all([

@@ -19,7 +19,9 @@ export default function EditCustomerPage({ params }) {
 
     const paramsValues = use(params);
     const clientParams = useParams();
-    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
+        ? (clientParams?.id || paramsValues?.id)
+        : paramsValues.id;
     const customerId = id;
 
     const [formData, setFormData] = useState(null);
@@ -29,7 +31,10 @@ export default function EditCustomerPage({ params }) {
 
     useEffect(() => {
         const loadCustomer = async () => {
-            if (!customerId || customerId === 'OFFLINE_CACHE') return;
+            if (!customerId || customerId === 'OFFLINE_CACHE') {
+                setLoading(false);
+                return;
+            }
             setLoading(true);
             try {
                 const customer = await getCustomerById(customerId);

@@ -19,7 +19,9 @@ export default function EditItemPage({ params }) {
     const router = useRouter();
     const paramsValues = use(params);
     const clientParams = useParams();
-    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
+        ? (clientParams?.id || paramsValues?.id)
+        : paramsValues.id;
     const itemId = id;
 
     const [formData, setFormData] = useState(null);
@@ -33,7 +35,10 @@ export default function EditItemPage({ params }) {
 
     useEffect(() => {
         const loadData = async () => {
-            if (!itemId || itemId === 'OFFLINE_CACHE') return;
+            if (!itemId || itemId === 'OFFLINE_CACHE') {
+                setLoading(false);
+                return;
+            }
             setLoading(true);
             try {
                 const [targetItem, allCats, allLocs] = await Promise.all([

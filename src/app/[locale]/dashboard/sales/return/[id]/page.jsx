@@ -17,7 +17,9 @@ export default function SaleReturnDetailsPage({ params }) {
 
     const paramsValues = use(params);
     const clientParams = useParams();
-    const id = (paramsValues.id === 'OFFLINE_CACHE' && clientParams?.id) ? clientParams.id : paramsValues.id;
+    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
+        ? (clientParams?.id || paramsValues?.id)
+        : paramsValues.id;
     const router = useRouter();
     const [returnData, setReturnData] = useState(null);
     const [originalSale, setOriginalSale] = useState(null);
@@ -27,7 +29,10 @@ export default function SaleReturnDetailsPage({ params }) {
 
     useEffect(() => {
         const loadData = async () => {
-            if (!id || id === 'OFFLINE_CACHE') return;
+            if (!id || id === 'OFFLINE_CACHE') {
+                setIsLoading(false);
+                return;
+            }
             try {
                 const returnRecord = await getSaleReturnById(id);
                 if (returnRecord) {
