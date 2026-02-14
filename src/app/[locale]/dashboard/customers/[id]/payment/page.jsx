@@ -7,20 +7,14 @@ import { getCustomerById } from '@/app/core/services/customer.service';
 import { validateCustomerPayment } from '@/app/core/validators/customerPayment.validator';
 import { addCustomerPayment } from '@/app/core/services/customerPayment.service';
 import { useTranslations, useLocale } from 'next-intl';
-
-import { useParams } from 'next/navigation';
+import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
 
 export default function CustomerPaymentPage({ params }) {
     const t = useTranslations('CustomerPayment');
     const locale = useLocale();
     const isRTL = locale === 'ar';
-
     const paramsValues = use(params);
-    const clientParams = useParams();
-    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
-        ? (clientParams?.id || paramsValues?.id)
-        : paramsValues.id;
-    const customerId = id;
+    const customerId = getRealIdFromUrl(paramsValues, ID_PATTERNS.customers);
     const router = useRouter();
     const [customer, setCustomer] = useState(null);
     const [loading, setLoading] = useState(true);

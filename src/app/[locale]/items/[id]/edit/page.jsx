@@ -8,21 +8,15 @@ import { useRouter } from '@/i18n/navigation';
 import DashboardLayout from '@/app/components/DashboardLayout';
 import Icons from '@/components/Icons';
 import { useTranslations, useLocale } from 'next-intl';
-
-import { useParams } from 'next/navigation';
+import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
 
 export default function EditItemPage({ params }) {
     const t = useTranslations('EditItem');
     const locale = useLocale();
     const isRTL = locale === 'ar';
-
     const router = useRouter();
     const paramsValues = use(params);
-    const clientParams = useParams();
-    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
-        ? (clientParams?.id || paramsValues?.id)
-        : paramsValues.id;
-    const itemId = id;
+    const itemId = getRealIdFromUrl(paramsValues, ID_PATTERNS.items);
 
     const [formData, setFormData] = useState(null);
     const [categoryName, setCategoryName] = useState('');

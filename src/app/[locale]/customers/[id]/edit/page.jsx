@@ -8,21 +8,15 @@ import Icons from '@/components/Icons';
 import { getCustomerById, updateCustomer } from "@/app/core/services/customer.service";
 import DashboardLayout from '@/app/components/DashboardLayout';
 import { useTranslations, useLocale } from 'next-intl';
-
-import { useParams } from 'next/navigation';
+import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
 
 export default function EditCustomerPage({ params }) {
     const t = useTranslations('EditCustomer');
     const locale = useLocale();
     const isRTL = locale === 'ar';
     const router = useRouter();
-
     const paramsValues = use(params);
-    const clientParams = useParams();
-    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
-        ? (clientParams?.id || paramsValues?.id)
-        : paramsValues.id;
-    const customerId = id;
+    const customerId = getRealIdFromUrl(paramsValues, ID_PATTERNS.customers);
 
     const [formData, setFormData] = useState(null);
     const [loading, setLoading] = useState(true);

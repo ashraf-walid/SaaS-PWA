@@ -6,20 +6,14 @@ import Icons from '@/components/Icons';
 import { getSupplierById } from '@/app/core/services/supplier.service';
 import { addSupplierPayment } from '@/app/core/services/supplierPayment.service';
 import { useTranslations, useLocale } from 'next-intl';
-
-import { useParams } from 'next/navigation';
+import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
 
 export default function SupplierPaymentPage({ params }) {
     const t = useTranslations('SupplierPayment');
     const locale = useLocale();
     const isRTL = locale === 'ar';
-
     const paramsValues = use(params);
-    const clientParams = useParams();
-    const id = (paramsValues?.id === 'OFFLINE_CACHE' || !paramsValues?.id)
-        ? (clientParams?.id || paramsValues?.id)
-        : paramsValues.id;
-    const supplierId = id;
+    const supplierId = getRealIdFromUrl(paramsValues, ID_PATTERNS.suppliers);
     const router = useRouter();
 
     const [supplier, setSupplier] = useState(null);
