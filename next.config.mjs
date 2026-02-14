@@ -12,7 +12,8 @@ const withNextIntl = createNextIntlPlugin(
 const nextConfig = {
     env: {
         NEXT_PUBLIC_APP_VERSION: pkg.version
-    }
+    },
+    allowedDevOrigins: ['192.168.1.5', 'localhost'],
 };
 
 export default withNextIntl(nextConfig);

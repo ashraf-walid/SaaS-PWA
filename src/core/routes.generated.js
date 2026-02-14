@@ -7,38 +7,39 @@
  */
 
 export const ROUTES = [
-  "/[locale]", // 1 Home Registration Page 
-  "/[locale]/customers", // 2 Customers Page
-  "/[locale]/customers/[id]", // 3 Customer Details Page
-  "/[locale]/customers/[id]/edit", // 4 Customer Edit Page
-  "/[locale]/customers/add", // 5 Add New Customer Page
-  "/[locale]/dashboard", // 6 Dashboard Page
-  "/[locale]/dashboard/customers/[id]/payment", // 7 Customer Payment Page
-  "/[locale]/dashboard/purchases", // 8 Purchases Page
-  "/[locale]/dashboard/purchases/[id]", // 9 Purchase Details Page
-  "/[locale]/dashboard/purchases/new", // 10 New Purchase Page
-  "/[locale]/dashboard/purchases/payment", // 11 Purchase Payment Page
-  "/[locale]/dashboard/purchases/return", // 12 Purchase Return Page
-  "/[locale]/dashboard/sales", // 13 Sales Page
-  "/[locale]/dashboard/sales/[id]", // 14 Sale Details Page
-  "/[locale]/dashboard/sales/collection", // 15 Sale Collection Page
-  "/[locale]/dashboard/sales/new", // 16 New Sale Page
-  "/[locale]/dashboard/sales/return", // 17 Sale Return Page
-  "/[locale]/dashboard/suppliers/[id]/payment", // 18 Supplier Payment Page
-  "/[locale]/expenses", // 19 Expenses Page
-  "/[locale]/inventory/transfer", // 20 Inventory Transfer Page
-  "/[locale]/items", // 21 Items Page
-  "/[locale]/items/[id]", // 22 Item Details Page
-  "/[locale]/items/[id]/edit", // 23 Item Edit Page
-  "/[locale]/items/add", // 24 Add New Item Page
-  "/[locale]/items/import", // 25 Import Items Page
-  "/[locale]/locations", // 26 Locations Page
-  "/[locale]/locations/[id]/inventory", // 27 Location Inventory Page
-  "/[locale]/settings", // 28 Settings Page
-  "/[locale]/suppliers", // 29 Suppliers Page
-  "/[locale]/suppliers/[id]", // 30 Supplier Details Page
-  "/[locale]/suppliers/[id]/edit", // 31 Supplier Edit Page
-  "/[locale]/suppliers/add", // 32 Add New Supplier Page
-  "/[locale]/treasury", // 33 Treasury Page
-  "/[locale]/waiting-approval" // 34 Waiting Approval Page
+  "/[locale]",
+  "/[locale]/customers",
+  "/[locale]/customers/[id]",
+  "/[locale]/customers/[id]/edit",
+  "/[locale]/customers/add",
+  "/[locale]/dashboard",
+  "/[locale]/dashboard/customers/[id]/payment",
+  "/[locale]/dashboard/purchases",
+  "/[locale]/dashboard/purchases/[id]",
+  "/[locale]/dashboard/purchases/new",
+  "/[locale]/dashboard/purchases/payment",
+  "/[locale]/dashboard/purchases/return",
+  "/[locale]/dashboard/sales",
+  "/[locale]/dashboard/sales/[id]",
+  "/[locale]/dashboard/sales/collection",
+  "/[locale]/dashboard/sales/new",
+  "/[locale]/dashboard/sales/return",
+  "/[locale]/dashboard/sales/return/[id]",
+  "/[locale]/dashboard/suppliers/[id]/payment",
+  "/[locale]/expenses",
+  "/[locale]/inventory/transfer",
+  "/[locale]/items",
+  "/[locale]/items/[id]",
+  "/[locale]/items/[id]/edit",
+  "/[locale]/items/add",
+  "/[locale]/items/import",
+  "/[locale]/locations",
+  "/[locale]/locations/[id]/inventory",
+  "/[locale]/settings",
+  "/[locale]/suppliers",
+  "/[locale]/suppliers/[id]",
+  "/[locale]/suppliers/[id]/edit",
+  "/[locale]/suppliers/add",
+  "/[locale]/treasury",
+  "/[locale]/waiting-approval"
 ];

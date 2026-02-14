@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.3.9";
+const CACHE_VERSION = "v1.4.0";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 // A minimal offline fallback page that MUST exist in /public/offline.html
@@ -13,29 +13,29 @@ const dynamicMatchers = [
   // Customers: /ar/customers/123 or /ar/customers/123/edit
   { regex: /^\/([a-z]{2})\/customers\/([^/]+)(\/.*)?$/, base: 'customers', exclude: ['add'] },
 
-  // Items: /ar/items/123
+  // Items: /ar/items/123 or /ar/items/123/edit
   { regex: /^\/([a-z]{2})\/items\/([^/]+)(\/.*)?$/, base: 'items', exclude: ['add', 'import'] },
 
-  // Suppliers: /ar/suppliers/123
+  // Suppliers: /ar/suppliers/123 or /ar/suppliers/123/edit
   { regex: /^\/([a-z]{2})\/suppliers\/([^/]+)(\/.*)?$/, base: 'suppliers', exclude: ['add'] },
 
-  // Locations: /ar/locations/123
+  // Locations: /ar/locations/123/inventory
   { regex: /^\/([a-z]{2})\/locations\/([^/]+)(\/.*)?$/, base: 'locations' },
 
-  // Dashboard - Sales Return (Deepest first)
+  // Dashboard - Sales Return Detail: /ar/dashboard/sales/return/123 (Deepest first)
   { regex: /^\/([a-z]{2})\/dashboard\/sales\/return\/([^/]+)(\/.*)?$/, base: 'dashboard/sales/return' },
 
-  // Dashboard - Purchases Return (Deepest first)
-  { regex: /^\/([a-z]{2})\/dashboard\/purchases\/return\/([^/]+)(\/.*)?$/, base: 'dashboard/purchases/return' },
-
-  // Dashboard - Sales
+  // Dashboard - Sales: /ar/dashboard/sales/123
   { regex: /^\/([a-z]{2})\/dashboard\/sales\/([^/]+)(\/.*)?$/, base: 'dashboard/sales', exclude: ['new', 'collection', 'return'] },
 
-  // Dashboard - Purchases
+  // Dashboard - Purchases: /ar/dashboard/purchases/123
   { regex: /^\/([a-z]{2})\/dashboard\/purchases\/([^/]+)(\/.*)?$/, base: 'dashboard/purchases', exclude: ['new', 'payment', 'return'] },
 
-  // Dashboard - Customers sub-routes (Payment)
+  // Dashboard - Customers Payment: /ar/dashboard/customers/123/payment
   { regex: /^\/([a-z]{2})\/dashboard\/customers\/([^/]+)(\/.*)?$/, base: 'dashboard/customers' },
+
+  // Dashboard - Suppliers Payment: /ar/dashboard/suppliers/123/payment
+  { regex: /^\/([a-z]{2})\/dashboard\/suppliers\/([^/]+)(\/.*)?$/, base: 'dashboard/suppliers' },
 ];
 
 /**
