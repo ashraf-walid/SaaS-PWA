@@ -5,6 +5,9 @@ import { useAuth } from '@/app/hooks/useAuth';
 import QuickActionCard from '@/app/components/dashboard/QuickActionCard';
 import StatCard from '@/app/components/dashboard/StatCard';
 import { useTranslations } from 'next-intl';
+import { getItems } from '@/app/core/services/item.service';
+import { getSales } from '@/app/core/services/sale.service';
+import { getTreasuryBalance } from '@/app/core/services/treasury.service';
 
 export default function Dashboard() {
     const t = useTranslations('Common');
@@ -21,10 +24,6 @@ export default function Dashboard() {
 
         const fetchStats = async () => {
             try {
-                const { getItems } = await import('@/app/core/services/item.service');
-                const { getSales } = await import('@/app/core/services/sale.service');
-                const { getTreasuryBalance } = await import('@/app/core/services/treasury.service');
-
                 const items = await getItems(false);
                 const sales = await getSales();
                 const cashBalance = await getTreasuryBalance();

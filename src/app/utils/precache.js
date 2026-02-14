@@ -1,10 +1,12 @@
 import { ROUTES } from './preloadRoutes';
+import { eagerLoadCriticalPages, preloadCriticalServices } from './eagerLoadPages';
 
 /**
  * Trigger Application Pre-caching using Next.js Router + Service Worker
- * Two-phase approach:
- * 1. Prefetch JavaScript chunks via Next.js router
- * 2. Request Service Worker to cache HTML pages
+ * Three-phase approach:
+ * 1. Eager load critical page components and services
+ * 2. Prefetch JavaScript chunks via Next.js router
+ * 3. Request Service Worker to cache HTML pages
  * 
  * @param {Object} router - Next.js App Router instance
  * @param {string} locale - Current locale (ar/en)
@@ -21,6 +23,19 @@ export async function triggerPrecaching(router, locale = 'ar', onProgress = null
 
     // Helper delay to prevent freezing the main thread and allow UI updates
     const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+    // Phase 0: Eager load critical components and services
+    console.log('🚀 Phase 0: Eager loading critical pages and services...');
+    if (onProgress) {
+        onProgress(0, 100, 'Loading critical components...');
+    }
+    
+    await Promise.all([
+        eagerLoadCriticalPages(),
+        preloadCriticalServices()
+    ]);
+    
+    await delay(500);
 
     // Build URLs by removing locale prefix (Next.js router adds it automatically)
     const processedRoutes = ROUTES.map(route => {

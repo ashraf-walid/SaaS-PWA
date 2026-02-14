@@ -8,7 +8,7 @@
 
 export const ROUTES = [
     // Main Dashboard (2)
-    "/[locale]/dashboard",
+    "/[locale]/dashboard", 
     "/[locale]/waiting-approval",
 
     // Customers (5)
