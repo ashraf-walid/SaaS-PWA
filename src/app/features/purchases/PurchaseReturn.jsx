@@ -5,7 +5,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { useSearchParams } from 'next/navigation';
-import Icons from '@/components/Icons';
+import { RefreshCw, CornerUpRight, Search, Users, Package, X, Check, Wallet } from '../../../components/Icons';
 import { addPurchaseReturn, getPurchaseReturnsByPurchaseId } from "@/app/core/services/purchaseReturn.service";
 import { getPurchaseById, getPurchases } from "@/app/core/services/purchase.service";
 import { getSuppliers } from "@/app/core/services/supplier.service";
@@ -300,7 +300,7 @@ export default function PurchaseReturn() {
 
     if (isLoading) return (
         <div className="flex flex-col items-center justify-center min-h-100 text-muted-foreground">
-            <Icons.RefreshCw className="w-10 h-10 animate-spin mb-4 text-primary" />
+            <RefreshCw className="w-10 h-10 animate-spin mb-4 text-primary" />
             <p>{ct('loading')}</p>
         </div>
     );
@@ -312,7 +312,7 @@ export default function PurchaseReturn() {
                 <div className="animate-fade-in">
                     <div className="flex items-center gap-4 mb-3">
                         <div className="w-14 h-14 bg-linear-to-tr from-amber-500 to-orange-600 rounded-2xl flex items-center justify-center shadow-lg shadow-amber-500/20 rotate-3 transition-transform">
-                            <Icons.CornerUpRight className="text-white w-8 h-8" />
+                            <CornerUpRight className="text-white w-8 h-8" />
                         </div>
                         <div>
                             <h1 className="text-4xl font-black text-foreground tracking-tight">{t('return_title')}</h1>
@@ -355,7 +355,7 @@ export default function PurchaseReturn() {
             {/* Invoice Search Bar */}
             <div className={`glass-panel p-6 mb-8 rounded-2xl border border-border/50 dark:border-white/5 flex flex-col md:flex-row items-center gap-4 transition-all duration-500 ${!formData.purchaseId ? 'scale-105 shadow-2xl border-amber-500/30' : ''}`}>
                 <div className="flex-1 w-full relative">
-                    <Icons.Search className={`absolute ${locale === 'ar' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
+                    <Search className={`absolute ${locale === 'ar' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
                     <input
                         type="text"
                         placeholder={t('search_placeholder')}
@@ -369,7 +369,7 @@ export default function PurchaseReturn() {
                     onClick={handleSearchInvoice}
                     className="w-full md:w-auto px-8 py-4 bg-amber-600 hover:bg-amber-500 text-white rounded-xl font-bold transition-all shadow-lg shadow-amber-600/20 flex items-center justify-center gap-2"
                 >
-                    <Icons.Search className="w-5 h-5" />
+                    <Search className="w-5 h-5" />
                     {ct('search')}
                 </button>
             </div>
@@ -390,7 +390,7 @@ export default function PurchaseReturn() {
                     <div className="bg-secondary/20 dark:bg-white/5 p-6 rounded-4xl border border-border/50 dark:border-white/5 relative">
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
-                                <Icons.Users className="text-amber-500" />
+                                <Users className="text-amber-500" />
                                 {t('supplier_info')}
                             </h2>
                             {!formData.purchaseId && (
@@ -413,7 +413,7 @@ export default function PurchaseReturn() {
                     <div className="bg-secondary/20 dark:bg-white/5 rounded-4xl border border-border/50 dark:border-white/5 overflow-hidden">
                         <div className="p-8 border-b border-border/50 dark:border-white/5 flex items-center justify-between bg-background dark:bg-white/2">
                             <h2 className="text-xl font-bold text-foreground flex items-center gap-3">
-                                <Icons.Package className="text-amber-500" />
+                                <Package className="text-amber-500" />
                                 {t('returned_items')}
                             </h2>
                         </div>
@@ -467,7 +467,7 @@ export default function PurchaseReturn() {
                                                     onClick={() => removeItemRow(index)}
                                                     className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:bg-red-500/10 hover:text-red-500 transition-all opacity-0 group-hover:opacity-100"
                                                 >
-                                                    <Icons.X className="w-5 h-5" />
+                                                    <X className="w-5 h-5" />
                                                 </button>
                                             </td>
                                         </tr>
@@ -523,7 +523,7 @@ export default function PurchaseReturn() {
                                             value={formData.refundedAmount}
                                             onChange={(e) => setFormData(prev => ({ ...prev, refundedAmount: e.target.value }))}
                                         />
-                                        <Icons.Wallet className={`absolute ${locale === 'ar' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-amber-500/30 group-focus-within:text-amber-500 transition-colors`} />
+                                        <Wallet className={`absolute ${locale === 'ar' ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-amber-500/30 group-focus-within:text-amber-500 transition-colors`} />
                                     </div>
                                 </div>
 
@@ -541,10 +541,10 @@ export default function PurchaseReturn() {
                                 className="w-full bg-amber-600 hover:bg-amber-500 text-white py-6 rounded-2xl font-black text-xl shadow-2xl shadow-amber-500/30 flex items-center justify-center gap-4 transition-all hover:scale-[1.02] active:scale-95 disabled:grayscale disabled:opacity-50"
                             >
                                 {isSubmitting ? (
-                                    <Icons.RefreshCw className="w-7 h-7 animate-spin" />
+                                    <RefreshCw className="w-7 h-7 animate-spin" />
                                 ) : (
                                     <>
-                                        <Icons.Check className="w-8 h-8" />
+                                        <Check className="w-8 h-8" />
                                         {t('confirm_return')}
                                     </>
                                 )}

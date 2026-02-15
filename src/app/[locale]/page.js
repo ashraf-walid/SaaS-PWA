@@ -193,6 +193,7 @@ export default function InitializationPage() {
           setPreloading(true);
           const { triggerPrecaching } = await import("@/app/utils/precache");
           await triggerPrecaching(router, locale);
+          sessionStorage.setItem('precached_session', 'true'); // Prevent double-trigger in DashboardLayout
           setCachingComplete(true);
           return;
         }
@@ -216,6 +217,7 @@ export default function InitializationPage() {
         router.replace("/waiting-approval");
         const { triggerPrecaching } = await import("@/app/utils/precache");
         await triggerPrecaching(router, locale);
+        sessionStorage.setItem('precached_session', 'true');
         setCachingComplete(true);
       } catch (err) {
         console.error("Submission Error:", err);

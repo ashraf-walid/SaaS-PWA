@@ -1,10 +1,10 @@
 'use client';
 
-import { useAuth } from '../hooks/useAuth';
+import { useAuth } from '../contexts/AuthContext';
 import TopStatusBar from './dashboard/TopStatusBar';
 import SideMenu from './dashboard/SideMenu';
 import SystemFooter from './dashboard/SystemFooter';
-import Icons from '@/components/Icons';
+import { AlertTriangle } from '@/components/Icons';
 import { useEffect, useState } from 'react';
 import SubscriptionModal from './SubscriptionModal';
 
@@ -16,7 +16,7 @@ import { useTranslations, useLocale } from 'next-intl';
  * Provides: TopStatusBar, SideMenu, and SystemFooter
  */
 export default function DashboardLayout({ children }) {
-    const { verified, loading, config, isOnline } = useAuth();
+    const { verified, loading, config, isOnline, isSyncing } = useAuth();
     const t = useTranslations('Common');
     const locale = useLocale();
     const pathname = usePathname();
@@ -73,6 +73,7 @@ export default function DashboardLayout({ children }) {
             <TopStatusBar
                 licenseStatus={licenseStatus}
                 isOnline={isOnline}
+                isSyncing={isSyncing}
                 businessName={businessName}
             />
 
@@ -86,7 +87,7 @@ export default function DashboardLayout({ children }) {
                         <div className="mb-6 p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl flex items-center justify-between gap-4 animate-in fade-in slide-in-from-top-4 duration-500">
                             <div className="flex items-center gap-3">
                                 <div className="p-2 bg-yellow-500 rounded-lg">
-                                    <Icons.AlertTriangle className="text-white w-5 h-5" />
+                                    <AlertTriangle className="text-white w-5 h-5" />
                                 </div>
                                 <div>
                                     <h3 className="font-bold text-yellow-500 text-sm">{t('subscription_pending_approval')}</h3>
@@ -105,7 +106,7 @@ export default function DashboardLayout({ children }) {
                         <div className="mb-6 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center justify-between gap-4 animate-in fade-in slide-in-from-top-4 duration-500">
                             <div className="flex items-center gap-3">
                                 <div className="p-2 bg-red-500 rounded-lg">
-                                    <Icons.AlertTriangle className="text-white w-5 h-5" />
+                                    <AlertTriangle className="text-white w-5 h-5" />
                                 </div>
                                 <div>
                                     <h3 className="font-bold text-red-500 text-sm">{t('subscription_expired')}</h3>

@@ -19,6 +19,7 @@ export const ROUTES = [
   "/[locale]/dashboard/purchases/new",
   "/[locale]/dashboard/purchases/payment",
   "/[locale]/dashboard/purchases/return",
+  "/[locale]/dashboard/purchases/return/[id]",
   "/[locale]/dashboard/sales",
   "/[locale]/dashboard/sales/[id]",
   "/[locale]/dashboard/sales/collection",

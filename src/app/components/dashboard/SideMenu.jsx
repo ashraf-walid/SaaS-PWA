@@ -40,6 +40,8 @@ export default function SideMenu({ isOperationLocked, isNavigationLocked }) {
         return pathname === href;
     };
 
+    const LockIcon = Icons.Lock;
+
     return (
         <aside className="w-64 bg-secondary/30 dark:bg-black/20 border-e border-border/50 dark:border-white/10 min-h-[calc(100vh-60px)] transition-colors duration-300">
             <nav className="p-4 space-y-1">
@@ -70,8 +72,8 @@ export default function SideMenu({ isOperationLocked, isNavigationLocked }) {
                         >
                             <Icon className={`shrink-0 ${item.opLocked && !item.locked ? 'opacity-70' : ''}`} size={20} />
                             <span className="text-sm font-medium flex-1">{item.label}</span>
-                            {item.opLocked && !item.locked && <Icons.Lock className="text-muted-foreground/40" size={14} />}
-                            {item.locked && <Icons.Lock className="text-red-500/30" size={14} />}
+                            {item.opLocked && !item.locked && <LockIcon className="text-muted-foreground/40" size={14} />}
+                            {item.locked && <LockIcon className="text-red-500/30" size={14} />}
                         </button>
                     );
                 })}

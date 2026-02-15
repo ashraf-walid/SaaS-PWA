@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useAuth } from '@/app/hooks/useAuth';
+import { useAuth } from '@/app/contexts/AuthContext';
 import QuickActionCard from '@/app/components/dashboard/QuickActionCard';
 import StatCard from '@/app/components/dashboard/StatCard';
 import { useTranslations } from 'next-intl';

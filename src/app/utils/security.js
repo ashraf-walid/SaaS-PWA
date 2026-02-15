@@ -100,6 +100,9 @@ export async function verifyChecksum(config) {
  * Checks license expiration and device binding.
  */
 export function verifyLicenseLogic(config) {
+    // 0. Bypassing for initial/rejected states (No token expected yet)
+    if (config.status === 'PENDING_APPROVAL' || config.status === 'REJECTED') return true;
+
     if (!config.licenseToken || !config.deviceId) return false;
 
     const payload = parseJwt(config.licenseToken);

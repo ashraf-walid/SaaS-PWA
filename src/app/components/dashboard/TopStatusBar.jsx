@@ -1,16 +1,15 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import Icons from '@/components/Icons';
+import { ShoppingCart, ChevronDown, Lock, Plus, List, Banknote, RotateCcw, Package, Upload, Users, Factory, RefreshCw, Wifi, WifiOff, Settings, Truck } from '@/components/Icons';
 import { Link } from '@/i18n/navigation';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import LanguageToggle from '@/components/LanguageToggle';
 import { useTranslations, useLocale } from 'next-intl';
 
-export default function TopStatusBar({ licenseStatus, isOnline, businessName }) {
+export default function TopStatusBar({ licenseStatus, isOnline, isSyncing, businessName }) {
     const t = useTranslations('Common');
     const locale = useLocale();
-    const isSyncing = false; // TODO: Implement sync logic later
     const [isSalesMenuOpen, setIsSalesMenuOpen] = useState(false);
     const salesMenuRef = useRef(null);
     const [isPurchasesMenuOpen, setIsPurchasesMenuOpen] = useState(false);
@@ -72,9 +71,9 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                 onClick={() => setIsSalesMenuOpen(!isSalesMenuOpen)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 border border-transparent ${isSalesMenuOpen ? 'bg-primary/10 text-primary border-primary/20' : 'hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground'}`}
             >
-                <Icons.ShoppingCart className="w-5 h-5" />
+                <ShoppingCart className="w-5 h-5" />
                 <span className="text-sm font-bold hidden sm:inline-block">{t('sales')}</span>
-                <Icons.ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isSalesMenuOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isSalesMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isSalesMenuOpen && (
@@ -87,7 +86,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
                         >
                             <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-green-500/10 text-green-600 group-hover:bg-green-500 group-hover:text-white'}`}>
-                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Plus className="w-4 h-4" />}
+                                {isOpLocked ? <Lock className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('sales_quick.new_invoice')}</div>
@@ -97,7 +96,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                         {/* History */}
                         <Link href="/dashboard/sales" onClick={() => setIsSalesMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
                             <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
-                                <Icons.List className="w-4 h-4" />
+                                <List className="w-4 h-4" />
                             </div>
                             <div>
                                 <div className="font-bold">{t('sales_quick.history')}</div>
@@ -111,7 +110,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
                         >
                             <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-purple-500/10 text-purple-600 group-hover:bg-purple-500 group-hover:text-white'}`}>
-                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Banknote className="w-4 h-4" />}
+                                {isOpLocked ? <Lock className="w-4 h-4" /> : <Banknote className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('sales_quick.collection')}</div>
@@ -126,7 +125,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-red-600 hover:bg-red-500/10'}`}
                         >
                             <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-red-500/10 text-red-600 group-hover:bg-red-500 group-hover:text-white'}`}>
-                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.RotateCcw className="w-4 h-4" />}
+                                {isOpLocked ? <Lock className="w-4 h-4" /> : <RotateCcw className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('sales_quick.return')}</div>
@@ -145,9 +144,9 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                 onClick={() => setIsPurchasesMenuOpen(!isPurchasesMenuOpen)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 border border-transparent ${isPurchasesMenuOpen ? 'bg-primary/10 text-primary border-primary/20' : 'hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground'}`}
             >
-                <Icons.Truck className="w-5 h-5" />
+                <Truck className="w-5 h-5" />
                 <span className="text-sm font-bold hidden sm:inline-block">{t('purchases')}</span>
-                <Icons.ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isPurchasesMenuOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isPurchasesMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isPurchasesMenuOpen && (
@@ -159,7 +158,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
                         >
                             <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-orange-500/10 text-orange-600 group-hover:bg-orange-500 group-hover:text-white'}`}>
-                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Plus className="w-4 h-4" />}
+                                {isOpLocked ? <Lock className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('purchases_quick.new_invoice')}</div>
@@ -168,7 +167,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                         </Link>
                         <Link href="/dashboard/purchases" onClick={() => setIsPurchasesMenuOpen(false)} className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group">
                             <div className="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-600 flex items-center justify-center group-hover:bg-cyan-500 group-hover:text-white transition-colors">
-                                <Icons.List className="w-4 h-4" />
+                                <List className="w-4 h-4" />
                             </div>
                             <div>
                                 <div className="font-bold">{t('purchases_quick.history')}</div>
@@ -181,7 +180,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
                         >
                             <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-indigo-500/10 text-indigo-600 group-hover:bg-indigo-500 group-hover:text-white'}`}>
-                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Wallet className="w-4 h-4" />}
+                                {isOpLocked ? <Lock className="w-4 h-4" /> : <Wallet className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('purchases_quick.payment')}</div>
@@ -195,7 +194,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-rose-600 hover:bg-rose-500/10'}`}
                         >
                             <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-rose-500/10 text-rose-600 group-hover:bg-rose-500 group-hover:text-white'}`}>
-                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.RotateCcw className="w-4 h-4" />}
+                                {isOpLocked ? <Lock className="w-4 h-4" /> : <RotateCcw className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('purchases_quick.return')}</div>
@@ -214,9 +213,9 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                 onClick={() => setIsItemsMenuOpen(!isItemsMenuOpen)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 border border-transparent ${isItemsMenuOpen ? 'bg-primary/10 text-primary border-primary/20' : 'hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground'}`}
             >
-                <Icons.Package className="w-5 h-5" />
+                <Package className="w-5 h-5" />
                 <span className="text-sm font-bold hidden sm:inline-block">{t('items')}</span>
-                <Icons.ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isItemsMenuOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isItemsMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isItemsMenuOpen && (
@@ -233,7 +232,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
                         >
                             <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-teal-500/10 text-teal-600 group-hover:bg-teal-500 group-hover:text-white'}`}>
-                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Plus className="w-4 h-4" />}
+                                {isOpLocked ? <Lock className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('items_quick.new_item')}</div>
@@ -248,7 +247,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group"
                         >
                             <div className="w-8 h-8 rounded-lg bg-violet-500/10 text-violet-600 flex items-center justify-center group-hover:bg-violet-500 group-hover:text-white transition-colors">
-                                <Icons.List className="w-4 h-4" />
+                                <List className="w-4 h-4" />
                             </div>
                             <div>
                                 <div className="font-bold">{t('items_quick.all_items')}</div>
@@ -268,7 +267,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-amber-600 hover:bg-amber-500/10'}`}
                         >
                             <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-amber-500/10 text-amber-600 group-hover:bg-amber-500 group-hover:text-white'}`}>
-                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Upload className="w-4 h-4" />}
+                                {isOpLocked ? <Lock className="w-4 h-4" /> : <Upload className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('items_quick.import')}</div>
@@ -290,9 +289,9 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                 onClick={() => setIsCustomersMenuOpen(!isCustomersMenuOpen)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 border border-transparent ${isCustomersMenuOpen ? 'bg-primary/10 text-primary border-primary/20' : 'hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground'}`}
             >
-                <Icons.Users className="w-5 h-5" />
+                <Users className="w-5 h-5" />
                 <span className="text-sm font-bold hidden sm:inline-block">{t('customers')}</span>
-                <Icons.ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isCustomersMenuOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isCustomersMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isCustomersMenuOpen && (
@@ -309,7 +308,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
                         >
                             <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-pink-500/10 text-pink-600 group-hover:bg-pink-500 group-hover:text-white'}`}>
-                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Plus className="w-4 h-4" />}
+                                {isOpLocked ? <Lock className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('customers_quick.new_customer')}</div>
@@ -326,7 +325,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group"
                         >
                             <div className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-600 flex items-center justify-center group-hover:bg-sky-500 group-hover:text-white transition-colors">
-                                <Icons.Users className="w-4 h-4" />
+                                <Users className="w-4 h-4" />
                             </div>
                             <div>
                                 <div className="font-bold">{t('customers_quick.all_customers')}</div>
@@ -346,9 +345,9 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                 onClick={() => setIsSuppliersMenuOpen(!isSuppliersMenuOpen)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 border border-transparent ${isSuppliersMenuOpen ? 'bg-primary/10 text-primary border-primary/20' : 'hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground'}`}
             >
-                <Icons.Factory className="w-5 h-5" />
+                <Factory className="w-5 h-5" />
                 <span className="text-sm font-bold hidden sm:inline-block">{t('suppliers')}</span>
-                <Icons.ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isSuppliersMenuOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isSuppliersMenuOpen ? 'rotate-180' : ''}`} />
             </button>
 
             {isSuppliersMenuOpen && (
@@ -365,7 +364,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? 'opacity-50 cursor-not-allowed' : 'text-foreground hover:bg-black/5 dark:hover:bg-white/5'}`}
                         >
                             <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? 'bg-gray-500/10 text-gray-500' : 'bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white'}`}>
-                                {isOpLocked ? <Icons.Lock className="w-4 h-4" /> : <Icons.Plus className="w-4 h-4" />}
+                                {isOpLocked ? <Lock className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                             </div>
                             <div>
                                 <div className="font-bold">{t('suppliers_quick.new_supplier')}</div>
@@ -382,7 +381,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                             className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group"
                         >
                             <div className="w-8 h-8 rounded-lg bg-fuchsia-500/10 text-fuchsia-600 flex items-center justify-center group-hover:bg-fuchsia-500 group-hover:text-white transition-colors">
-                                <Icons.Factory className="w-4 h-4" />
+                                <Factory className="w-4 h-4" />
                             </div>
                             <div>
                                 <div className="font-bold">{t('suppliers_quick.all_suppliers')}</div>
@@ -412,17 +411,17 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                     <div className={`flex items-center gap-2 ${locale === 'ar' ? 'border-r' : 'border-l'} border-border/50 dark:border-white/10 ${locale === 'ar' ? 'pr-6' : 'pl-6'}`}>
                         {isSyncing ? (
                             <>
-                                <Icons.RefreshCw className="text-blue-500 animate-spin" />
+                                <RefreshCw className="text-blue-500 animate-spin" />
                                 <span className="text-sm text-blue-500 font-medium">{t('syncing')}</span>
                             </>
                         ) : isOnline ? (
                             <>
-                                <Icons.Wifi className="text-green-500" />
+                                <Wifi className="text-green-500" />
                                 <span className="text-sm text-green-500 font-medium">{t('online')}</span>
                             </>
                         ) : (
                             <>
-                                <Icons.WifiOff className="text-muted-foreground" />
+                                <WifiOff className="text-muted-foreground" />
                                 <span className="text-sm text-muted-foreground">{t('offline')}</span>
                             </>
                         )}
@@ -464,7 +463,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, businessName }) 
                         href="/settings"
                         className={`p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors ${(licenseStatus !== 'ACTIVE' && licenseStatus !== 'EXPIRED') ? 'pointer-events-none opacity-50' : ''}`}
                     >
-                        <Icons.Settings className={(licenseStatus === 'ACTIVE' || licenseStatus === 'EXPIRED') ? 'text-muted-foreground hover:text-foreground' : 'text-muted-foreground/50'} />
+                        <Settings className={(licenseStatus === 'ACTIVE' || licenseStatus === 'EXPIRED') ? 'text-muted-foreground hover:text-foreground' : 'text-muted-foreground/50'} />
                     </Link>
                 </div>
             </div>

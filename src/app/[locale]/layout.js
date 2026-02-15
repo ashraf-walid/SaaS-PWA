@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { AuthProvider } from '@/app/contexts/AuthContext';
 
 const cairo = Cairo({ subsets: ["arabic"] });
 
@@ -41,9 +42,11 @@ export default async function LocaleLayout({ children, params }) {
                         enableSystem
                         disableTransitionOnChange
                     >
-                        <ClientWrapper>
-                            {children}
-                        </ClientWrapper>
+                        <AuthProvider>
+                            <ClientWrapper>
+                                {children}
+                            </ClientWrapper>
+                        </AuthProvider>
                     </ThemeProvider>
                 </NextIntlClientProvider>
             </body>
