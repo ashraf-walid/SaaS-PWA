@@ -6,34 +6,49 @@ import { useState, useEffect } from 'react';
 import { Link } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
 import { getPurchases } from '@/app/core/services/purchase.service';
+import { getPurchaseReturns } from '@/app/core/services/purchaseReturn.service';
 import { useTranslations, useLocale } from 'next-intl';
 
 export default function PurchasesPage() {
   const t = useTranslations('Purchases');
   const ct = useTranslations('Common');
   const locale = useLocale();
-  const [purchases, setPurchases] = useState([]);
+  const [records, setRecords] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchPurchases = async () => {
+    const fetchData = async () => {
       try {
-        const data = await getPurchases();
-        setPurchases(data.sort((a, b) => b.createdAt - a.createdAt));
+        const [purchasesData, returnsData] = await Promise.all([
+          getPurchases(),
+          getPurchaseReturns()
+        ]);
+
+        // Mark returns with a type flag
+        const markedPurchases = purchasesData.map(p => ({ ...p, type: 'PURCHASE' }));
+        const markedReturns = returnsData.map(r => ({ ...r, type: 'RETURN' }));
+
+        // Merge and sort by creation date
+        const combined = [...markedPurchases, ...markedReturns].sort((a, b) => b.createdAt - a.createdAt);
+        setRecords(combined);
       } catch (error) {
         console.error("Fetch Purchases Error:", error);
       } finally {
         setIsLoading(false);
       }
     };
-    fetchPurchases();
+    fetchData();
   }, []);
 
-  const filteredPurchases = purchases.filter(purchase =>
-    purchase.invoiceNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    (purchase.supplierName || '').toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredRecords = records.filter(record => {
+    const searchableNumber = record.type === 'PURCHASE' ? record.invoiceNumber : record.returnNumber;
+    return (
+      searchableNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (record.supplierName || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (record.notes && record.notes.toLowerCase().includes(searchQuery.toLowerCase()))
+    );
+  });
 
   return (
     <div className="max-w-7xl mx-auto">
@@ -76,7 +91,7 @@ export default function PurchasesPage() {
           <Icons.RefreshCw className="w-12 h-12 animate-spin text-primary/50" />
           <span className="text-muted-foreground font-bold">{t('loading_records')}</span>
         </div>
-      ) : filteredPurchases.length === 0 ? (
+      ) : filteredRecords.length === 0 ? (
         <div className="content-card p-20 rounded-4xl text-center border-dashed border-2 animate-fade-in">
           <div className="w-24 h-24 bg-secondary/60 dark:bg-white/5 rounded-full flex items-center justify-center mx-auto mb-8 shadow-inner">
             <Icons.ShoppingCart className="w-10 h-10 text-muted-foreground" />
@@ -104,6 +119,7 @@ export default function PurchasesPage() {
                 <th className="px-8 py-6 text-start">{t('invoice_number')}</th>
                 <th className="px-8 py-6 text-start">{t('date')}</th>
                 <th className="px-8 py-6 text-start">{t('supplier')}</th>
+                <th className="px-8 py-6 text-start">{t('notes')}</th>
                 <th className="px-8 py-6 text-center">{t('total')}</th>
                 <th className="px-8 py-6 text-center">{t('paid')}</th>
                 <th className="px-8 py-6 text-center">{t('status')}</th>
@@ -111,53 +127,95 @@ export default function PurchasesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border/30 dark:divide-white/5">
-              {filteredPurchases.map((purchase) => (
-                <tr key={purchase.id} className="group hover:bg-white/1 transition-colors">
+              {filteredRecords.map((record) => (
+                <tr key={`${record.type}-${record.id}`} className={`group hover:bg-white/1 transition-colors ${record.type === 'RETURN' ? 'bg-amber-500/5' : ''}`}>
                   <td className="px-8 py-6">
-                    <Link href={`/dashboard/purchases/${purchase.id}`}>
-                      <span className="font-mono text-sm font-black text-foreground group-hover:text-primary transition-colors">{purchase.invoiceNumber}</span>
-                    </Link>
+                    {record.type === 'PURCHASE' ? (
+                      <Link href={`/dashboard/purchases/${record.id}`}>
+                        <span className="font-mono text-sm font-black text-foreground group-hover:text-primary transition-colors">{record.invoiceNumber}</span>
+                      </Link>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <Link href={`/dashboard/purchases/return/${record.id}`}>
+                          <span className="font-mono text-sm font-black text-amber-500 hover:text-amber-600 transition-colors cursor-pointer">{record.returnNumber}</span>
+                        </Link>
+                        <span className="px-2 py-0.5 bg-amber-500/20 text-amber-500 text-[9px] font-black uppercase rounded-full border border-amber-500/30">
+                          {t('return_badge')}
+                        </span>
+                      </div>
+                    )}
                   </td>
                   <td className="px-8 py-6 text-muted-foreground font-medium text-sm">
-                    {new Date(purchase.invoiceDate).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {new Date(record.createdAt).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric' })}
                   </td>
                   <td className="px-8 py-6">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-black bg-secondary/50 dark:bg-white/5 text-muted-foreground shrink-0">
-                        {purchase.supplierName ? purchase.supplierName.charAt(0) : '?'}
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-black bg-secondary/50 dark:bg-white/5 text-muted-foreground shrink-0 font-mono">
+                        {record.supplierName ? record.supplierName.charAt(0) : '?'}
                       </div>
-                      <span className="text-foreground/90 font-bold whitespace-nowrap">{purchase.supplierName || t('unknown_supplier')}</span>
+                      <span className="text-foreground/90 font-bold whitespace-nowrap">{record.supplierName || t('unknown_supplier')}</span>
                     </div>
                   </td>
-                  <td className="px-8 py-6 text-center font-mono font-black text-foreground">
-                    {purchase.grandTotal.toLocaleString()}
+                  <td className="px-8 py-6">
+                    {record.notes ? (
+                      <div className="flex items-center gap-2 group/note relative">
+                        <Icons.MessageSquare className="w-4 h-4 text-muted-foreground/50 shrink-0" />
+                        <span className="text-muted-foreground text-xs line-clamp-1 max-w-37.5 font-medium italic" title={record.notes}>
+                          {record.notes}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-muted-foreground/30 text-[10px]">—</span>
+                    )}
+                  </td>
+                  <td className={`px-8 py-6 text-center font-mono font-black ${record.type === 'RETURN' ? 'text-amber-500' : 'text-foreground'}`}>
+                    {record.type === 'RETURN' && '-'}
+                    {record.grandTotal.toLocaleString()}
                   </td>
                   <td className="px-8 py-6 text-center font-mono text-muted-foreground text-sm">
-                    {purchase.paidAmount.toLocaleString()}
+                    {record.type === 'PURCHASE' ? record.paidAmount.toLocaleString() : record.refundedAmount.toLocaleString()}
                   </td>
                   <td className="px-8 py-6 text-center">
-                    <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest ${purchase.status === 'PAID' ? 'bg-green-500/10 text-green-400' :
-                      purchase.status === 'PARTIAL' ? 'bg-orange-500/10 text-orange-400' : 'bg-red-500/10 text-red-400'
-                      }`}>
-                      {purchase.status === 'PAID' ? t('status_paid') : purchase.status === 'PARTIAL' ? t('status_partial') : t('status_open')}
-                    </span>
+                    {record.type === 'PURCHASE' ? (
+                      <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest ${record.status === 'PAID' ? 'bg-green-500/10 text-green-400' :
+                        record.status === 'PARTIAL' ? 'bg-orange-500/10 text-orange-400' : 'bg-red-500/10 text-red-400'
+                        }`}>
+                        {record.status === 'PAID' ? t('status_paid') : record.status === 'PARTIAL' ? t('status_partial') : t('status_open')}
+                      </span>
+                    ) : (
+                      <span className="px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest bg-amber-500/10 text-amber-500">
+                        {t('return_status')}
+                      </span>
+                    )}
                   </td>
                   <td className="px-8 py-6 text-end">
                     <div className="flex justify-end gap-2">
-                      <Link
-                        href={`/dashboard/purchases/return?purchaseId=${purchase.id}`}
-                        className="w-10 h-10 rounded-xl bg-background dark:bg-white/5 hover:bg-amber-500/20 text-muted-foreground hover:text-amber-500 border border-border/50 dark:border-white/5 transition-all flex items-center justify-center"
-                        title={t('create_return')}
-                      >
-                        <Icons.CornerUpRight className="w-5 h-5" />
-                      </Link>
-                      <Link
-                        href={`/dashboard/purchases/${purchase.id}`}
-                        className="w-10 h-10 rounded-xl bg-background dark:bg-white/5 hover:bg-primary/20 text-muted-foreground hover:text-primary border border-border/50 dark:border-white/5 transition-all flex items-center justify-center"
-                        title={t('invoice_details')}
-                      >
-                        <Icons.Eye className="w-5 h-5" />
-                      </Link>
+                      {record.type === 'PURCHASE' ? (
+                        <>
+                          <Link
+                            href={`/dashboard/purchases/return?purchaseId=${record.id}`}
+                            className="w-10 h-10 rounded-xl bg-background dark:bg-white/5 hover:bg-amber-500/20 text-muted-foreground hover:text-amber-500 border border-border/50 dark:border-white/5 transition-all flex items-center justify-center"
+                            title={t('create_return')}
+                          >
+                            <Icons.CornerUpRight className="w-5 h-5" />
+                          </Link>
+                          <Link
+                            href={`/dashboard/purchases/${record.id}`}
+                            className="w-10 h-10 rounded-xl bg-background dark:bg-white/5 hover:bg-primary/20 text-muted-foreground hover:text-primary border border-border/50 dark:border-white/5 transition-all flex items-center justify-center"
+                            title={t('invoice_details')}
+                          >
+                            <Icons.Eye className="w-5 h-5" />
+                          </Link>
+                        </>
+                      ) : (
+                        <Link
+                          href={`/dashboard/purchases/return/${record.id}`}
+                          className="w-10 h-10 rounded-xl bg-background dark:bg-white/5 hover:bg-amber-500/20 text-muted-foreground hover:text-amber-500 border border-border/50 dark:border-white/5 transition-all flex items-center justify-center"
+                          title={t('view_return')}
+                        >
+                          <Icons.Eye className="w-5 h-5" />
+                        </Link>
+                      )}
                     </div>
                   </td>
                 </tr>

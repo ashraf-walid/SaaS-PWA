@@ -3,6 +3,12 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from '@/i18n/navigation';
 
+// Module-level variables to track sync/update timestamps across different components
+let lastSyncTime = 0;
+let lastLocalUpdateTime = 0;
+const SYNC_THRESHOLD = 50 * 60 * 1000; // 50 minutes
+const LOCAL_UPDATE_THRESHOLD = 15 * 60 * 1000; // 15 minutes to refresh "lastVerifiedTime"
+
 export function useAuth() {
     const router = useRouter();
     const [verified, setVerified] = useState(false);
@@ -59,27 +65,45 @@ export function useAuth() {
 
                 // 4. Online Sync: Double-check with server if online
                 let finalConfig = dbData;
+                let didSync = false;
+
                 if (navigator.onLine) {
-                    const syncResult = await syncLicenseWithServer(dbData);
-                    if (syncResult.status === 'SYNCED') {
-                        finalConfig = syncResult.config;
-                    } else if (syncResult.status === 'INVALID') {
-                        console.error('License revoked by server. Clearing session.');
-                        localStorage.removeItem('app_session');
-                        // Optional: Clear IndexedDB as well if needed
-                        router.replace('/');
-                        return;
+                    const now = Date.now();
+                    const shouldSync = (now - lastSyncTime) > SYNC_THRESHOLD;
+
+                    if (shouldSync) {
+                        const syncResult = await syncLicenseWithServer(dbData);
+                        if (syncResult.status === 'SYNCED') {
+                            finalConfig = syncResult.config;
+                            lastSyncTime = now;
+                            didSync = true;
+                        } else if (syncResult.status === 'INVALID') {
+                            console.error('License revoked by server. Clearing session.');
+                            localStorage.removeItem('app_session');
+                            router.replace('/');
+                            return;
+                        }
                     }
                 }
 
-                // 5. Update Moving High-Water Mark for time and save
-                const updatedConfig = await createSecureConfig({
-                    ...finalConfig,
-                    lastVerifiedTime: Date.now()
-                });
+                // 5. Update local security state ONLY if synced or every 15 mins
+                const now = Date.now();
+                const shouldLocalUpdate = (now - lastLocalUpdateTime) > LOCAL_UPDATE_THRESHOLD;
 
-                await saveConfig(updatedConfig, true);
-                setConfig(updatedConfig);
+                if (didSync || shouldLocalUpdate || integrity.reason === 'REPAIRABLE') {
+                    const updatedConfig = await createSecureConfig({
+                        ...finalConfig,
+                        lastVerifiedTime: now
+                    });
+
+                    await saveConfig(updatedConfig, true);
+                    setConfig(updatedConfig);
+                    lastLocalUpdateTime = now;
+                } else {
+                    // Just use the existing data without saving/re-hashing
+                    setConfig(dbData);
+                }
+
                 setVerified(true);
             } catch (e) {
                 console.error('Verification error', e);
@@ -90,6 +114,7 @@ export function useAuth() {
             }
         };
 
+        console.log("🔐 Initializing Session...");
         verify();
 
         // Monitor online status
@@ -103,7 +128,7 @@ export function useAuth() {
             window.removeEventListener('online', handleOnline);
             window.removeEventListener('offline', handleOffline);
         };
-    }, [router]);
+    }, []);
 
     return { verified, loading, config, isOnline };
 }

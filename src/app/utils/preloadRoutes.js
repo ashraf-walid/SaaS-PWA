@@ -16,7 +16,7 @@ export const ROUTES = [
     "/[locale]/customers/[id]",
     "/[locale]/customers/add",
     "/[locale]/customers/[id]/edit",
-    "/[locale]/dashboard/customers/[id]/payment",
+    "/[locale]/dashboard/customers/[id]/payment", // ######################################################################
 
     // Purchases (5)
     "/[locale]/dashboard/purchases",
@@ -28,7 +28,7 @@ export const ROUTES = [
     // Sales (6)
     "/[locale]/dashboard/sales",
     "/[locale]/dashboard/sales/[id]",
-    "/[locale]/dashboard/sales/collection",
+    "/[locale]/dashboard/sales/collection", // ######################################################################
     "/[locale]/dashboard/sales/new",
     "/[locale]/dashboard/sales/return",
     "/[locale]/dashboard/sales/return/[id]",

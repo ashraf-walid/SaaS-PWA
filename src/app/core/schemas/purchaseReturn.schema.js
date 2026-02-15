@@ -2,6 +2,7 @@ const PurchaseReturnSchema = {
     id: "",
     purchaseId: "", // Link to original purchase
     supplierId: "",
+    supplierName: "",
     locationId: "default",
     returnNumber: "", // SR-XXXXX or PR-XXXXX
     returnDate: 0,

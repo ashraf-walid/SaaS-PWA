@@ -5,7 +5,12 @@ import PurchaseReturn from '@/app/features/purchases/PurchaseReturn';
 
 export default function PurchaseReturnPage() {
     return (
-        <Suspense fallback={null}>
+        <Suspense fallback={
+            <div className="flex flex-col items-center justify-center min-h-100 text-muted-foreground">
+                <Icons.RefreshCw className="w-10 h-10 animate-spin mb-4 text-primary" />
+                <p className="animate-pulse">Loading Return Form...</p>
+            </div>
+        }>
             <PurchaseReturn />
         </Suspense>
     );

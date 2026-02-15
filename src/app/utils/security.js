@@ -14,7 +14,8 @@
 async function generateChecksum(data) {
     const sortedData = sortObjectKeys(data);
     const jsonString = JSON.stringify(sortedData);
-    console.log("🔍 Hash Input:", jsonString);
+    // Only log the keys being hashed to reduce console clutter
+    console.log("🔍 Hash Input Keys:", Object.keys(sortedData).join(', '));
     const msgBuffer = new TextEncoder().encode(jsonString);
     const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
     const hashArray = Array.from(new Uint8Array(hashBuffer));
@@ -144,7 +145,7 @@ export async function createSecureConfig(data) {
 
     // 2. Generate new checksum
     const checksum = await generateChecksum(dataToHash);
-    console.log("🔒 New Checksum generated: " + checksum);
+    console.log("🔒 New Checksum generated: " + checksum.substring(0, 8) + "...");
 
     // 3. Return the clean data with the new checksum
     return { ...dataToHash, _s: checksum };

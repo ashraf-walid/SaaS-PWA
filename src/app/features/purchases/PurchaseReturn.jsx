@@ -46,6 +46,8 @@ export default function PurchaseReturn() {
 
     useEffect(() => {
         const fetchData = async () => {
+            setIsLoading(true);
+            setErrors([]);
             try {
                 const [suppliersData, itemsData, locationsData] = await Promise.all([
                     getSuppliers(),
@@ -66,8 +68,10 @@ export default function PurchaseReturn() {
 
                 setAvailableItems(itemsData.filter(i => i.isActive));
 
+                // If we have a pre-selected purchase ID, load it after basic data is ready
                 if (preSelectedPurchaseId) {
-                    await loadPurchase(preSelectedPurchaseId);
+                    console.log("Loading pre-selected purchase:", preSelectedPurchaseId);
+                    await loadPurchase(preSelectedPurchaseId, activeSuppliers);
                 }
 
             } catch (error) {
@@ -78,9 +82,12 @@ export default function PurchaseReturn() {
             }
         };
         fetchData();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [preSelectedPurchaseId, locale]);
 
-    const loadPurchase = async (purchaseId) => {
+    const loadPurchase = async (purchaseId, suppliersList = null) => {
+        if (!purchaseId) return;
+
         try {
             const [purchase, previousReturns] = await Promise.all([
                 getPurchaseById(purchaseId),
@@ -88,14 +95,47 @@ export default function PurchaseReturn() {
             ]);
 
             if (purchase) {
-                const returnedMap = {};
-                previousReturns.forEach(ret => {
-                    ret.items.forEach(item => {
-                        returnedMap[item.itemId] = (returnedMap[item.itemId] || 0) + (parseFloat(item.quantity) || 0);
-                    });
-                });
+                let foundSupplier = (suppliersList || suppliers).find(s => s.id === purchase.supplierId);
 
-                const returnableItems = purchase.items.map(item => {
+                // Fallback 1: If not in current list (maybe inactive), try fetching directly
+                if (!foundSupplier && purchase.supplierId) {
+                    try {
+                        const { getSupplierById } = await import("@/app/core/services/supplier.service");
+                        foundSupplier = await getSupplierById(purchase.supplierId);
+                    } catch (err) {
+                        console.error("Error fetching supplier by ID:", err);
+                    }
+                }
+
+                // Fallback 2: Robust name resolution
+                let supplierNameLabel = '';
+                if (foundSupplier) {
+                    supplierNameLabel = foundSupplier.companyName || foundSupplier.name;
+                }
+
+                // If still no label or it's generic, use stored name if valid
+                const isGeneric = (name) => !name || name === t('supplier') || name === '(المورد)';
+
+                if (isGeneric(supplierNameLabel)) {
+                    if (!isGeneric(purchase.supplierName)) {
+                        supplierNameLabel = purchase.supplierName;
+                    } else {
+                        supplierNameLabel = t('supplier');
+                    }
+                }
+
+                const returnedMap = {};
+                if (Array.isArray(previousReturns)) {
+                    previousReturns.forEach(ret => {
+                        if (ret && ret.items) {
+                            ret.items.forEach(item => {
+                                returnedMap[item.itemId] = (returnedMap[item.itemId] || 0) + (parseFloat(item.quantity) || 0);
+                            });
+                        }
+                    });
+                }
+
+                const returnableItems = (purchase.items || []).map(item => {
                     const alreadyReturned = returnedMap[item.itemId] || 0;
                     const remainingQty = Math.max(0, item.quantity - alreadyReturned);
 
@@ -106,7 +146,8 @@ export default function PurchaseReturn() {
                         quantity: remainingQty > 0 ? (remainingQty < 1 ? remainingQty : 1) : 0,
                         unitPrice: item.purchasePrice,
                         originalQuantity: item.quantity,
-                        alreadyReturned
+                        alreadyReturned,
+                        total: (remainingQty > 0 ? (remainingQty < 1 ? remainingQty * item.purchasePrice : item.purchasePrice) : 0)
                     };
                 }).filter(item => item.maxReturnQty > 0);
 
@@ -120,32 +161,40 @@ export default function PurchaseReturn() {
                     ...prev,
                     purchaseId: purchase.id,
                     supplierId: purchase.supplierId,
-                    supplierName: suppliers.find(s => s.id === purchase.supplierId)?.name || t('supplier'),
+                    supplierName: supplierNameLabel,
                     locationId: purchase.locationId || prev.locationId,
                     items: returnableItems,
                     discount: 0,
-                    tax: purchase.taxRate || 0, // Carry over tax rate for calc context if needed
+                    tax: purchase.taxRate || 0,
                     refundedAmount: 0,
                     notes: `${t('return_title')} - ${purchase.invoiceNumber}`
                 }));
                 setSearchInvoice(purchase.invoiceNumber);
+                setErrors([]); // Clear errors if invoice found
             } else {
                 setErrors([t('errors.invoice_not_found')]);
+                setFormData(prev => ({ ...prev, purchaseId: '', items: [] }));
             }
         } catch (e) {
-            console.error(e);
+            console.error("Load Purchase Error:", e);
             setErrors([t('errors.load_invoice')]);
         }
     };
 
     const handleSearchInvoice = async () => {
         if (!searchInvoice) return;
-        const purchases = await getPurchases();
-        const found = purchases.find(p => p.invoiceNumber === searchInvoice);
-        if (found) {
-            loadPurchase(found.id);
-        } else {
-            setErrors([t('errors.not_found_by_number')]);
+        try {
+            const purchases = await getPurchases();
+            const found = purchases.find(p => p.invoiceNumber === searchInvoice);
+            if (found) {
+                // IMPORTANT: Pass the current suppliers state to ensure it's available
+                loadPurchase(found.id, suppliers);
+            } else {
+                setErrors([t('errors.not_found_by_number')]);
+            }
+        } catch (error) {
+            console.error("Search Invoice Error:", error);
+            setErrors([t('errors.unexpected_error')]);
         }
     };
 

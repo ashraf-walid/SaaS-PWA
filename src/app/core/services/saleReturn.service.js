@@ -90,7 +90,7 @@ export async function addSaleReturn(rawReturn) {
             const customer = await customerStore.get(saleReturn.customerId);
             if (customer) {
                 const currentBalance = parseFloat(customer.currentBalance) || 0;
-                customer.currentBalance = Math.max(0, currentBalance - remainingAmount);
+                customer.currentBalance = currentBalance - remainingAmount;
                 customer.updatedAt = now;
                 await customerStore.put(customer);
             }

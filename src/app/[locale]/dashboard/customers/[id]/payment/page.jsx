@@ -100,27 +100,23 @@ export default function CustomerPaymentPage({ params }) {
 
     if (loading || customerId === 'OFFLINE_CACHE') {
         return (
-            <DashboardLayout>
-                <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-                    <Icons.RefreshCw className="w-10 h-10 text-primary animate-spin" />
-                    <p className="text-muted-foreground font-medium italic">System is resolving offline data...</p>
-                </div>
-            </DashboardLayout>
+            <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+                <Icons.RefreshCw className="w-10 h-10 text-primary animate-spin" />
+                <p className="text-muted-foreground font-medium italic">System is resolving offline data...</p>
+            </div>
         );
     }
 
     if (!customer) {
         return (
-            <DashboardLayout>
-                <div className="p-12 text-center space-y-4">
-                    <div className="bg-red-500/10 border border-red-500/20 p-6 rounded-[2rem] max-w-md mx-auto">
-                        <Icons.AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-4" />
-                        <p className="text-red-500 font-bold text-xl">{t('errors.customer_not_found')}</p>
-                        <p className="text-sm text-muted-foreground mt-2 font-mono">ID: {customerId}</p>
-                    </div>
-                    <button onClick={() => router.back()} className="text-primary hover:underline font-bold transition-all px-8 py-2 bg-primary/10 rounded-full">{t('back')}</button>
+            <div className="p-12 text-center space-y-4">
+                <div className="bg-red-500/10 border border-red-500/20 p-6 rounded-[2rem] max-w-md mx-auto">
+                    <Icons.AlertCircle className="w-10 h-10 text-red-500 mx-auto mb-4" />
+                    <p className="text-red-500 font-bold text-xl">{t('errors.customer_not_found')}</p>
+                    <p className="text-sm text-muted-foreground mt-2 font-mono">ID: {customerId}</p>
                 </div>
-            </DashboardLayout>
+                <button onClick={() => router.back()} className="text-primary hover:underline font-bold transition-all px-8 py-2 bg-primary/10 rounded-full">{t('back')}</button>
+            </div>
         );
     }
 

@@ -82,7 +82,7 @@ export async function addPurchaseReturn(rawReturn) {
             if (supplier) {
                 const currentBalance = parseFloat(supplier.currentBalance) || 0;
                 // Assuming currentBalance is "We Owe Them" (Credit Balance)
-                supplier.currentBalance = Math.max(0, currentBalance - remainingAmount);
+                supplier.currentBalance = currentBalance - remainingAmount;
                 supplier.updatedAt = now;
                 await supplierStore.put(supplier);
             }
@@ -127,4 +127,8 @@ export async function getPurchaseReturnsByPurchaseId(purchaseId) {
     const db = await initDB();
     const allReturns = await db.getAll(STORE_PURCHASE_RETURNS);
     return allReturns.filter(r => r.purchaseId === purchaseId);
+}
+export async function getPurchaseReturnById(id) {
+    const db = await initDB();
+    return db.get(STORE_PURCHASE_RETURNS, id);
 }

@@ -254,6 +254,10 @@
     "status_paid": "Paid",
     "status_partial": "Partial",
     "status_open": "Open",
+    "notes": "Notes",
+    "return_badge": "RETURN",
+    "return_status": "Returned",
+    "view_return": "View Return",
     "create_return": "Purchase Return",
     "invoice_details": "Invoice Details",
     "unknown_supplier": "Unknown Supplier",
@@ -1319,11 +1323,14 @@
       "credit": "His with us (Credit)"
     },
     "stats": {
-      "total_purchases": "Total Purchases",
-      "total_paid": "Total Paid",
-      "total_remaining": "Remaining to Supplier"
+      "total_purchases": "Net Purchases:",
+      "gross_purchases": "Gross Purchases:",
+      "total_returns": "Total Returns:",
+      "total_paid": "Net Payments:",
+      "total_refunded": "Total Refunded:",
+      "total_remaining": "Remaining Balance:"
     },
-    "transaction_history_title": "Transaction History (Invoices & Payments)",
+    "transaction_history_title": "Purchase & Payment History",
     "table": {
       "date": "Date",
       "type": "Type",
@@ -1334,7 +1341,8 @@
     "no_transactions": "No transactions recorded for this supplier.",
     "types": {
       "purchase_invoice": "Purchase Invoice",
-      "payment": "Payment"
+      "payment": "Payment Receipt",
+      "return": "Return Invoice"
     },
     "amount_label": {
       "debit": "Debit",
@@ -1344,7 +1352,27 @@
       "completed": "Completed",
       "success": "Success",
       "partial": "Partial",
-      "open": "Open"
+      "open": "Open",
+      "returned": "Returned"
+    },
+    "expanded": {
+      "items_title": "Invoice Items ({count})",
+      "item_name": "Item",
+      "item_qty": "Qty",
+      "item_price": "Price",
+      "item_total": "Total",
+      "unknown_item": "Unknown Item",
+      "subtotal": "Subtotal:",
+      "discount": "Discount:",
+      "tax": "Tax:",
+      "grand_total": "Grand Total:",
+      "paid": "Paid:",
+      "refunded": "Refunded:",
+      "remaining": "Remaining:",
+      "notes": "Notes:",
+      "view_full": "View Full Invoice",
+      "no_items": "No items recorded in this invoice",
+      "view_return": "View Full Return"
     },
     "payment_methods": {
       "bank_transfer": "Bank Transfer",
@@ -1435,6 +1463,47 @@
       "grand_total": "Grand Total",
       "refunded_amount": "Refunded Amount",
       "remaining_credit": "Remaining Credit"
+    }
+  },
+  "PurchaseReturnDetails": {
+    "loading": "Loading...",
+    "not_found": {
+      "title": "Return invoice not found",
+      "back_button": "Go Back"
+    },
+    "actions": {
+      "back": "Back",
+      "print": "Print"
+    },
+    "invoice": {
+      "title": "Purchase Return Invoice",
+      "number_label": "Return Number",
+      "original_invoice": "Original Purchase Invoice",
+      "company_name": "Company Name",
+      "default_location": "Default Location"
+    },
+    "details": {
+      "supplier_label": "Supplier",
+      "return_date_label": "Return Date",
+      "transaction_date": "Transaction Date",
+      "status_label": "Status"
+    },
+    "status": {
+      "return": "Returned"
+    },
+    "table": {
+      "item": "Item",
+      "quantity": "Quantity",
+      "price": "Price",
+      "total": "Total"
+    },
+    "summary": {
+      "note": "The return has been processed and inventory updated.",
+      "subtotal": "Subtotal",
+      "discount": "Recovered Discount",
+      "grand_total": "Total Return",
+      "refunded_amount": "Cash Refund",
+      "remaining_credit": "Deducted from Debt"
     }
   }
 }

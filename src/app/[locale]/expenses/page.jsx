@@ -453,10 +453,9 @@ export default function ExpensesPage() {
                                     <label className="text-xs font-black text-muted-foreground uppercase tracking-widest block ml-1">{t('date')}</label>
                                     <input
                                         type="date"
-                                        required
+                                        className="w-full bg-secondary/30 dark:bg-white/5 border border-border dark:border-white/10 rounded-2xl px-6 py-4 text-sm font-bold text-foreground outline-none cursor-not-allowed opacity-70 h-14"
                                         value={formData.date}
-                                        onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                                        className="w-full bg-secondary/30 dark:bg-white/5 border border-border dark:border-white/10 rounded-2xl px-6 py-4 text-sm font-bold text-foreground focus:border-red-500 outline-none transition-all h-14"
+                                        readOnly
                                     />
                                 </div>
                             </div>
