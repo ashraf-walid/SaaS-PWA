@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { ShoppingCart, ChevronDown, Lock, Plus, List, Banknote, RotateCcw, Package, Upload, Users, Factory, RefreshCw, Wifi, WifiOff, Settings, Truck } from '@/components/Icons';
+import { ShoppingCart, ChevronDown, Lock, Plus, List, Banknote, RotateCcw, Package, Upload, Users, Factory, RefreshCw, Wifi, WifiOff, Settings, Truck, Wallet } from '@/components/Icons';
 import { Link } from '@/i18n/navigation';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import LanguageToggle from '@/components/LanguageToggle';
