@@ -8,6 +8,9 @@ import Icons from '@/components/Icons';
 import { Link, useRouter } from '@/i18n/navigation';
 import { getSuppliers, toggleSupplierStatus } from '@/app/core/services/supplier.service';
 import { useTranslations, useLocale } from 'next-intl';
+import { getPurchases } from '@/app/core/services/purchase.service';
+import { getPurchaseReturns } from '@/app/core/services/purchaseReturn.service';
+import { getSupplierPayments } from '@/app/core/services/supplierPayment.service';
 
 export default function SuppliersPage() {
     const t = useTranslations('Suppliers');
@@ -21,6 +24,8 @@ export default function SuppliersPage() {
     const [sortBy, setSortBy] = useState('name');
     const [suppliers, setSuppliers] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [balancesBySupplier, setBalancesBySupplier] = useState({});
+    const [balancesLoading, setBalancesLoading] = useState(false);
 
     useEffect(() => {
         const loadData = async () => {
@@ -36,6 +41,64 @@ export default function SuppliersPage() {
         };
         loadData();
     }, []);
+
+    useEffect(() => {
+        const computeBalances = async () => {
+            if (!suppliers || suppliers.length === 0) {
+                setBalancesBySupplier({});
+                return;
+            }
+            setBalancesLoading(true);
+            try {
+                const [allPurchases, allReturns, allPayments] = await Promise.all([
+                    getPurchases(),
+                    getPurchaseReturns(),
+                    getSupplierPayments()
+                ]);
+
+                const grossPurchases = {};
+                const paidOnPurchases = {};
+                const totalReturns = {};
+                const refundedOnReturns = {};
+                const directPayments = {};
+
+                for (const p of allPurchases) {
+                    if (!p.supplierId) continue;
+                    grossPurchases[p.supplierId] = (grossPurchases[p.supplierId] || 0) + (p.grandTotal || 0);
+                    paidOnPurchases[p.supplierId] = (paidOnPurchases[p.supplierId] || 0) + (p.paidAmount || 0);
+                }
+                for (const r of (allReturns || [])) {
+                    if (!r.supplierId) continue;
+                    totalReturns[r.supplierId] = (totalReturns[r.supplierId] || 0) + (r.grandTotal || 0);
+                    refundedOnReturns[r.supplierId] = (refundedOnReturns[r.supplierId] || 0) + (r.refundedAmount || 0);
+                }
+                for (const sp of (allPayments || [])) {
+                    if (!sp.supplierId) continue;
+                    directPayments[sp.supplierId] = (directPayments[sp.supplierId] || 0) + (parseFloat(sp.amount) || 0);
+                }
+
+                const map = {};
+                for (const s of suppliers) {
+                    const g = grossPurchases[s.id] || 0;
+                    const tr = totalReturns[s.id] || 0;
+                    const total = g - tr;
+                    const pop = paidOnPurchases[s.id] || 0;
+                    const ror = refundedOnReturns[s.id] || 0;
+                    const dp = directPayments[s.id] || 0;
+                    const paid = (pop - ror) + dp;
+                    const remaining = total - paid;
+                    map[s.id] = Math.abs(remaining) < 0.01 ? 0 : remaining;
+                }
+                setBalancesBySupplier(map);
+            } catch (err) {
+                console.error("Supplier balance compute error:", err);
+                setBalancesBySupplier({});
+            } finally {
+                setBalancesLoading(false);
+            }
+        };
+        computeBalances();
+    }, [suppliers]);
 
     const handleToggleStatus = async (id) => {
         const result = await toggleSupplierStatus(id);
@@ -53,10 +116,17 @@ export default function SuppliersPage() {
             if (filterStatus === 'active') matchesStatus = s.isActive;
             if (filterStatus === 'inactive') matchesStatus = !s.isActive;
 
+            const net = balancesBySupplier[s.id];
             let matchesBalance = true;
-            if (filterBalance === 'debt') matchesBalance = s.balanceType === 'DEBIT' && s.currentBalance > 0;
-            if (filterBalance === 'credit') matchesBalance = s.balanceType === 'CREDIT' && s.currentBalance > 0;
-            if (filterBalance === 'zero') matchesBalance = s.currentBalance === 0;
+            if (filterBalance === 'debt') {
+                matchesBalance = (net !== undefined) ? net < 0 : (s.balanceType === 'DEBIT' && s.currentBalance > 0);
+            }
+            if (filterBalance === 'credit') {
+                matchesBalance = (net !== undefined) ? net > 0 : (s.balanceType === 'CREDIT' && s.currentBalance > 0);
+            }
+            if (filterBalance === 'zero') {
+                matchesBalance = (net !== undefined) ? net === 0 : (s.currentBalance === 0);
+            }
 
             return matchesSearch && matchesStatus && matchesBalance;
         })
@@ -66,42 +136,17 @@ export default function SuppliersPage() {
         });
 
     const getBalanceDisplay = (s) => {
-        let amount = s.currentBalance;
-        let type = s.balanceType;
-
-        // Auto-correct mechanism: If balance is negative, flip the type
-        if (amount < 0) {
-            amount = Math.abs(amount);
-            type = type === 'CREDIT' ? 'DEBIT' : 'CREDIT';
+        const net = balancesBySupplier[s.id];
+        if (balancesLoading || net === undefined) {
+            return { text: '—', color: 'text-muted-foreground', label: t('loading'), rawType: 'ZERO', rawAmount: 0 };
         }
-
-        if (amount === 0) return { text: '0.00', color: 'text-muted-foreground', label: t('settled_label'), rawType: 'ZERO', rawAmount: 0 };
-
-        // In Suppliers Context:
-        // DEBIT usually means we paid in advance (Asset) -> Green
-        // CREDIT usually means we owe them (Liability) -> Red
-
-        // HOWEVER, User sees "Green" for "Owe them" which is wrong. 
-        // User wants: Debt on us (Credit) = RED, Money for us (Debit) = GREEN.
-
-        if (type === 'CREDIT') {
-            return {
-                text: `${amount.toLocaleString()} ${ct('currency_egp')}`,
-                color: 'text-red-400', // Changed to RED
-                label: t('credit_label'), // Swapped Label: له عندنا
-                rawType: 'CREDIT',
-                rawAmount: amount
-            };
+        if (net === 0) {
+            return { text: '0.00 EGP', color: 'text-muted-foreground', label: t('settled_label'), rawType: 'ZERO', rawAmount: 0 };
         }
-
-        // DEBIT (Asset / Ours with him)
-        return {
-            text: `${amount.toLocaleString()} ${ct('currency_egp')}`,
-            color: 'text-green-400', // Changed to GREEN
-            label: t('debit_label'), // Swapped Label: لنا عنده
-            rawType: 'DEBIT',
-            rawAmount: amount
-        };
+        if (net > 0) {
+            return { text: `${Math.abs(net).toLocaleString()} ${ct('currency_egp')}`, color: 'text-red-400', label: t('credit_label'), rawType: 'CREDIT', rawAmount: Math.abs(net) };
+        }
+        return { text: `${Math.abs(net).toLocaleString()} ${ct('currency_egp')}`, color: 'text-green-400', label: t('debit_label'), rawType: 'DEBIT', rawAmount: Math.abs(net) };
     };
 
     return (
@@ -252,8 +297,9 @@ export default function SuppliersPage() {
                                 <p className="text-xs text-muted-foreground mb-1">{t('summary.net_credit')}</p>
                                 <p className="text-xl font-bold text-red-600 dark:text-red-500">
                                     {suppliers.reduce((acc, s) => {
+                                        const net = balancesBySupplier[s.id];
+                                        if (net !== undefined) return net > 0 ? acc + net : acc;
                                         const { rawType, rawAmount } = getBalanceDisplay(s);
-                                        // Since we swapped visually: CREDIT represents "Red/Liability" now
                                         return acc + (rawType === 'CREDIT' ? rawAmount : 0);
                                     }, 0).toLocaleString()} {ct('currency_egp')}
                                 </p>
@@ -267,8 +313,9 @@ export default function SuppliersPage() {
                                 <p className="text-xs text-muted-foreground mb-1">{t('summary.net_debit')}</p>
                                 <p className="text-xl font-bold text-green-600 dark:text-green-400">
                                     {suppliers.reduce((acc, s) => {
+                                        const net = balancesBySupplier[s.id];
+                                        if (net !== undefined) return net < 0 ? acc + Math.abs(net) : acc;
                                         const { rawType, rawAmount } = getBalanceDisplay(s);
-                                        // Since we swapped visually: DEBIT represents "Green/Asset" now
                                         return acc + (rawType === 'DEBIT' ? rawAmount : 0);
                                     }, 0).toLocaleString()} {ct('currency_egp')}
                                 </p>

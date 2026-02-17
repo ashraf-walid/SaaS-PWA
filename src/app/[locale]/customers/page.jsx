@@ -8,6 +8,9 @@ import Icons from '@/components/Icons';
 import { Link, useRouter } from '@/i18n/navigation';
 import { getCustomers, toggleCustomerStatus } from '@/app/core/services/customer.service';
 import { useTranslations, useLocale } from 'next-intl';
+import { getSales } from '@/app/core/services/sale.service';
+import { getSaleReturns } from '@/app/core/services/saleReturn.service';
+import { getCustomerPayments } from '@/app/core/services/customerPayment.service';
 
 export default function CustomersPage() {
     const t = useTranslations('Customers');
@@ -21,6 +24,8 @@ export default function CustomersPage() {
     const [sortBy, setSortBy] = useState('name'); // name, balance
     const [customers, setCustomers] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [balancesByCustomer, setBalancesByCustomer] = useState({});
+    const [balancesLoading, setBalancesLoading] = useState(false);
 
     useEffect(() => {
         const loadCustomers = async () => {
@@ -37,6 +42,64 @@ export default function CustomersPage() {
 
         loadCustomers();
     }, []);
+
+    useEffect(() => {
+        const computeBalances = async () => {
+            if (!customers || customers.length === 0) {
+                setBalancesByCustomer({});
+                return;
+            }
+            setBalancesLoading(true);
+            try {
+                const [allSales, allReturns, allPayments] = await Promise.all([
+                    getSales(),
+                    getSaleReturns(),
+                    getCustomerPayments()
+                ]);
+
+                const grossSales = {};
+                const paidOnInvoices = {};
+                const totalReturns = {};
+                const refundedOnReturns = {};
+                const directCollections = {};
+
+                for (const s of allSales) {
+                    if (!s.customerId) continue;
+                    grossSales[s.customerId] = (grossSales[s.customerId] || 0) + (s.grandTotal || 0);
+                    paidOnInvoices[s.customerId] = (paidOnInvoices[s.customerId] || 0) + (s.paidAmount || 0);
+                }
+                for (const r of (allReturns || [])) {
+                    if (!r.customerId) continue;
+                    totalReturns[r.customerId] = (totalReturns[r.customerId] || 0) + (r.grandTotal || 0);
+                    refundedOnReturns[r.customerId] = (refundedOnReturns[r.customerId] || 0) + (r.refundedAmount || 0);
+                }
+                for (const p of (allPayments || [])) {
+                    if (!p.customerId) continue;
+                    directCollections[p.customerId] = (directCollections[p.customerId] || 0) + (parseFloat(p.amount) || 0);
+                }
+
+                const map = {};
+                for (const c of customers) {
+                    const g = grossSales[c.id] || 0;
+                    const tr = totalReturns[c.id] || 0;
+                    const ts = g - tr;
+                    const poi = paidOnInvoices[c.id] || 0;
+                    const ror = refundedOnReturns[c.id] || 0;
+                    const dct = directCollections[c.id] || 0;
+                    const paid = (poi - ror) + dct;
+                    const remaining = ts - paid;
+                    map[c.id] = Math.abs(remaining) < 0.01 ? 0 : remaining;
+                }
+                setBalancesByCustomer(map);
+            } catch (err) {
+                console.error("Balance compute error:", err);
+                setBalancesByCustomer({});
+            } finally {
+                setBalancesLoading(false);
+            }
+        };
+        computeBalances();
+    }, [customers]);
 
     const handleToggleStatus = async (customerId) => {
         const result = await toggleCustomerStatus(customerId);
@@ -67,31 +130,44 @@ export default function CustomersPage() {
             if (filterStatus === 'inactive') matchesStatus = !c.isActive;
 
             // Balance filter
+            const net = balancesByCustomer[c.id];
             let matchesBalance = true;
-            if (filterBalance === 'debt') matchesBalance = c.balanceType === 'DEBIT' && c.currentBalance > 0;
-            if (filterBalance === 'credit') matchesBalance = c.balanceType === 'CREDIT' && c.currentBalance > 0;
-            if (filterBalance === 'zero') matchesBalance = c.currentBalance === 0;
+            if (filterBalance === 'debt') {
+                matchesBalance = (net !== undefined) ? net > 0 : (c.balanceType === 'DEBIT' && c.currentBalance > 0);
+            }
+            if (filterBalance === 'credit') {
+                matchesBalance = (net !== undefined) ? net < 0 : (c.balanceType === 'CREDIT' && c.currentBalance > 0);
+            }
+            if (filterBalance === 'zero') {
+                matchesBalance = (net !== undefined) ? net === 0 : (c.currentBalance === 0);
+            }
 
             return matchesSearch && matchesStatus && matchesBalance;
         })
         .sort((a, b) => {
             if (sortBy === 'name') return a.name.localeCompare(b.name, locale === 'ar' ? 'ar' : 'en');
             if (sortBy === 'balance') {
-                const valA = a.balanceType === 'DEBIT' ? -a.currentBalance : a.currentBalance;
-                const valB = b.balanceType === 'DEBIT' ? -b.currentBalance : b.currentBalance;
+                const netA = balancesByCustomer[a.id];
+                const netB = balancesByCustomer[b.id];
+                const valA = (netA !== undefined) ? (netA > 0 ? -netA : Math.abs(netA)) : (a.balanceType === 'DEBIT' ? -a.currentBalance : a.currentBalance);
+                const valB = (netB !== undefined) ? (netB > 0 ? -netB : Math.abs(netB)) : (b.balanceType === 'DEBIT' ? -b.currentBalance : b.currentBalance);
                 return valB - valA;
             }
             return 0;
         });
 
     const getBalanceDisplay = (customer) => {
-        if (customer.currentBalance === 0) {
-            return { text: '0.00', color: 'text-gray-400', label: t('settled_label') };
+        const net = balancesByCustomer[customer.id];
+        if (balancesLoading || net === undefined) {
+            return { text: '—', color: 'text-gray-400', label: t('loading') };
         }
-        if (customer.balanceType === 'DEBIT') {
-            return { text: `${customer.currentBalance.toLocaleString()} ${ct('currency_egp')}`, color: 'text-red-400', label: t('debit_label') };
+        if (net === 0) {
+            return { text: '0.00 EGP', color: 'text-gray-400', label: t('settled_label') };
         }
-        return { text: `${customer.currentBalance.toLocaleString()} ${ct('currency_egp')}`, color: 'text-green-400', label: t('credit_label') };
+        if (net > 0) {
+            return { text: `${Math.abs(net).toLocaleString()} EGP`, color: 'text-red-400', label: t('debit_label') };
+        }
+        return { text: `${Math.abs(net).toLocaleString()} EGP`, color: 'text-green-400', label: t('credit_label') };
     };
 
     return (
@@ -322,7 +398,11 @@ export default function CustomersPage() {
                             <div>
                                 <p className="text-xs text-muted-foreground mb-1">{t('summary.total_debt')}</p>
                                 <p className="text-xl font-bold text-red-600 dark:text-red-400">
-                                    {customers.reduce((acc, c) => acc + (c.balanceType === 'DEBIT' ? c.currentBalance : 0), 0).toLocaleString()} {ct('currency_egp')}
+                                    {customers.reduce((acc, c) => {
+                                        const net = balancesByCustomer[c.id];
+                                        if (net !== undefined) return net > 0 ? acc + net : acc;
+                                        return acc + (c.balanceType === 'DEBIT' ? c.currentBalance : 0);
+                                    }, 0).toLocaleString()} {ct('currency_egp')}
                                 </p>
                             </div>
                             <div className="w-10 h-10 bg-red-500/10 rounded-lg flex items-center justify-center text-red-400">
@@ -333,7 +413,11 @@ export default function CustomersPage() {
                             <div>
                                 <p className="text-xs text-muted-foreground mb-1">{t('summary.total_credit')}</p>
                                 <p className="text-xl font-bold text-green-600 dark:text-green-400">
-                                    {customers.reduce((acc, c) => acc + (c.balanceType === 'CREDIT' ? c.currentBalance : 0), 0).toLocaleString()} {ct('currency_egp')}
+                                    {customers.reduce((acc, c) => {
+                                        const net = balancesByCustomer[c.id];
+                                        if (net !== undefined) return net < 0 ? acc + Math.abs(net) : acc;
+                                        return acc + (c.balanceType === 'CREDIT' ? c.currentBalance : 0);
+                                    }, 0).toLocaleString()} {ct('currency_egp')}
                                 </p>
                             </div>
                             <div className="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center text-green-400">

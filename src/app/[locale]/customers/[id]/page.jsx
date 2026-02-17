@@ -149,11 +149,12 @@ export default function CustomerTransactionsPage({ params }) {
         );
     }
 
-    const balanceDisplay = customer.currentBalance === 0
-        ? { text: '0.00', color: 'text-gray-400', label: t('balance_status.settled') }
-        : customer.balanceType === 'DEBIT'
-            ? { text: `${customer.currentBalance.toLocaleString()} EGP`, color: 'text-red-400', label: t('balance_status.debit') }
-            : { text: `${customer.currentBalance.toLocaleString()} EGP`, color: 'text-green-400', label: t('balance_status.credit') };
+    const netBalance = stats.totalRemaining;
+    const balanceDisplay = Math.abs(netBalance) < 0.01
+        ? { text: '0.00 EGP', color: 'text-gray-400', label: t('balance_status.settled') }
+        : netBalance > 0
+            ? { text: `${Math.abs(netBalance).toLocaleString()} EGP`, color: 'text-red-400', label: t('balance_status.debit') }
+            : { text: `${Math.abs(netBalance).toLocaleString()} EGP`, color: 'text-green-400', label: t('balance_status.credit') };
 
     const toggleItem = (id) => {
         setExpandedItemId(prev => prev === id ? null : id);

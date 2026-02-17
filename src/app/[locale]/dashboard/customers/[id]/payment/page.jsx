@@ -4,6 +4,9 @@ import { useState, useEffect, use } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
 import { getCustomerById } from '@/app/core/services/customer.service';
+import { getSales } from '@/app/core/services/sale.service';
+import { getSaleReturns } from '@/app/core/services/saleReturn.service';
+import { getCustomerPaymentsByCustomerId } from '@/app/core/services/customerPayment.service';
 import { validateCustomerPayment } from '@/app/core/validators/customerPayment.validator';
 import { addCustomerPayment } from '@/app/core/services/customerPayment.service';
 import { useTranslations, useLocale } from 'next-intl';
@@ -11,6 +14,7 @@ import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
 
 export default function CustomerPaymentPage({ params }) {
     const t = useTranslations('CustomerPayment');
+    const tb = useTranslations('CustomerDetails');
     const locale = useLocale();
     const isRTL = locale === 'ar';
     const paramsValues = use(params);
@@ -18,9 +22,11 @@ export default function CustomerPaymentPage({ params }) {
     const router = useRouter();
     const [customer, setCustomer] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [balanceLoading, setBalanceLoading] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [errors, setErrors] = useState([]);
     const [success, setSuccess] = useState(false);
+    const [netBalance, setNetBalance] = useState(null);
 
     const [form, setForm] = useState({
         amount: '',
@@ -57,6 +63,39 @@ export default function CustomerPaymentPage({ params }) {
             loadCustomer();
         }
     }, [customerId, t]);
+
+    useEffect(() => {
+        const computeBalance = async () => {
+            if (!customerId) {
+                setNetBalance(null);
+                return;
+            }
+            setBalanceLoading(true);
+            try {
+                const [allSales, allReturns, allPayments] = await Promise.all([
+                    getSales(),
+                    getSaleReturns(),
+                    getCustomerPaymentsByCustomerId(customerId)
+                ]);
+                const customerSales = allSales.filter(sale => sale.customerId === customerId);
+                const customerReturns = (allReturns || []).filter(ret => ret.customerId === customerId);
+                const grossSales = customerSales.reduce((sum, s) => sum + (s.grandTotal || 0), 0);
+                const totalReturns = customerReturns.reduce((sum, r) => sum + (r.grandTotal || 0), 0);
+                const totalSales = grossSales - totalReturns;
+                const paidOnInvoices = customerSales.reduce((sum, s) => sum + (s.paidAmount || 0), 0);
+                const refundedOnReturns = customerReturns.reduce((sum, r) => sum + (r.refundedAmount || 0), 0);
+                const directCollectionsTotal = (allPayments || []).reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
+                const totalPaid = (paidOnInvoices - refundedOnReturns) + directCollectionsTotal;
+                const remaining = totalSales - totalPaid;
+                setNetBalance(Math.abs(remaining) < 0.01 ? 0 : remaining);
+            } catch (e) {
+                setNetBalance(null);
+            } finally {
+                setBalanceLoading(false);
+            }
+        };
+        computeBalance();
+    }, [customerId]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -120,9 +159,13 @@ export default function CustomerPaymentPage({ params }) {
         );
     }
 
-    const balanceDisplay = customer.currentBalance === 0
-        ? { text: '0.00', color: 'text-muted-foreground', label: t('customer_info.settled') }
-        : { text: customer.currentBalance?.toLocaleString(), color: 'text-red-500 font-bold', label: t('customer_info.debt') };
+    const balanceDisplay = balanceLoading || netBalance === null
+        ? { text: '—', color: 'text-muted-foreground', label: t('loading') }
+        : (netBalance === 0
+            ? { text: '0.00 EGP', color: 'text-muted-foreground', label: tb('balance_status.settled') }
+            : netBalance > 0
+                ? { text: `${Math.abs(netBalance).toLocaleString()} EGP`, color: 'text-red-500 font-bold', label: tb('balance_status.debit') }
+                : { text: `${Math.abs(netBalance).toLocaleString()} EGP`, color: 'text-green-500 font-bold', label: tb('balance_status.credit') });
 
     // Note: Assuming standard debit behavior for Customer. Positive Balance = Debt.
 

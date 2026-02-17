@@ -4,6 +4,9 @@ import { useState, useEffect } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
 import { getCustomers } from '@/app/core/services/customer.service';
+import { getSales } from '@/app/core/services/sale.service';
+import { getSaleReturns } from '@/app/core/services/saleReturn.service';
+import { getCustomerPaymentsByCustomerId } from '@/app/core/services/customerPayment.service';
 import { validateCustomerPayment } from '@/app/core/validators/customerPayment.validator';
 import { addCustomerPayment } from '@/app/core/services/customerPayment.service';
 import { useTranslations, useLocale } from 'next-intl';
@@ -18,9 +21,11 @@ export default function GeneralCollectionPage() {
     const [selectedCustomerId, setSelectedCustomerId] = useState('');
     const [customer, setCustomer] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [balanceLoading, setBalanceLoading] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [errors, setErrors] = useState([]);
     const [success, setSuccess] = useState(false);
+    const [netBalance, setNetBalance] = useState(null);
 
     const [form, setForm] = useState({
         amount: '',
@@ -56,6 +61,39 @@ export default function GeneralCollectionPage() {
             setCustomer(null);
         }
     }, [selectedCustomerId, customers]);
+
+    useEffect(() => {
+        const computeBalance = async () => {
+            if (!customer) {
+                setNetBalance(null);
+                return;
+            }
+            setBalanceLoading(true);
+            try {
+                const [allSales, allReturns, allPayments] = await Promise.all([
+                    getSales(),
+                    getSaleReturns(),
+                    getCustomerPaymentsByCustomerId(customer.id)
+                ]);
+                const customerSales = allSales.filter(sale => sale.customerId === customer.id);
+                const customerReturns = (allReturns || []).filter(ret => ret.customerId === customer.id);
+                const grossSales = customerSales.reduce((sum, s) => sum + (s.grandTotal || 0), 0);
+                const totalReturns = customerReturns.reduce((sum, r) => sum + (r.grandTotal || 0), 0);
+                const totalSales = grossSales - totalReturns;
+                const paidOnInvoices = customerSales.reduce((sum, s) => sum + (s.paidAmount || 0), 0);
+                const refundedOnReturns = customerReturns.reduce((sum, r) => sum + (r.refundedAmount || 0), 0);
+                const directCollectionsTotal = (allPayments || []).reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
+                const totalPaid = (paidOnInvoices - refundedOnReturns) + directCollectionsTotal;
+                const remaining = totalSales - totalPaid;
+                setNetBalance(Math.abs(remaining) < 0.01 ? 0 : remaining);
+            } catch (e) {
+                setNetBalance(null);
+            } finally {
+                setBalanceLoading(false);
+            }
+        };
+        computeBalance();
+    }, [customer]);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -112,9 +150,13 @@ export default function GeneralCollectionPage() {
     }
 
     const balanceDisplay = customer
-        ? (customer.currentBalance === 0
-            ? { text: '0.00', color: 'text-gray-400', label: t('select_customer.balance_clear') }
-            : { text: customer.currentBalance?.toLocaleString(), color: 'text-red-400', label: t('select_customer.balance_debt') })
+        ? (balanceLoading || netBalance === null
+            ? { text: '—', color: 'text-gray-400', label: t('loading') }
+            : (netBalance === 0
+                ? { text: '0.00 EGP', color: 'text-gray-400', label: t('select_customer.balance_clear') }
+                : netBalance > 0
+                    ? { text: `${Math.abs(netBalance).toLocaleString()} EGP`, color: 'text-red-400', label: t('select_customer.balance_debt') }
+                    : { text: `${Math.abs(netBalance).toLocaleString()} EGP`, color: 'text-green-400', label: t('select_customer.balance_credit') }))
         : null;
 
     return (
