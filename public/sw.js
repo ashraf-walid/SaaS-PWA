@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.4.5";
+const CACHE_VERSION = "v1.4.6";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 // A minimal offline fallback page that MUST exist in /public/offline.html
@@ -22,11 +22,14 @@ const dynamicMatchers = [
   // Locations: /ar/locations/123/inventory
   { regex: /^\/([a-z]{2})\/locations\/([^/]+)(\/.*)?$/, base: 'locations' },
 
-  // Dashboard - Sales Return Detail: /ar/dashboard/sales/return/123 (Deepest first)
+  // Dashboard - Sales Return Detail: /ar/dashboard/sales/return/123 (Deepest first - must come before sales matcher)
   { regex: /^\/([a-z]{2})\/dashboard\/sales\/return\/([^/]+)(\/.*)?$/, base: 'dashboard/sales/return' },
 
   // Dashboard - Sales: /ar/dashboard/sales/123
   { regex: /^\/([a-z]{2})\/dashboard\/sales\/([^/]+)(\/.*)?$/, base: 'dashboard/sales', exclude: ['new', 'collection', 'return'] },
+
+  // Dashboard - Purchases Return Detail: /ar/dashboard/purchases/return/123 (Deepest first - must come before purchases matcher)
+  { regex: /^\/([a-z]{2})\/dashboard\/purchases\/return\/([^/]+)(\/.*)?$/, base: 'dashboard/purchases/return' },
 
   // Dashboard - Purchases: /ar/dashboard/purchases/123
   { regex: /^\/([a-z]{2})\/dashboard\/purchases\/([^/]+)(\/.*)?$/, base: 'dashboard/purchases', exclude: ['new', 'payment', 'return'] },
@@ -224,9 +227,9 @@ self.addEventListener("message", (event) => {
             }
           })
         );
-        
+
         console.log(`✅ Cache Complete. Pages: ${successCount}, Failed: ${failedCount}, Deep Assets: ${deepCacheCount}`);
-        
+
         // Send completion message back to client
         const clients = await self.clients.matchAll();
         for (const client of clients) {
