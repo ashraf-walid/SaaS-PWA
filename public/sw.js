@@ -2,6 +2,7 @@
 // every time you deploy a new version of the app.
 
 const CACHE_VERSION = "v1.4.6";
+const CACHE_VERSION = "v1.4.6";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 // A minimal offline fallback page that MUST exist in /public/offline.html
@@ -110,11 +111,21 @@ self.addEventListener("fetch", (event) => {
 
           return networkResponse;
         } catch (error) {
-          // Fallback to exact cached page
-          const cachedResponse = await caches.match(event.request);
+          // Fallback 1: Try exact match (including query params)
+          let cachedResponse = await caches.match(event.request);
           if (cachedResponse) return cachedResponse;
 
-          // Check for Dynamic Route Shells
+          // Fallback 2: Try matching without query parameters
+          // This is crucial for pages like /dashboard/sales/return?saleId=123
+          // which are cached as /dashboard/sales/return
+          const urlWithoutQuery = `${url.origin}${url.pathname}`;
+          cachedResponse = await caches.match(urlWithoutQuery);
+          if (cachedResponse) {
+            console.log(`⚡ Serving cached page (ignoring query params): ${url.pathname}`);
+            return cachedResponse;
+          }
+
+          // Fallback 3: Check for Dynamic Route Shells
           const pathname = url.pathname;
           for (const matcher of dynamicMatchers) {
             const match = pathname.match(matcher.regex);
