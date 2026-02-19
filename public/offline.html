@@ -313,6 +313,12 @@
       }
     }
 
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
     /* Responsive */
     @media (max-width: 640px) {
       .header {
@@ -461,39 +467,53 @@
       var statusText = document.getElementById('statusText');
 
       function setStatus(online) {
+        if (!statusText) return;
         statusText.textContent = online ? translations[currentLocale].statusOnline : translations[currentLocale].statusOffline;
-      }
-
-      function hasConnectivity() {
-        if (!navigator.onLine) return Promise.resolve(false);
-        var controller = new AbortController();
-        var t = setTimeout(function () { controller.abort(); }, 4000);
-        return fetch('/manifest.json', { method: 'HEAD', cache: 'no-store', signal: controller.signal })
-          .then(function (res) { clearTimeout(t); return res && res.ok; })
-          .catch(function () { clearTimeout(t); return false; });
+        var dot = document.querySelector('.dot');
+        if (dot) {
+          dot.style.background = online ? 'hsl(142 70% 45%)' : 'hsl(var(--destructive))';
+          dot.style.boxShadow = online ? '0 0 0 0.375rem hsl(142 70% 45% / 0.15)' : '0 0 0 0.375rem hsl(var(--destructive) / 0.15)';
+        }
       }
 
       function tryReload() {
-        hasConnectivity().then(function (ok) {
-          if (ok) {
-            setStatus(true);
-            location.reload();
-          } else {
+        if (retryBtn) retryBtn.disabled = true;
+        
+        // التحقق من الاتصال بإضافة طابع زمني لمنع الكاش
+        fetch('/manifest.json?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
+          .then(function (res) {
+            if (res.ok) {
+              setStatus(true);
+              setTimeout(function() {
+                window.location.replace(window.location.href);
+              }, 500);
+            } else {
+              throw new Error();
+            }
+          })
+          .catch(function () {
             setStatus(false);
+            if (retryBtn) retryBtn.disabled = false;
             var main = document.querySelector('.container');
-            if (!main) return;
-            main.style.transition = 'transform .15s ease';
-            main.style.transform = 'translateX(-8px)';
-            setTimeout(function () { main.style.transform = 'translateX(0)'; }, 150);
-          }
-        });
+            if (main) {
+              main.style.animation = 'none';
+              setTimeout(function() {
+                main.style.animation = 'shake 0.4s ease';
+              }, 10);
+            }
+          });
       }
 
       retryBtn && retryBtn.addEventListener('click', tryReload);
 
       if (backBtn) {
         backBtn.addEventListener('click', function () {
-          window.history.back();
+          // إذا كان هناك تاريخ للرجوع، ارجع للخلف، وإلا اذهب للرئيسية
+          if (window.history.length > 1) {
+            window.history.back();
+          } else {
+            window.location.href = currentLocale === 'ar' ? '/ar' : '/en';
+          }
         });
       }
       window.addEventListener('online', function () { setStatus(true); });
