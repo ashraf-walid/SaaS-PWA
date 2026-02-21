@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.4.7";
+const CACHE_VERSION = "v1.4.8";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 // A minimal offline fallback page that MUST exist in /public/offline.html
@@ -39,6 +39,29 @@ const dynamicMatchers = [
 
   // Dashboard - Suppliers Payment: /ar/dashboard/suppliers/123/payment
   { regex: /^\/([a-z]{2})\/dashboard\/suppliers\/([^/]+)(\/.*)?$/, base: 'dashboard/suppliers' },
+];
+
+/**
+ * Static pages that should be served from cache even when navigated to with
+ * query strings or slight path variations (e.g. /dashboard/sales/return?saleId=X).
+ * The key is the canonical cached path (without locale) and the regex matches any
+ * URL that should resolve to it.
+ */
+const staticPageFallbacks = [
+  // Sales return form page — may be reached as /dashboard/sales/return?saleId=xxx
+  { regex: /^\/([a-z]{2})\/dashboard\/sales\/return$/, path: '/dashboard/sales/return' },
+
+  // Purchases return form page — may be reached as /dashboard/purchases/return?purchaseId=xxx
+  { regex: /^\/([a-z]{2})\/dashboard\/purchases\/return$/, path: '/dashboard/purchases/return' },
+
+  // Sales collection page
+  { regex: /^\/([a-z]{2})\/dashboard\/sales\/collection$/, path: '/dashboard/sales/collection' },
+
+  // Sales new invoice page
+  { regex: /^\/([a-z]{2})\/dashboard\/sales\/new$/, path: '/dashboard/sales/new' },
+
+  // Purchases new invoice page
+  { regex: /^\/([a-z]{2})\/dashboard\/purchases\/new$/, path: '/dashboard/purchases/new' },
 ];
 
 /**
@@ -140,6 +163,22 @@ self.addEventListener("fetch", (event) => {
               if (shellResponse) {
                 console.log(`⚡ Serving Offline Shell: ${shellUrl} for ${pathname}`);
                 return shellResponse;
+              }
+            }
+          }
+
+          // Fallback 4: Check for known static pages via staticPageFallbacks
+          // This handles cases like /ar/dashboard/sales/return (no trailing segment)
+          // which may have been excluded from dynamic matchers but is still cached.
+          for (const fallback of staticPageFallbacks) {
+            const fallbackMatch = pathname.match(fallback.regex);
+            if (fallbackMatch) {
+              const locale = fallbackMatch[1];
+              const staticUrl = `/${locale}${fallback.path}`;
+              const staticResponse = await caches.match(staticUrl);
+              if (staticResponse) {
+                console.log(`⚡ Serving cached static page: ${staticUrl} for ${pathname}`);
+                return staticResponse;
               }
             }
           }

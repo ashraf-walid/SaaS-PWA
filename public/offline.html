@@ -457,7 +457,7 @@
         document.getElementById('footerText').textContent = t.footer;
 
         // Update home button link to include locale
-        document.getElementById('homeBtn').href = locale === 'ar' ? '/ar' : '/en';
+        document.getElementById('homeBtn').href = locale === 'ar' ? '/ar/dashboard' : '/en/dashboard';
       }
 
       applyTranslations(currentLocale);
@@ -479,7 +479,7 @@
       function tryReload() {
         if (retryBtn) retryBtn.disabled = true;
         
-        // التحقق من الاتصال بإضافة طابع زمني لمنع الكاش
+        // Verify the connection by adding a timestamp to prevent caching.
         fetch('/manifest.json?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
           .then(function (res) {
             if (res.ok) {
@@ -508,11 +508,11 @@
 
       if (backBtn) {
         backBtn.addEventListener('click', function () {
-          // إذا كان هناك تاريخ للرجوع، ارجع للخلف، وإلا اذهب للرئيسية
+          // If there is a history to go back to, go back, otherwise go to the main page
           if (window.history.length > 1) {
             window.history.back();
           } else {
-            window.location.href = currentLocale === 'ar' ? '/ar' : '/en';
+            window.location.href = currentLocale === 'ar' ? '/ar/dashboard' : '/en/dashboard';
           }
         });
       }

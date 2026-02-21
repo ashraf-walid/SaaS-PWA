@@ -77,6 +77,7 @@ export default function InitializationPage() {
             if (config.status === "ACTIVE" || config.status === "EXPIRED") {
               // Trigger Pre-caching with UI feedback
               setPreloading(true);
+              sessionStorage.setItem('precached_session', 'true'); // Set flag BEFORE to prevent double-trigger in DashboardLayout
               const { triggerPrecaching } = await import("@/app/utils/precache");
               await triggerPrecaching(router, locale);
               setCachingComplete(true);
@@ -191,9 +192,9 @@ export default function InitializationPage() {
 
           // Precache and Feedback
           setPreloading(true);
+          sessionStorage.setItem('precached_session', 'true'); // Set flag BEFORE to prevent double-trigger in DashboardLayout
           const { triggerPrecaching } = await import("@/app/utils/precache");
           await triggerPrecaching(router, locale);
-          sessionStorage.setItem('precached_session', 'true'); // Prevent double-trigger in DashboardLayout
           setCachingComplete(true);
           return;
         }
@@ -215,9 +216,9 @@ export default function InitializationPage() {
 
         // Redirect
         router.replace("/waiting-approval");
+        sessionStorage.setItem('precached_session', 'true'); // Set flag BEFORE to prevent double-trigger in DashboardLayout
         const { triggerPrecaching } = await import("@/app/utils/precache");
         await triggerPrecaching(router, locale);
-        sessionStorage.setItem('precached_session', 'true');
         setCachingComplete(true);
       } catch (err) {
         console.error("Submission Error:", err);
