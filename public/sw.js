@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.4.8";
+const CACHE_VERSION = "v1.4.9";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 // A minimal offline fallback page that MUST exist in /public/offline.html
@@ -125,9 +125,17 @@ self.addEventListener("fetch", (event) => {
           const networkResponse = await fetch(event.request);
           const cache = await caches.open(CACHE_NAME);
 
-          // Optimization: Only cache if NOT a dynamic route to avoid bloat
-          const isDynamic = dynamicMatchers.some(matcher => matcher.regex.test(url.pathname));
-          if (!isDynamic) {
+          // Cache policy:
+          // - Cache static navigations
+          // - Allow-list caching for specific dynamic templates (returns) so they work offline with IndexedDB data
+          const dynamicMatch = dynamicMatchers.find(matcher => matcher.regex.test(url.pathname));
+          const dynamicCacheAllowedBases = new Set([
+            'dashboard/purchases/return',
+            'dashboard/sales/return',
+          ]);
+          const shouldCacheNavigation =
+            !dynamicMatch || dynamicCacheAllowedBases.has(dynamicMatch.base);
+          if (shouldCacheNavigation) {
             cache.put(event.request, networkResponse.clone());
           }
 
