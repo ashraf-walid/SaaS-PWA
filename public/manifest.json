@@ -1,12 +1,12 @@
 {
   "id": "/",
-  "name": "ERP SaaS PWA",
-  "short_name": "ERP",
-  "description": "This is ERP SaaS PWA application",
-  "start_url": "/",
+  "name": "نظام إدارة متكامل لتخطيط موارد المؤسسات",
+  "short_name": "ERP Sahl",
+  "description": "نظام إدارة متكامل لتخطيط موارد المؤسسات",
+  "start_url": "/ar/dashboard",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#000000",
+  "background_color": "#09090b",
+  "theme_color": "#8b5cf6",
   "scope": "/",
   "orientation": "any",
   "icons": [
