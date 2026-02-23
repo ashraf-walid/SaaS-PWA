@@ -286,7 +286,7 @@ export default function PurchaseReturn() {
             const result = await addPurchaseReturn(returnData);
 
             if (result.success) {
-                router.push('/dashboard/purchases');
+                router.push(`/dashboard/purchases/return/${result.data.id}`);
             } else {
                 setErrors(result.errors || [t('errors.process_error')]);
                 setIsSubmitting(false);

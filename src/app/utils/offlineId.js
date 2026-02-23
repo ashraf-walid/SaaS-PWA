@@ -34,6 +34,8 @@ export const ID_PATTERNS = {
     items: /\/items\/([^/]+)/,
     suppliers: /\/suppliers\/([^/]+)/,
     locations: /\/locations\/([^/]+)/,
+    saleReturns: /\/sales\/return\/([^/]+)/,
+    purchaseReturns: /\/purchases\/return\/([^/]+)/,
     sales: /\/sales\/([^/]+)/,
     purchases: /\/purchases\/([^/]+)/,
 };

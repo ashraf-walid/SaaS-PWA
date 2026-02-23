@@ -15,7 +15,7 @@ export default function SaleReturnDetailsPage({ params }) {
     const locale = useLocale();
     const isRTL = locale === 'ar';
     const paramsValues = use(params);
-    const id = getRealIdFromUrl(paramsValues, ID_PATTERNS.sales);
+    const id = getRealIdFromUrl(paramsValues, ID_PATTERNS.saleReturns);
     const router = useRouter();
     const [returnData, setReturnData] = useState(null);
     const [originalSale, setOriginalSale] = useState(null);

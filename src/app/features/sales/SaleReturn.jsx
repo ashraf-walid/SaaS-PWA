@@ -286,7 +286,7 @@ export default function SaleReturn() {
       const result = await addSaleReturn(returnData);
 
       if (result.success) {
-        router.push('/dashboard/sales');
+        router.push(`/dashboard/sales/return/${result.data.id}`);
       } else {
         setErrors(result.errors || [t('errors.process_error')]);
         setIsSubmitting(false);
