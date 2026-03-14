@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, use } from 'react';
-import { updateItem, getItemById, getItems } from '@/app/core/services/item.service';
+import { updateItem, getItemById, getItems, getItemUsageStatus } from '@/app/core/services/item.service';
 import { getCategories, getOrCreateCategoryByName } from '@/app/core/services/category.service';
 import { getLocations } from '@/app/core/services/location.service';
 import { useRouter } from '@/i18n/navigation';
@@ -26,6 +26,12 @@ export default function EditItemPage({ params }) {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [errors, setErrors] = useState([]);
+    const [usageStatus, setUsageStatus] = useState({
+        isUsedInInvoices: false,
+        isUsedInInventory: false,
+        isLinkedToAccounting: false,
+        isUsedAtAll: false
+    });
 
     useEffect(() => {
         const loadData = async () => {
@@ -34,10 +40,11 @@ export default function EditItemPage({ params }) {
             }
             setLoading(true);
             try {
-                const [targetItem, allCats, allLocs] = await Promise.all([
+                const [targetItem, allCats, allLocs, status] = await Promise.all([
                     getItemById(itemId),
                     getCategories(),
-                    getLocations()
+                    getLocations(),
+                    getItemUsageStatus(itemId)
                 ]);
 
                 if (!targetItem) {
@@ -45,6 +52,7 @@ export default function EditItemPage({ params }) {
                     return;
                 }
 
+                setUsageStatus(status);
                 setExistingCategories(allCats);
                 setLocations(allLocs);
 
@@ -252,6 +260,26 @@ export default function EditItemPage({ params }) {
                     </div>
                 )}
 
+                {/* Usage Badge/Notice */}
+                {usageStatus.isUsedAtAll && (
+                    <div className="bg-amber-500/10 border border-amber-500/20 rounded-xl p-4 flex items-start gap-4 animate-slide-up">
+                        <Icons.AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                        <div className="space-y-1">
+                            <p className="text-sm font-bold text-amber-500">{t('usage_notice.title')}</p>
+                            <p className="text-sm text-amber-400/90 leading-relaxed">
+                                {usageStatus.isLinkedToAccounting 
+                                    ? t('usage_notice.linked_accounting')
+                                    : usageStatus.isUsedInInventory
+                                    ? t('usage_notice.used_inventory')
+                                    : t('usage_notice.used_invoice')}
+                            </p>
+                            <p className="text-xs text-muted-foreground italic">
+                                {t('usage_notice.info')}
+                            </p>
+                        </div>
+                    </div>
+                )}
+
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Main Info Section */}
                     <div className="glass-panel p-6 rounded-2xl space-y-6">
@@ -280,7 +308,7 @@ export default function EditItemPage({ params }) {
                                     onChange={handleChange}
                                     placeholder={t('form.sku_placeholder')}
                                     className="input-field font-mono"
-                                    required
+                                    disabled={usageStatus.isUsedInInvoices || usageStatus.isUsedInInventory || usageStatus.isLinkedToAccounting}
                                 />
                             </div>
 
@@ -312,6 +340,7 @@ export default function EditItemPage({ params }) {
                                     onChange={handleChange}
                                     className="input-field appearance-none"
                                     required
+                                    disabled={usageStatus.isUsedInInvoices || usageStatus.isUsedInInventory || usageStatus.isLinkedToAccounting}
                                 >
                                     <option value="pcs" className="bg-background dark:bg-gray-900">{t('form.unit_pcs')}</option>
                                     <option value="kg" className="bg-background dark:bg-gray-900">{t('form.unit_kg')}</option>
@@ -356,6 +385,7 @@ export default function EditItemPage({ params }) {
                                         min="0"
                                         step="0.5"
                                         className="input-field font-mono"
+                                        disabled={usageStatus.isUsedInInvoices || usageStatus.isUsedInInventory || usageStatus.isLinkedToAccounting}
                                     />
                                 </div>
                                 <div className="space-y-2">
@@ -368,6 +398,7 @@ export default function EditItemPage({ params }) {
                                         min="0"
                                         step="0.5"
                                         className="input-field font-mono"
+                                        disabled={usageStatus.isLinkedToAccounting}
                                     />
                                 </div>
                             </div>
@@ -387,6 +418,7 @@ export default function EditItemPage({ params }) {
                                         onChange={(e) => setSelectedLocationId(e.target.value)}
                                         className="input-field appearance-none"
                                         required
+                                        disabled={usageStatus.isUsedInInvoices || usageStatus.isUsedInInventory || usageStatus.isLinkedToAccounting}
                                     >
                                         {locations.map(loc => (
                                             <option key={loc.id} value={loc.id} className="bg-background dark:bg-gray-900">{loc.name}</option>
@@ -404,6 +436,7 @@ export default function EditItemPage({ params }) {
                                             onChange={handleChange}
                                             min="0"
                                             className="input-field font-mono"
+                                            disabled={usageStatus.isUsedAtAll}
                                         />
                                     </div>
                                     <div className="space-y-2">

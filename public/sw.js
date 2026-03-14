@@ -11,34 +11,66 @@ const OFFLINE_URL = "/offline.html";
 // Defined outside to reuse in both success (to avoid bloat) and failure (to serve shell)
 const dynamicMatchers = [
   // Customers: /ar/customers/123 or /ar/customers/123/edit
-  { regex: /^\/([a-z]{2})\/customers\/([^/]+)(\/.*)?$/, base: 'customers', exclude: ['add'] },
+  {
+    regex: /^\/([a-z]{2})\/customers\/([^/]+)(\/.*)?$/,
+    base: "customers",
+    exclude: ["add"],
+  },
 
   // Items: /ar/items/123 or /ar/items/123/edit
-  { regex: /^\/([a-z]{2})\/items\/([^/]+)(\/.*)?$/, base: 'items', exclude: ['add', 'import'] },
+  {
+    regex: /^\/([a-z]{2})\/items\/([^/]+)(\/.*)?$/,
+    base: "items",
+    exclude: ["add", "import"],
+  },
 
   // Suppliers: /ar/suppliers/123 or /ar/suppliers/123/edit
-  { regex: /^\/([a-z]{2})\/suppliers\/([^/]+)(\/.*)?$/, base: 'suppliers', exclude: ['add'] },
+  {
+    regex: /^\/([a-z]{2})\/suppliers\/([^/]+)(\/.*)?$/,
+    base: "suppliers",
+    exclude: ["add"],
+  },
 
   // Locations: /ar/locations/123/inventory
-  { regex: /^\/([a-z]{2})\/locations\/([^/]+)(\/.*)?$/, base: 'locations' },
+  { regex: /^\/([a-z]{2})\/locations\/([^/]+)(\/.*)?$/, base: "locations" },
 
   // Dashboard - Sales Return Detail: /ar/dashboard/sales/return/123 (Deepest first - must come before sales matcher)
-  { regex: /^\/([a-z]{2})\/dashboard\/sales\/return\/([^/]+)(\/.*)?$/, base: 'dashboard/sales/return' },
+  {
+    regex: /^\/([a-z]{2})\/dashboard\/sales\/return\/([^/]+)(\/.*)?$/,
+    base: "dashboard/sales/return",
+  },
 
   // Dashboard - Sales: /ar/dashboard/sales/123
-  { regex: /^\/([a-z]{2})\/dashboard\/sales\/([^/]+)(\/.*)?$/, base: 'dashboard/sales', exclude: ['new', 'collection', 'return'] },
+  {
+    regex: /^\/([a-z]{2})\/dashboard\/sales\/([^/]+)(\/.*)?$/,
+    base: "dashboard/sales",
+    exclude: ["new", "collection", "return"],
+  },
 
   // Dashboard - Purchases Return Detail: /ar/dashboard/purchases/return/123 (Deepest first - must come before purchases matcher)
-  { regex: /^\/([a-z]{2})\/dashboard\/purchases\/return\/([^/]+)(\/.*)?$/, base: 'dashboard/purchases/return' },
+  {
+    regex: /^\/([a-z]{2})\/dashboard\/purchases\/return\/([^/]+)(\/.*)?$/,
+    base: "dashboard/purchases/return",
+  },
 
   // Dashboard - Purchases: /ar/dashboard/purchases/123
-  { regex: /^\/([a-z]{2})\/dashboard\/purchases\/([^/]+)(\/.*)?$/, base: 'dashboard/purchases', exclude: ['new', 'payment', 'return'] },
+  {
+    regex: /^\/([a-z]{2})\/dashboard\/purchases\/([^/]+)(\/.*)?$/,
+    base: "dashboard/purchases",
+    exclude: ["new", "payment", "return"],
+  },
 
   // Dashboard - Customers Payment: /ar/dashboard/customers/123/payment
-  { regex: /^\/([a-z]{2})\/dashboard\/customers\/([^/]+)(\/.*)?$/, base: 'dashboard/customers' },
+  {
+    regex: /^\/([a-z]{2})\/dashboard\/customers\/([^/]+)(\/.*)?$/,
+    base: "dashboard/customers",
+  },
 
   // Dashboard - Suppliers Payment: /ar/dashboard/suppliers/123/payment
-  { regex: /^\/([a-z]{2})\/dashboard\/suppliers\/([^/]+)(\/.*)?$/, base: 'dashboard/suppliers' },
+  {
+    regex: /^\/([a-z]{2})\/dashboard\/suppliers\/([^/]+)(\/.*)?$/,
+    base: "dashboard/suppliers",
+  },
 ];
 
 /**
@@ -49,19 +81,34 @@ const dynamicMatchers = [
  */
 const staticPageFallbacks = [
   // Sales return form page — may be reached as /dashboard/sales/return?saleId=xxx
-  { regex: /^\/([a-z]{2})\/dashboard\/sales\/return$/, path: '/dashboard/sales/return' },
+  {
+    regex: /^\/([a-z]{2})\/dashboard\/sales\/return$/,
+    path: "/dashboard/sales/return",
+  },
 
   // Purchases return form page — may be reached as /dashboard/purchases/return?purchaseId=xxx
-  { regex: /^\/([a-z]{2})\/dashboard\/purchases\/return$/, path: '/dashboard/purchases/return' },
+  {
+    regex: /^\/([a-z]{2})\/dashboard\/purchases\/return$/,
+    path: "/dashboard/purchases/return",
+  },
 
   // Sales collection page
-  { regex: /^\/([a-z]{2})\/dashboard\/sales\/collection$/, path: '/dashboard/sales/collection' },
+  {
+    regex: /^\/([a-z]{2})\/dashboard\/sales\/collection$/,
+    path: "/dashboard/sales/collection",
+  },
 
   // Sales new invoice page
-  { regex: /^\/([a-z]{2})\/dashboard\/sales\/new$/, path: '/dashboard/sales/new' },
+  {
+    regex: /^\/([a-z]{2})\/dashboard\/sales\/new$/,
+    path: "/dashboard/sales/new",
+  },
 
   // Purchases new invoice page
-  { regex: /^\/([a-z]{2})\/dashboard\/purchases\/new$/, path: '/dashboard/purchases/new' },
+  {
+    regex: /^\/([a-z]{2})\/dashboard\/purchases\/new$/,
+    path: "/dashboard/purchases/new",
+  },
 ];
 
 /**
@@ -108,6 +155,16 @@ self.addEventListener("activate", (event) => {
  * FETCH
  */
 self.addEventListener("fetch", (event) => {
+  // Disable all caching in development mode
+  if (
+    typeof self !== "undefined" &&
+    self.location &&
+    self.location.hostname === "localhost"
+  ) {
+    // In development, let all requests go to network only
+    return;
+  }
+
   if (event.request.method !== "GET") return;
 
   const url = new URL(event.request.url);
@@ -118,7 +175,10 @@ self.addEventListener("fetch", (event) => {
   }
 
   // 2) HTML Navigation -> Network First, Fallback to Cache, then Shell/Offline
-  if (event.request.mode === "navigate" || event.request.headers.get("accept")?.includes("text/html")) {
+  if (
+    event.request.mode === "navigate" ||
+    event.request.headers.get("accept")?.includes("text/html")
+  ) {
     event.respondWith(
       (async () => {
         try {
@@ -128,10 +188,12 @@ self.addEventListener("fetch", (event) => {
           // Cache policy:
           // - Cache static navigations
           // - Allow-list caching for specific dynamic templates (returns) so they work offline with IndexedDB data
-          const dynamicMatch = dynamicMatchers.find(matcher => matcher.regex.test(url.pathname));
+          const dynamicMatch = dynamicMatchers.find((matcher) =>
+            matcher.regex.test(url.pathname)
+          );
           const dynamicCacheAllowedBases = new Set([
-            'dashboard/purchases/return',
-            'dashboard/sales/return',
+            "dashboard/purchases/return",
+            "dashboard/sales/return",
           ]);
           const shouldCacheNavigation =
             !dynamicMatch || dynamicCacheAllowedBases.has(dynamicMatch.base);
@@ -151,7 +213,9 @@ self.addEventListener("fetch", (event) => {
           const urlWithoutQuery = `${url.origin}${url.pathname}`;
           cachedResponse = await caches.match(urlWithoutQuery);
           if (cachedResponse) {
-            console.log(`⚡ Serving cached page (ignoring query params): ${url.pathname}`);
+            console.log(
+              `⚡ Serving cached page (ignoring query params): ${url.pathname}`
+            );
             return cachedResponse;
           }
 
@@ -162,14 +226,17 @@ self.addEventListener("fetch", (event) => {
             if (match) {
               const locale = match[1];
               const segment = match[2];
-              const suffix = match[3] || '';
+              const suffix = match[3] || "";
 
-              if (matcher.exclude && matcher.exclude.includes(segment)) continue;
+              if (matcher.exclude && matcher.exclude.includes(segment))
+                continue;
 
               const shellUrl = `/${locale}/${matcher.base}/OFFLINE_CACHE${suffix}`;
               const shellResponse = await caches.match(shellUrl);
               if (shellResponse) {
-                console.log(`⚡ Serving Offline Shell: ${shellUrl} for ${pathname}`);
+                console.log(
+                  `⚡ Serving Offline Shell: ${shellUrl} for ${pathname}`
+                );
                 return shellResponse;
               }
             }
@@ -185,7 +252,9 @@ self.addEventListener("fetch", (event) => {
               const staticUrl = `/${locale}${fallback.path}`;
               const staticResponse = await caches.match(staticUrl);
               if (staticResponse) {
-                console.log(`⚡ Serving cached static page: ${staticUrl} for ${pathname}`);
+                console.log(
+                  `⚡ Serving cached static page: ${staticUrl} for ${pathname}`
+                );
                 return staticResponse;
               }
             }
@@ -195,7 +264,10 @@ self.addEventListener("fetch", (event) => {
           const offlineResponse = await caches.match(OFFLINE_URL);
           if (offlineResponse) return offlineResponse;
 
-          return new Response("Offline", { status: 503, statusText: "Offline" });
+          return new Response("Offline", {
+            status: 503,
+            statusText: "Offline",
+          });
         }
       })()
     );
@@ -216,10 +288,15 @@ self.addEventListener("fetch", (event) => {
         }
         return networkResponse;
       } catch (error) {
-        console.warn(`🌐 SW: Static asset fetch failed (Offline): ${url.pathname}`);
+        console.warn(
+          `🌐 SW: Static asset fetch failed (Offline): ${url.pathname}`
+        );
         // Return a generic error response for static assets instead of throwing.
         // This is safer for browser internals and service worker updates.
-        return new Response("Asset not available offline", { status: 404, statusText: "Offline" });
+        return new Response("Asset not available offline", {
+          status: 404,
+          statusText: "Offline",
+        });
       }
     })()
   );
@@ -246,18 +323,24 @@ self.addEventListener("message", (event) => {
                 await cache.put(url, response.clone());
                 successCount++;
 
-                const contentType = response.headers.get('content-type') || '';
-                if (contentType.includes('text/html')) {
+                const contentType = response.headers.get("content-type") || "";
+                if (contentType.includes("text/html")) {
                   const html = await response.text();
-                  const scriptRegex = /src="(\/(_?next)\/static\/chunks\/[^"]+\.js)"/g;
-                  const cssRegex = /href="(\/(_?next)\/static\/css\/[^"]+\.css)"/g;
-                  const linkRegex = /href="(\/(_?next)\/static\/chunks\/[^"]+\.js)"/g;
+                  const scriptRegex =
+                    /src="(\/(_?next)\/static\/chunks\/[^"]+\.js)"/g;
+                  const cssRegex =
+                    /href="(\/(_?next)\/static\/css\/[^"]+\.css)"/g;
+                  const linkRegex =
+                    /href="(\/(_?next)\/static\/chunks\/[^"]+\.js)"/g;
                   const assets = new Set();
                   let match;
 
-                  while ((match = scriptRegex.exec(html)) !== null) assets.add(match[1]);
-                  while ((match = cssRegex.exec(html)) !== null) assets.add(match[1]);
-                  while ((match = linkRegex.exec(html)) !== null) assets.add(match[1]);
+                  while ((match = scriptRegex.exec(html)) !== null)
+                    assets.add(match[1]);
+                  while ((match = cssRegex.exec(html)) !== null)
+                    assets.add(match[1]);
+                  while ((match = linkRegex.exec(html)) !== null)
+                    assets.add(match[1]);
 
                   for (const assetUrl of assets) {
                     const isCached = await cache.match(assetUrl);
@@ -269,7 +352,10 @@ self.addEventListener("message", (event) => {
                           deepCacheCount++;
                         }
                       } catch (assetErr) {
-                        console.warn(`⚠️ Failed to cache asset ${assetUrl}:`, assetErr.message);
+                        console.warn(
+                          `⚠️ Failed to cache asset ${assetUrl}:`,
+                          assetErr.message
+                        );
                       }
                     }
                   }
@@ -285,18 +371,20 @@ self.addEventListener("message", (event) => {
           })
         );
 
-        console.log(`✅ Cache Complete. Pages: ${successCount}, Failed: ${failedCount}, Deep Assets: ${deepCacheCount}`);
+        console.log(
+          `✅ Cache Complete. Pages: ${successCount}, Failed: ${failedCount}, Deep Assets: ${deepCacheCount}`
+        );
 
         // Send completion message back to client
         const clients = await self.clients.matchAll();
         for (const client of clients) {
           client.postMessage({
-            type: 'CACHE_COMPLETE',
+            type: "CACHE_COMPLETE",
             result: {
               cached: successCount,
               failed: failedCount,
-              deepAssets: deepCacheCount
-            }
+              deepAssets: deepCacheCount,
+            },
           });
         }
       })()

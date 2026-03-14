@@ -318,6 +318,7 @@ export default function AddItem() {
                 value={formData.locationId}
                 onChange={handleChange}
                 className="w-full bg-background dark:bg-gray-900 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground dark:text-white focus:border-primary outline-none transition-all"
+                required
               >
                 {locations.map(loc => (
                   <option key={loc.id} value={loc.id} className="bg-background dark:bg-gray-900">{loc.name}</option>

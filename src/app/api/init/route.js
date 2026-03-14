@@ -49,7 +49,7 @@ export async function POST(req) {
             const license = await License.findOne({
                 boundDeviceId: existingSub.deviceId,
                 status: 'active'
-            });
+            }).sort({ createdAt: -1 });
 
             const { restorePassword } = businessData;
             // Restoration Logic

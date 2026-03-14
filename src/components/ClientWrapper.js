@@ -11,8 +11,10 @@ export default function ClientWrapper({ children }) {
   useEffect(() => {
     // Don't register service worker in development
     if (process.env.NODE_ENV === "development") {
-      // console.log("🚧 Service Worker skipped in development mode");
-      // return; // Force enable for testing if needed, but standard is to skip
+      console.log(
+        "🚧 Service Worker disabled in development mode - No caching"
+      );
+      return; // Completely skip service worker in development
     }
 
     if ("serviceWorker" in navigator) {
@@ -24,8 +26,11 @@ export default function ClientWrapper({ children }) {
           console.log("✅ Service Worker Registered");
 
           // Check for updates periodically (catch errors if offline)
-          registration.update().catch(() => {}); 
-          setInterval(() => registration.update().catch(() => {}), 60 * 60 * 1000); // Check every hour
+          registration.update().catch(() => {});
+          setInterval(
+            () => registration.update().catch(() => {}),
+            60 * 60 * 1000
+          ); // Check every hour
         })
         .catch((error) => {
           console.warn("❌ Service Worker registration failed:", error);
@@ -49,7 +54,8 @@ export default function ClientWrapper({ children }) {
       };
 
       navigator.serviceWorker.addEventListener("message", handleMessage);
-      return () => navigator.serviceWorker.removeEventListener("message", handleMessage);
+      return () =>
+        navigator.serviceWorker.removeEventListener("message", handleMessage);
     }
   }, []);
 

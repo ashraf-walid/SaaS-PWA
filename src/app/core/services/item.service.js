@@ -483,3 +483,30 @@ export async function deleteItem(itemId) {
     return { success: false, errors: ["حدث خطأ أثناء حذف الصنف"] };
   }
 }
+
+export async function getItemUsageStatus(itemId) {
+  try {
+    const db = await initDB();
+    const movements = await db.getAllFromIndex('stock_movements', 'itemId', itemId);
+    
+    // 'INITIAL' is the movement created when the item is first added
+    const realMovements = movements.filter(m => m.type !== 'INITIAL');
+    
+    const isUsedInInvoices = movements.some(m => ['SALE', 'PURCHASE', 'SALE_RETURN', 'PURCHASE_RETURN'].includes(m.type));
+    const isUsedInInventory = realMovements.length > 0;
+    
+    // In this system, Invoice use implies Accounting use as well
+    // Check treasury for any direct links? (Usually linked through sales/purchases)
+    const isLinkedToAccounting = isUsedInInvoices; 
+
+    return {
+      isUsedInInvoices,
+      isUsedInInventory,
+      isLinkedToAccounting,
+      isUsedAtAll: movements.length > 0 && (movements.length > 1 || (movements[0] && movements[0].type !== 'INITIAL'))
+    };
+  } catch (error) {
+    console.error("Usage Check Error:", error);
+    return { isUsedInInvoices: false, isUsedInInventory: false, isLinkedToAccounting: false, isUsedAtAll: false };
+  }
+}

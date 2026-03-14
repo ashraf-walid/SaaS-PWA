@@ -1172,6 +1172,13 @@
   "EditItem": {
     "title": "Edit Item",
     "subtitle": "Update product information in inventory",
+    "usage_notice": {
+      "title": "Notice: Edit Restrictions",
+      "used_invoice": "This item has been used in previous invoices. Some core fields are locked to maintain financial integrity.",
+      "used_inventory": "This item has stock movements. Most fields are locked to maintain balance accuracy and audit logs.",
+      "linked_accounting": "This item is linked to full accounting and financial records. Only identification and description can be edited.",
+      "info": "Any change in quantities or cost must be done through new inventory movements (adjustments) rather than editing old records."
+    },
     "loading": "Loading item data...",
     "delete_confirm": "Are you sure you want to delete this item? This action cannot be undone.",
     "delete_title": "Delete Item",
