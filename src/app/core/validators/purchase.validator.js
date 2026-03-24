@@ -9,7 +9,7 @@ export async function validatePurchase(purchase) {
     // 1. Supplier Exists
     if (!purchase.supplierId) {
         errors.push("يجب اختيار مورد (Supplier is required)");
-    } else {
+    } else if (purchase.supplierId !== "CASH") {
         const supplier = await getSupplierById(purchase.supplierId);
         if (!supplier) {
             errors.push("المورد المختار غير موجود (Supplier not found)");

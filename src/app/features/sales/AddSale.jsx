@@ -12,6 +12,7 @@ import { getItems } from "@/app/core/services/item.service";
 import { getLocations, getDefaultLocationId } from "@/app/core/services/location.service";
 import { getStock } from "@/app/core/services/stock.service";
 import ItemSearchSelect from '@/app/components/ItemSearchSelect';
+import QuickAddItemModal from '@/app/components/QuickAddItemModal';
 import { useTranslations, useLocale } from 'next-intl';
 
 export default function AddSale() {
@@ -30,6 +31,8 @@ export default function AddSale() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState([]);
+  const [isAddItemModalOpen, setIsAddItemModalOpen] = useState(false);
+  const [activeRowIndex, setActiveRowIndex] = useState(null);
 
   const [formData, setFormData] = useState({
     customerId: 'CASH',
@@ -332,6 +335,36 @@ export default function AddSale() {
         </div>
       )}
 
+      {/* Quick Add Item Modal */}
+      <QuickAddItemModal 
+          isOpen={isAddItemModalOpen}
+          onClose={() => {
+            setIsAddItemModalOpen(false);
+            setActiveRowIndex(null);
+          }}
+          onSuccess={async (newItem) => {
+             // 1. Refresh available items list
+             const itemsData = await getItems(false);
+             const stock = await getStock(newItem.id, formData.locationId);
+             const freshNewItem = {
+               ...newItem,
+               quantity: stock.quantity || 0,
+               sellPrice: Number((stock.sellPrice || 0).toFixed(2)),
+               costPrice: Number((stock.costPrice || 0).toFixed(2))
+             };
+             
+             setAvailableItems(prev => {
+               const filtered = prev.filter(i => i.id !== newItem.id);
+               return [...filtered, freshNewItem].filter(i => i.isActive);
+             });
+
+             // 2. Auto-select in the active row
+             if (activeRowIndex !== null) {
+               handleItemChange(activeRowIndex, 'itemId', newItem.id);
+             }
+          }}
+      />
+
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-4 gap-8">
         {/* Left Side: Body */}
         <div className="lg:col-span-3 space-y-6">
@@ -395,7 +428,7 @@ export default function AddSale() {
                 className="flex items-center gap-2 px-6 py-2.5 bg-primary/10 hover:bg-primary text-primary hover:text-white rounded-xl text-sm font-black transition-all active:scale-95 border border-primary/30"
               >
                 <Icons.Plus className="w-5 h-5" />
-                {t('items.add_row')}
+                {t('items.add_line')}
               </button>
             </div>
 
@@ -414,12 +447,27 @@ export default function AddSale() {
                   {formData.items.map((item, index) => (
                     <tr key={index} className="group hover:bg-white/1 transition-colors">
                       <td className="px-8 py-5">
-                        <ItemSearchSelect
-                          items={availableItems}
-                          value={item.itemId}
-                          onSelect={(val) => handleItemChange(index, 'itemId', val)}
-                          placeholder={t('items.search_placeholder')}
-                        />
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1">
+                            <ItemSearchSelect
+                              items={availableItems}
+                              value={item.itemId}
+                              onSelect={(val) => handleItemChange(index, 'itemId', val)}
+                              placeholder={t('items.search_placeholder')}
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveRowIndex(index);
+                              setIsAddItemModalOpen(true);
+                            }}
+                            className="w-10 h-10 flex items-center justify-center bg-amber-500/10 hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-white rounded-xl transition-all border border-amber-500/20 active:scale-90"
+                            title={t('items.create_new')}
+                          >
+                            <Icons.PlusCircle className="w-5 h-5" />
+                          </button>
+                        </div>
                         {item.itemId && (
                           <div className="text-[10px] text-muted-foreground mt-2 uppercase font-bold tracking-tighter flex items-center gap-2">
                             <span className="w-1.5 h-1.5 rounded-full bg-primary/40"></span>

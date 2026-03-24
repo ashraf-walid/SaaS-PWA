@@ -626,7 +626,8 @@
     },
     "items": {
       "title": "Product Categories & Items",
-      "add_row": "New Item",
+      "add_line": "Add Line",
+      "create_new": "Register New Item",
       "column_item": "Item",
       "column_qty": "Qty",
       "column_price": "Unit Price",
@@ -702,12 +703,17 @@
     "supplier": {
       "title": "Supplier Information",
       "select": "Select Supplier",
+      "cash": "Cash Supplier (Unregistered)",
+      "registered": "Registered Supplier",
+      "direct_cash": "Direct Cash Purchase",
+      "printed_name": "Printed Supplier Name",
       "placeholder": "Search supplier...",
       "option_none": "Select Supplier"
     },
     "items": {
       "title": "Purchased Items",
-      "add_row": "Add Item",
+      "add_line": "Add Line",
+      "create_new": "Register New Item",
       "column_item": "Item",
       "column_qty": "Qty",
       "column_price": "Purchase Price",

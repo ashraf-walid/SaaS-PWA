@@ -212,15 +212,32 @@ export async function toggleItemStatus(itemId) {
 
 export async function updateItem(itemId, updates) {
   const db = await initDB();
-  const item = await db.get(STORE_ITEMS, itemId);
-  if (!item) return { success: false, errors: ["Item not found"] };
+  
+  // Pre-fetch async logic that might break transaction flow
+  const { getLatestCostPrice } = await import("./priceHistory.service");
+  let latestCost = 0;
+  if (updates.profitMargin !== undefined) {
+    latestCost = await getLatestCostPrice(itemId);
+  }
+
+  // Use a transaction for atomic update of item, stock, and movements
+  const tx = db.transaction([STORE_ITEMS, STORE_STOCKS, "stock_movements", "event_logs"], 'readwrite');
+  const itemStore = tx.objectStore(STORE_ITEMS);
+  const stockStore = tx.objectStore(STORE_STOCKS);
+
+  const item = await itemStore.get(itemId);
+  if (!item) {
+    await tx.done;
+    return { success: false, errors: ["Item not found"] };
+  }
 
   // Check for duplicate name or SKU if being changed
-  const allItems = await db.getAll(STORE_ITEMS);
+  const allItems = await itemStore.getAll();
 
   if (updates.name && updates.name.trim().toLowerCase() !== item.name.toLowerCase()) {
     const isDuplicate = allItems.some(i => !i.isDeleted && i.id !== itemId && i.name.trim().toLowerCase() === updates.name.trim().toLowerCase());
     if (isDuplicate) {
+      // No need to await tx.done on error, just let it abort
       return { success: false, errors: ["اسم الصنف موجود بالفعل"] };
     }
   }
@@ -232,13 +249,9 @@ export async function updateItem(itemId, updates) {
     }
   }
 
-  // Import price history service
-  const { getLatestCostPrice } = await import("./priceHistory.service");
-
   // If profit margin is updated, recalculate sell price
   let newSellPrice = item.sellPrice;
   if (updates.profitMargin !== undefined) {
-    const latestCost = await getLatestCostPrice(itemId);
     if (latestCost > 0) {
       const profitMargin = parseFloat(updates.profitMargin) || 15;
       newSellPrice = Math.round(latestCost * (1 + profitMargin / 100) * 100) / 100;
@@ -258,26 +271,38 @@ export async function updateItem(itemId, updates) {
   };
 
   const validation = validateItem(updatedItem);
-  if (!validation.isValid) return { success: false, errors: validation.errors };
+  if (!validation.isValid) {
+    await tx.done;
+    return { success: false, errors: validation.errors };
+  }
 
-  await db.put(STORE_ITEMS, updatedItem);
-  trackDataChange();
-
-  await addLog(EVENT_TYPES.ITEM_UPDATED, {
-    itemId: itemId,
-    name: updatedItem.name
-  }, LOG_SEVERITY.INFO, 'items');
+  await itemStore.put(updatedItem);
 
   // If stock updates are provided for a specific location
   if (updates.locationId && (updates.quantity !== undefined || updates.minQuantity !== undefined)) {
     const stockId = `${itemId}_${updates.locationId}`;
-    let stock = await db.get(STORE_STOCKS, stockId);
+    let stock = await stockStore.get(stockId);
 
     if (!stock) {
-      stock = { ...StockSchema, id: stockId, itemId, locationId: updates.locationId };
+      stock = { ...StockSchema, id: stockId, itemId, locationId: updates.locationId, quantity: 0 };
     }
 
-    if (updates.quantity !== undefined) stock.quantity = parseFloat(updates.quantity);
+    const oldQuantity = parseFloat(stock.quantity) || 0;
+    const newQuantity = updates.quantity !== undefined ? parseFloat(updates.quantity) : oldQuantity;
+
+    // Record Movement if quantity changed manually
+    if (newQuantity !== oldQuantity) {
+      const diff = newQuantity - oldQuantity;
+      await recordMovement(tx, {
+        itemId: itemId,
+        [diff > 0 ? 'toLocationId' : 'fromLocationId']: updates.locationId,
+        quantity: Math.abs(diff),
+        type: 'ADJUSTMENT',
+        description: `تعديل رصيد يدوي من صفحة البيانات`
+      });
+    }
+
+    stock.quantity = newQuantity;
     if (updates.minQuantity !== undefined) stock.minQuantity = parseFloat(updates.minQuantity);
 
     // Update sell price in stock if profit margin changed
@@ -286,8 +311,17 @@ export async function updateItem(itemId, updates) {
     }
 
     stock.lastUpdated = Date.now();
-    await db.put(STORE_STOCKS, stock);
+    await stockStore.put(stock);
   }
+
+  await tx.done;
+  trackDataChange();
+
+  // Log update (outside tx is fine)
+  addLog(EVENT_TYPES.ITEM_UPDATED, {
+    itemId: itemId,
+    name: updatedItem.name
+  }, LOG_SEVERITY.INFO, 'items');
 
   return { success: true, data: updatedItem };
 }

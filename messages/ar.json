@@ -625,7 +625,8 @@
     },
     "items": {
       "title": "فئات المنتجات والأصناف",
-      "add_row": "صنف جديد",
+      "add_line": "إضافة سطر",
+      "create_new": "تسجيل صنف جديد في النظام",
       "column_item": "الصنف",
       "column_qty": "الكمية",
       "column_price": "سعر الوحدة",
@@ -701,12 +702,17 @@
     "supplier": {
       "title": "بيانات المورد",
       "select": "اختيار المورد",
+      "cash": "مورد نقدي (غير مسجل)",
+      "registered": "مورد مسجل",
+      "direct_cash": "شراء نقدي مباشر",
+      "printed_name": "اسم المورد المطبوع",
       "placeholder": "ابحث عن مورد...",
       "option_none": "اختر المورد"
     },
     "items": {
       "title": "الأصناف المشتراة",
-      "add_row": "إضافة صنف",
+      "add_line": "إضافة سطر",
+      "create_new": "تسجيل صنف جديد في النظام",
       "column_item": "الصنف",
       "column_qty": "الكمية",
       "column_price": "سعر الشراء",

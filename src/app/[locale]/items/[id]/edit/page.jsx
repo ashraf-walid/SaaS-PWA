@@ -323,6 +323,7 @@ export default function EditItemPage({ params }) {
                                         placeholder={t('form.category_placeholder')}
                                         className="input-field"
                                         required
+                                        disabled={usageStatus.isUsedInInvoices || usageStatus.isUsedInInventory || usageStatus.isLinkedToAccounting}
                                     />
                                     <datalist id="categories-list">
                                         {existingCategories.map(cat => (
@@ -448,6 +449,7 @@ export default function EditItemPage({ params }) {
                                             onChange={handleChange}
                                             min="0"
                                             className="input-field font-mono"
+                                            disabled={usageStatus.isUsedAtAll}
                                         />
                                     </div>
                                 </div>

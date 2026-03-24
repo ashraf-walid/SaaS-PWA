@@ -11,6 +11,7 @@ import { getSuppliers } from "@/app/core/services/supplier.service";
 import { getItems } from "@/app/core/services/item.service";
 import { getLocations, getDefaultLocationId } from "@/app/core/services/location.service";
 import ItemSearchSelect from '@/app/components/ItemSearchSelect';
+import QuickAddItemModal from '@/app/components/QuickAddItemModal';
 import { useTranslations, useLocale } from 'next-intl';
 
 export default function AddPurchase() {
@@ -27,9 +28,12 @@ export default function AddPurchase() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState([]);
+  const [isAddItemModalOpen, setIsAddItemModalOpen] = useState(false);
+  const [activeRowIndex, setActiveRowIndex] = useState(null);
 
   const [formData, setFormData] = useState({
-    supplierId: '',
+    supplierId: 'CASH',
+    supplierName: t('supplier.cash'),
     locationId: 'default',
     invoiceNumber: `PUR-${Math.floor(1000 + Math.random() * 9000)}`,
     invoiceDate: new Date().toISOString().split('T')[0],
@@ -63,16 +67,22 @@ export default function AddPurchase() {
         }
 
         // Handle pre-selected supplier
-        let initialSupplierId = '';
+        let initialSupplierId = 'CASH';
+        let initialSupplierName = t('supplier.cash');
+
         if (preSelectedSupplierId) {
           const matched = activeSuppliers.find(s => s.id === preSelectedSupplierId);
-          if (matched) initialSupplierId = matched.id;
+          if (matched) {
+            initialSupplierId = matched.id;
+            initialSupplierName = matched.companyName || matched.name;
+          }
         }
 
         setFormData(prev => ({
           ...prev,
           locationId: initialLocId,
-          supplierId: initialSupplierId
+          supplierId: initialSupplierId,
+          supplierName: initialSupplierName
         }));
 
       } catch (error) {
@@ -101,6 +111,16 @@ export default function AddPurchase() {
 
     return { subTotal, grandTotal, remainingAmount, status };
   }, [formData.items, formData.discount, formData.tax, formData.paidAmount]);
+
+  // Handle Dynamic Amount for Cash Purchases
+  useEffect(() => {
+    if (formData.supplierId === 'CASH') {
+      setFormData(prev => ({
+        ...prev,
+        paidAmount: totals.grandTotal
+      }));
+    }
+  }, [formData.supplierId, totals.grandTotal]);
 
   const handleItemChange = (index, field, value) => {
     const newItems = [...formData.items];
@@ -169,7 +189,7 @@ export default function AddPurchase() {
       const purchaseData = {
         ...formData,
         items: validItems,
-        supplierName: selectedSupplier ? (selectedSupplier.companyName || selectedSupplier.name) : '',
+        supplierName: formData.supplierName || (selectedSupplier ? (selectedSupplier.companyName || selectedSupplier.name) : ''),
         invoiceDate: new Date(formData.invoiceDate).getTime(),
         subTotal: totals.subTotal,
         grandTotal: totals.grandTotal,
@@ -206,6 +226,25 @@ export default function AddPurchase() {
 
   return (
     <div className="max-w-7xl mx-auto pb-20" dir={isRTL ? 'rtl' : 'ltr'}>
+      {/* Quick Add Item Modal */}
+      <QuickAddItemModal 
+          isOpen={isAddItemModalOpen}
+          onClose={() => {
+            setIsAddItemModalOpen(false);
+            setActiveRowIndex(null);
+          }}
+          onSuccess={async (newItem) => {
+             // 1. Refresh available items list
+             // Since we are in Purchase, we just need the descriptive price/name
+             const itemsData = await getItems(false);
+             setAvailableItems(itemsData.filter(i => i.isActive));
+
+             // 2. Auto-select in the active row
+             if (activeRowIndex !== null) {
+               handleItemChange(activeRowIndex, 'itemId', newItem.id);
+             }
+          }}
+      />
       {/* Header */}
       <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
@@ -277,24 +316,49 @@ export default function AddPurchase() {
         {/* Main Content: Supplier + Items */}
         <div className="lg:col-span-2 space-y-6">
           {/* Supplier Selection */}
-          <div className="bg-secondary/20 dark:bg-white/5 p-6 rounded-3xl border border-border/50 dark:border-white/5">
-            <h2 className="text-lg font-bold text-foreground mb-5 flex items-center gap-2">
-              <Icons.User className="w-5 h-5 text-primary" />
-              {t('supplier.title')}
-            </h2>
-            <div className="relative group">
-              <select
-                value={formData.supplierId}
-                onChange={(e) => setFormData(prev => ({ ...prev, supplierId: e.target.value }))}
-                className={`w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-xl px-4 ${isRTL ? 'pr-12' : 'pl-12'} py-4 h-14 text-lg text-foreground outline-none focus:border-primary transition-all appearance-none`}
-                required
-              >
-                <option value="">{t('supplier.option_none')}</option>
-                {suppliers.map(s => (
-                  <option key={s.id} value={s.id} className="bg-background dark:bg-gray-900 text-foreground">{s.companyName || s.name}</option>
-                ))}
-              </select>
-              <Icons.User className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
+          <div className="bg-secondary/20 dark:bg-white/5 p-6 rounded-3xl border border-border/50 dark:border-white/5 relative overflow-hidden">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
+                <Icons.User className="w-5 h-5 text-primary" />
+                {t('supplier.title')}
+              </h2>
+              <div className={`px-4 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${formData.supplierId === 'CASH' ? 'bg-green-500/20 text-green-600 dark:text-green-400' : 'bg-blue-500/20 text-blue-600 dark:text-blue-400'}`}>
+                {formData.supplierId === 'CASH' ? t('supplier.cash') : t('supplier.registered')}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="md:col-span-2 relative group">
+                <select
+                  value={formData.supplierId}
+                  onChange={(e) => {
+                    const selected = suppliers.find(s => s.id === e.target.value);
+                    setFormData(prev => ({
+                      ...prev,
+                      supplierId: e.target.value,
+                      supplierName: e.target.value === 'CASH' ? t('supplier.cash') : (selected ? (selected.companyName || selected.name) : '')
+                    }))
+                  }}
+                  className={`w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-xl px-4 ${isRTL ? 'pr-12' : 'pl-12'} py-4 h-14 text-lg text-foreground outline-none focus:border-primary transition-all appearance-none`}
+                  required
+                >
+                  <option value="CASH">{t('supplier.direct_cash')}</option>
+                  {suppliers.map(s => (
+                    <option key={s.id} value={s.id} className="bg-background dark:bg-gray-900 text-foreground">{s.companyName || s.name}</option>
+                  ))}
+                </select>
+                <Icons.User className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
+              </div>
+
+              <div className="bg-primary/5 rounded-xl border border-primary/20 p-4 flex flex-col justify-center">
+                <span className="text-[10px] text-muted-foreground font-bold uppercase mb-1">{t('supplier.printed_name')}</span>
+                <input
+                  type="text"
+                  className="bg-transparent text-foreground font-bold outline-none"
+                  value={formData.supplierName}
+                  onChange={(e) => setFormData(prev => ({ ...prev, supplierName: e.target.value }))}
+                />
+              </div>
             </div>
           </div>
 
@@ -311,7 +375,7 @@ export default function AddPurchase() {
                 className="flex items-center gap-2 px-4 py-2 bg-primary/10 hover:bg-primary/20 text-primary rounded-xl text-sm font-bold transition-all active:scale-95 border border-primary/20"
               >
                 <Icons.Plus className="w-4 h-4" />
-                {t('items.add_row')}
+                {t('items.add_line')}
               </button>
             </div>
 
@@ -330,12 +394,27 @@ export default function AddPurchase() {
                   {formData.items.map((item, index) => (
                     <tr key={index} className="group hover:bg-white/2 transition-colors">
                       <td className="px-6 py-4">
-                        <ItemSearchSelect
-                          items={availableItems}
-                          value={item.itemId}
-                          onSelect={(val) => handleItemChange(index, 'itemId', val)}
-                          placeholder={t('items.search_placeholder')}
-                        />
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1">
+                            <ItemSearchSelect
+                              items={availableItems}
+                              value={item.itemId}
+                              onSelect={(val) => handleItemChange(index, 'itemId', val)}
+                              placeholder={t('items.search_placeholder')}
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveRowIndex(index);
+                              setIsAddItemModalOpen(true);
+                            }}
+                            className="w-10 h-10 flex items-center justify-center bg-amber-500/10 hover:bg-amber-500 text-amber-600 dark:text-amber-400 hover:text-white rounded-xl transition-all border border-amber-500/20 active:scale-90"
+                            title={t('items.create_new')}
+                          >
+                            <Icons.PlusCircle className="w-5 h-5" />
+                          </button>
+                        </div>
                       </td>
                       <td className="px-4 py-4">
                         <input
@@ -437,6 +516,7 @@ export default function AddPurchase() {
                     type="button"
                     onClick={() => setFormData(prev => ({ ...prev, paidAmount: totals.grandTotal }))}
                     className="text-[10px] font-black uppercase tracking-widest px-2 py-1 bg-primary/10 hover:bg-primary hover:text-white text-primary rounded-md transition-all active:scale-95"
+                    disabled={formData.supplierId === 'CASH'}
                   >
                     {t('checkout.pay_full')}
                   </button>
@@ -447,8 +527,9 @@ export default function AddPurchase() {
                     step="any"
                     value={formData.paidAmount}
                     onChange={(e) => setFormData(prev => ({ ...prev, paidAmount: e.target.value }))}
-                    className={`w-full bg-primary/10 border-2 border-primary/30 dark:border-primary/20 rounded-2xl px-4 py-4 text-2xl font-black text-foreground focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/20 font-mono transition-all ${isRTL ? 'text-right' : 'text-left'}`}
+                    className={`w-full bg-primary/10 border-2 border-primary/30 dark:border-primary/20 rounded-2xl px-4 py-4 text-2xl font-black text-foreground focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/20 font-mono transition-all ${isRTL ? 'text-right' : 'text-left'} ${formData.supplierId === 'CASH' ? 'opacity-70 grayscale cursor-not-allowed' : ''}`}
                     placeholder="0"
+                    readOnly={formData.supplierId === 'CASH'}
                   />
                   <Icons.Wallet className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-1/2 -translate-y-1/2 text-primary/50`} />
                 </div>
