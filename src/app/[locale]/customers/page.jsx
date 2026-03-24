@@ -25,6 +25,7 @@ export default function CustomersPage() {
     const [customers, setCustomers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [balancesByCustomer, setBalancesByCustomer] = useState({});
+    const [lastPaymentsByCustomer, setLastPaymentsByCustomer] = useState({});
     const [balancesLoading, setBalancesLoading] = useState(false);
 
     useEffect(() => {
@@ -63,10 +64,30 @@ export default function CustomersPage() {
                 const refundedOnReturns = {};
                 const directCollections = {};
 
+                const lastPaymentData = {};
+                const updateLastPayment = (customerId, amount, dateStr) => {
+                    const parsedAmount = parseFloat(amount || 0);
+                    if (!parsedAmount || parsedAmount <= 0 || !dateStr) return;
+                    
+                    const dateObj = new Date(dateStr);
+                    if(isNaN(dateObj.getTime())) return;
+                    
+                    const current = lastPaymentData[customerId];
+                    if (!current || dateObj > current.date) {
+                        lastPaymentData[customerId] = {
+                            date: dateObj,
+                            amount: parsedAmount
+                        };
+                    }
+                };
+
                 for (const s of allSales) {
                     if (!s.customerId) continue;
                     grossSales[s.customerId] = (grossSales[s.customerId] || 0) + (s.grandTotal || 0);
                     paidOnInvoices[s.customerId] = (paidOnInvoices[s.customerId] || 0) + (s.paidAmount || 0);
+                    if (s.paidAmount && s.paidAmount > 0) {
+                        updateLastPayment(s.customerId, s.paidAmount, s.createdAt || s.invoiceDate || s.date);
+                    }
                 }
                 for (const r of (allReturns || [])) {
                     if (!r.customerId) continue;
@@ -76,6 +97,9 @@ export default function CustomersPage() {
                 for (const p of (allPayments || [])) {
                     if (!p.customerId) continue;
                     directCollections[p.customerId] = (directCollections[p.customerId] || 0) + (parseFloat(p.amount) || 0);
+                    if (p.amount && parseFloat(p.amount) > 0) {
+                        updateLastPayment(p.customerId, p.amount, p.paymentDate || p.createdAt || p.date);
+                    }
                 }
 
                 const map = {};
@@ -91,9 +115,11 @@ export default function CustomersPage() {
                     map[c.id] = Math.abs(remaining) < 0.01 ? 0 : remaining;
                 }
                 setBalancesByCustomer(map);
+                setLastPaymentsByCustomer(lastPaymentData);
             } catch (err) {
                 console.error("Balance compute error:", err);
                 setBalancesByCustomer({});
+                setLastPaymentsByCustomer({});
             } finally {
                 setBalancesLoading(false);
             }
@@ -152,6 +178,11 @@ export default function CustomersPage() {
                 const valA = (netA !== undefined) ? (netA > 0 ? -netA : Math.abs(netA)) : (a.balanceType === 'DEBIT' ? -a.currentBalance : a.currentBalance);
                 const valB = (netB !== undefined) ? (netB > 0 ? -netB : Math.abs(netB)) : (b.balanceType === 'DEBIT' ? -b.currentBalance : b.currentBalance);
                 return valB - valA;
+            }
+            if (sortBy === 'last_payment') {
+                const lpA = lastPaymentsByCustomer[a.id]?.date?.getTime() || 0;
+                const lpB = lastPaymentsByCustomer[b.id]?.date?.getTime() || 0;
+                return lpB - lpA;
             }
             return 0;
         });
@@ -258,6 +289,12 @@ export default function CustomersPage() {
                             >
                                 {t('balance')}
                             </button>
+                            <button
+                                onClick={() => setSortBy('last_payment')}
+                                className={`px-3 py-1.5 rounded-lg text-sm transition-all ${sortBy === 'last_payment' ? 'bg-primary/20 text-primary border border-primary/30' : 'bg-background hover:bg-secondary text-muted-foreground hover:text-foreground border border-border'}`}
+                            >
+                                {t('sort_last_payment')}
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -271,6 +308,7 @@ export default function CustomersPage() {
                                     <th className={`px-6 py-4 ${locale === 'ar' ? 'text-right' : 'text-left'} text-sm font-bold text-muted-foreground`}>{t('table.name')}</th>
                                     <th className={`px-6 py-4 ${locale === 'ar' ? 'text-right' : 'text-left'} text-sm font-bold text-muted-foreground`}>{t('table.contact')}</th>
                                     <th className={`px-6 py-4 ${locale === 'ar' ? 'text-right' : 'text-left'} text-sm font-bold text-muted-foreground`}>{t('table.balance')}</th>
+                                    <th className={`px-6 py-4 ${locale === 'ar' ? 'text-right' : 'text-left'} text-sm font-bold text-muted-foreground`}>{t('table.last_payment')}</th>
                                     <th className={`px-6 py-4 ${locale === 'ar' ? 'text-right' : 'text-left'} text-sm font-bold text-muted-foreground`}>{t('table.status')}</th>
                                     <th className="px-6 py-4 text-center text-sm font-bold text-muted-foreground">{t('table.actions')}</th>
                                 </tr>
@@ -278,7 +316,7 @@ export default function CustomersPage() {
                             <tbody className="divide-y divide-border/30 dark:divide-white/5">
                                 {loading ? (
                                     <tr>
-                                        <td colSpan="5" className="px-6 py-20 text-center text-muted-foreground">
+                                        <td colSpan="6" className="px-6 py-20 text-center text-muted-foreground">
                                             <div className="flex flex-col items-center gap-4">
                                                 <Icons.RefreshCw className="w-10 h-10 text-primary animate-spin" />
                                                 <p>{t('loading')}</p>
@@ -287,7 +325,7 @@ export default function CustomersPage() {
                                     </tr>
                                 ) : filteredCustomers.length === 0 ? (
                                     <tr>
-                                        <td colSpan="5" className="px-6 py-20 text-center">
+                                        <td colSpan="6" className="px-6 py-20 text-center">
                                             <div className="flex flex-col items-center gap-4">
                                                 <div className="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center">
                                                     <Icons.User className="w-8 h-8 text-gray-600" />
@@ -302,6 +340,7 @@ export default function CustomersPage() {
                                 ) : (
                                     filteredCustomers.map((customer) => {
                                         const balance = getBalanceDisplay(customer);
+                                        const lastPayment = lastPaymentsByCustomer[customer.id];
                                         return (
                                             <tr key={customer.id} className="hover:bg-secondary/30 dark:hover:bg-white/5 transition-colors group">
                                                 <td className="px-6 py-4">
@@ -336,6 +375,20 @@ export default function CustomersPage() {
                                                         </span>
                                                         <span className="text-[10px] text-muted-foreground uppercase font-bold">{balance.label}</span>
                                                     </div>
+                                                </td>
+                                                <td className="px-6 py-4">
+                                                    {lastPayment ? (
+                                                        <div className="flex flex-col">
+                                                            <span className="font-bold text-foreground text-sm">
+                                                                {lastPayment.amount.toLocaleString()} {ct('currency_egp')}
+                                                            </span>
+                                                            <span className="text-xs text-muted-foreground block mt-1">
+                                                                {lastPayment.date.toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US')}
+                                                            </span>
+                                                        </div>
+                                                    ) : (
+                                                        <span className="text-sm text-muted-foreground">{t('no_payment_yet')}</span>
+                                                    )}
                                                 </td>
                                                 <td className="px-6 py-4">
                                                     {customer.isActive ? (

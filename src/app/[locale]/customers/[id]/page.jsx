@@ -10,6 +10,7 @@ import { getSaleReturns } from '@/app/core/services/saleReturn.service';
 import { getCustomerPaymentsByCustomerId } from '@/app/core/services/customerPayment.service';
 import { useTranslations, useLocale } from 'next-intl';
 import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
+import { getConfig } from '@/app/utils/db';
 
 export default function CustomerTransactionsPage({ params }) {
     const t = useTranslations('CustomerDetails');
@@ -22,6 +23,7 @@ export default function CustomerTransactionsPage({ params }) {
     const [history, setHistory] = useState([]);
     const [loading, setLoading] = useState(true);
     const [expandedItemId, setExpandedItemId] = useState(null);
+    const [businessInfo, setBusinessInfo] = useState(null);
     const [stats, setStats] = useState({
         totalSales: 0,
         grossSales: 0,
@@ -38,11 +40,12 @@ export default function CustomerTransactionsPage({ params }) {
             }
             setLoading(true);
             try {
-                const [custData, allSales, allReturns, allPayments] = await Promise.all([
+                const [custData, allSales, allReturns, allPayments, config] = await Promise.all([
                     getCustomerById(customerId),
                     getSales(),
                     getSaleReturns(),
-                    getCustomerPaymentsByCustomerId(customerId)
+                    getCustomerPaymentsByCustomerId(customerId),
+                    getConfig()
                 ]);
 
                 if (!custData) {
@@ -116,6 +119,7 @@ export default function CustomerTransactionsPage({ params }) {
                     totalRefunded: refundedOnReturns,
                     totalRemaining: Math.abs(totalRemaining) < 0.01 ? 0 : totalRemaining
                 });
+                setBusinessInfo(config?.businessData);
 
             } catch (err) {
                 console.error("Load Error:", err);
@@ -163,22 +167,49 @@ export default function CustomerTransactionsPage({ params }) {
     return (
         <DashboardLayout>
             <div className="space-y-6" dir={isRTL ? 'rtl' : 'ltr'}>
+                {/* Print-Only Professional Header */}
+                <div className="hidden print:block mb-8 border-b-2 border-black pb-6 pt-4">
+                    <div className="flex justify-between items-start">
+                        <div className="space-y-1">
+                            <div className="flex items-center gap-2 mb-2">
+                                <Icons.Receipt className="w-8 h-8 text-black" />
+                                <h1 className="text-3xl font-black text-black tracking-tight">{businessInfo?.businessName || t('title')}</h1>
+                            </div>
+                            <p className="text-lg font-bold text-gray-800">{isRTL ? 'كشف حساب عميل' : 'Customer Account Statement'}</p>
+                            <p className="text-sm font-mono text-gray-600">{isRTL ? 'تاريخ الكشف:' : 'Date:'} {new Date().toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                        </div>
+                        <div className={`text-${isRTL ? 'left' : 'right'} border p-4 rounded-xl border-black/20 bg-gray-50 min-w-62.5`}>
+                            <p className="text-xs text-gray-500 uppercase tracking-widest font-bold mb-1">{isRTL ? 'بيانات العميل' : 'Customer Details'}</p>
+                            <p className="text-xl font-black text-black mb-1">{customer.name}</p>
+                            {customer.phone && <p className="text-sm font-mono text-gray-700 flex items-center justify-end gap-2"><Icons.Phone className="w-3 h-3"/> {customer.phone}</p>}
+                            <p className="text-sm text-gray-600 mt-1">{customer.address || t('address_none')}</p>
+                        </div>
+                    </div>
+                </div>
+
                 {/* Header */}
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
                     <div className="flex items-center gap-4">
                         <button
                             onClick={() => router.back()}
-                            className="w-10 h-10 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-center text-gray-400 transition-colors"
+                            className="w-10 h-10 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-center text-gray-400 transition-colors no-print"
                         >
                             {isRTL ? <Icons.ArrowRight className="w-6 h-6" /> : <Icons.ArrowLeft className="w-6 h-6" />}
                         </button>
                         <div>
-                            <h1 className="text-3xl font-bold text-white">{customer.name}</h1>
-                            <p className="text-sm text-gray-400">{t('subtitle')}</p>
+                            <h1 className="text-3xl font-bold text-white print:text-black">{customer.name}</h1>
+                            <p className="text-sm text-gray-400 print:text-gray-600">{t('subtitle')}</p>
                         </div>
                     </div>
 
-                    <div className="flex gap-3">
+                    <div className="flex gap-3 no-print">
+                        <button
+                            onClick={() => window.print()}
+                            className="px-6 py-3 bg-white/5 hover:bg-white/10 text-white rounded-lg font-bold transition-all border border-white/10 flex items-center gap-2"
+                        >
+                            <Icons.Printer className="w-5 h-5" />
+                            {isRTL ? 'طباعة / PDF' : 'Print / PDF'}
+                        </button>
                         <Link href={`/dashboard/sales/new?customerId=${customerId}`}>
                             <button className="px-6 py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-all shadow-lg shadow-primary/25 flex items-center gap-2">
                                 <Icons.Plus className="w-5 h-5" />
@@ -188,8 +219,40 @@ export default function CustomerTransactionsPage({ params }) {
                     </div>
                 </div>
 
+                {/* Print-Only Financial Summary */}
+                <div className="hidden print:grid grid-cols-2 gap-6 mb-8 mt-4">
+                    <div className="border border-black p-5 rounded-xl">
+                        <h3 className="text-sm font-bold text-gray-600 uppercase tracking-widest mb-4 border-b border-gray-300 pb-2">{isRTL ? 'ملخص الحركات' : 'Transactions Summary'}</h3>
+                        <div className="space-y-3">
+                            <div className="flex justify-between text-sm font-bold text-gray-800">
+                                <span>{t('stats.total_sales')}</span>
+                                <span className="font-mono">{stats.totalSales.toLocaleString()}</span>
+                            </div>
+                            <div className="flex justify-between text-sm font-bold text-gray-800">
+                                <span>{t('stats.total_paid')}</span>
+                                <span className="font-mono">{stats.totalPaid.toLocaleString()}</span>
+                            </div>
+                            {stats.totalReturns > 0 && (
+                                <div className="flex justify-between text-sm text-gray-600">
+                                    <span>{t('stats.total_returns')}</span>
+                                    <span className="font-mono">{stats.totalReturns.toLocaleString()}</span>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                    <div className="border border-black p-5 rounded-xl bg-gray-50 flex flex-col justify-center items-center text-center">
+                        <h3 className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-3 border-b border-gray-300 pb-2 w-full">{t('current_balance')}</h3>
+                        <div className="text-3xl font-black font-mono mt-2 text-black">
+                            {balanceDisplay.text}
+                        </div>
+                        <span className="text-sm font-bold mt-2 px-4 py-1 border border-black rounded-full">
+                            {balanceDisplay.label}
+                        </span>
+                    </div>
+                </div>
+
                 {/* Customer Info Cards */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 no-print">
                     {/* Basic Info */}
                     <div className="glass-panel p-6 rounded-2xl border border-white/10 space-y-4">
                         <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest">{t('contact_info')}</h3>
@@ -258,12 +321,12 @@ export default function CustomerTransactionsPage({ params }) {
 
                 {/* Transactions History */}
                 <div className="space-y-4">
-                    <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                        <Icons.Receipt className="w-6 h-6 text-primary" />
-                        {t('transactions_title')}
+                    <h2 className="text-xl font-bold text-white print:text-black flex items-center gap-2 mb-4 print:mb-2">
+                        <Icons.Receipt className="w-6 h-6 text-primary print:text-black" />
+                        {isRTL ? 'كشف الحركات التفصيلي' : 'Detailed Transactions'}
                     </h2>
 
-                    <div className="bg-white/5 border border-white/10 rounded-xl overflow-hidden shadow-xl">
+                    <div className="bg-white/5 border border-white/10 rounded-xl overflow-hidden shadow-xl print:border-black print:rounded-none print:shadow-none">
                         <div className="overflow-x-auto">
                             <table className={`w-full ${isRTL ? 'text-right' : 'text-left'} border-collapse`}>
                                 <thead className="bg-black/40 border-b border-white/10">
@@ -273,7 +336,7 @@ export default function CustomerTransactionsPage({ params }) {
                                         <th className="px-6 py-4 text-sm font-bold text-gray-300">{t('table.reference')}</th>
                                         <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">{t('table.amount')}</th>
                                         <th className="px-6 py-4 text-center text-sm font-bold text-gray-300">{t('table.status')}</th>
-                                        <th className="px-6 py-4"></th>
+                                        <th className="px-6 py-4 no-print"></th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-white/5">
@@ -358,7 +421,7 @@ export default function CustomerTransactionsPage({ params }) {
                                                                                 t('status.open')}
                                                             </span>
                                                         </td>
-                                                        <td className="px-6 py-4 text-left">
+                                                        <td className="px-6 py-4 text-left no-print">
                                                             {(isSale || isReturn) && (
                                                                 isRTL ? (
                                                                     <Icons.ChevronLeft
@@ -533,7 +596,37 @@ export default function CustomerTransactionsPage({ params }) {
                         </div>
                     </div>
                 </div>
+
+                {/* Print Footer */}
+                <div className="hidden print:flex justify-between items-center mt-12 pt-6 border-t-2 border-black text-sm font-bold text-gray-800">
+                    <p>{isRTL ? 'توقيع العميل: ........................' : 'Customer Signature: ........................'}</p>
+                    <p>{isRTL ? 'توقيع المحاسب / الإدارة: ........................' : 'Manager Signature: ........................'}</p>
+                </div>
             </div>
+
+            <style jsx global>{`
+                @media print {
+                    .no-print { display: none !important; }
+                    body { background: white !important; padding: 0 !important; }
+                    .glass-panel { border: 1px solid #ddd !important; box-shadow: none !important; background: transparent !important; }
+                    .dashboard-layout-main { padding: 0 !important; margin: 0 !important; height: auto !important; }
+                    aside { display: none !important; }
+                    nav { display: none !important; }
+                    * { color: black !important; }
+                    .text-gray-400 { color: #666 !important; }
+                    table { page-break-inside: auto; background: white !important; }
+                    tr { page-break-inside: avoid; page-break-after: auto; border-bottom: 1px solid #eaeaea !important; }
+                    thead { display: table-header-group; background: transparent !important; }
+                    th { color: black !important; font-weight: bold !important; border-bottom: 2px solid black !important; }
+                    .bg-white\\/5 { background: transparent !important; }
+                    .text-green-400 { color: #16a34a !important; }
+                    .text-red-400 { color: #dc2626 !important; }
+                    .bg-green-500\\/10 { background: transparent !important; color: #16a34a !important; font-weight: bold; border: 1px solid #16a34a; }
+                    .bg-red-500\\/10 { background: transparent !important; color: #dc2626 !important; font-weight: bold; border: 1px solid #dc2626; }
+                    .bg-blue-500\\/10 { background: transparent !important; color: #2563eb !important; font-weight: bold; border: 1px solid #2563eb; }
+                    .bg-amber-500\\/10 { background: transparent !important; color: #d97706 !important; font-weight: bold; border: 1px solid #d97706; }
+                }
+            `}</style>
         </DashboardLayout>
     );
 }

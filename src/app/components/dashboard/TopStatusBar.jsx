@@ -396,7 +396,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, isSyncing, busin
     );
 
     return (
-        <div className="bg-background/60 dark:bg-black/40 backdrop-blur-xl border-b border-border/50 dark:border-white/10 px-6 py-3 sticky top-0 z-50 transition-colors duration-300">
+        <div className="bg-background/60 dark:bg-black/40 backdrop-blur-xl border-b border-border/50 dark:border-white/10 px-6 py-3 sticky top-0 z-50 transition-colors duration-300 print:hidden">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-6">
                     {/* License Status */}

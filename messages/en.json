@@ -365,10 +365,13 @@
     "sort_by": "Sort by",
     "name": "Name",
     "balance": "Balance",
+    "sort_last_payment": "Last Payment",
+    "no_payment_yet": "No payments",
     "table": {
       "name": "Name",
       "contact": "Contact",
       "balance": "Current Balance",
+      "last_payment": "Last Payment",
       "status": "Status",
       "actions": "Actions"
     },

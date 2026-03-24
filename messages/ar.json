@@ -364,10 +364,13 @@
     "sort_by": "ترتيب حسب",
     "name": "الاسم",
     "balance": "الرصيد",
+    "sort_last_payment": "آخر سداد",
+    "no_payment_yet": "لا يوجد سداد",
     "table": {
       "name": "الاسم",
       "contact": "الاتصال",
       "balance": "الرصيد الحالي",
+      "last_payment": "آخر سداد",
       "status": "الحالة",
       "actions": "إجراءات"
     },
