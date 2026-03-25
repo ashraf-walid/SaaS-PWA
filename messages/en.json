@@ -1317,6 +1317,7 @@
         "cost": "Unit Cost",
         "total": "Total Value",
         "initial": "Initial Stock",
+        "adjustment": "Manual Adjustment",
         "purchase": "Purchase Invoice"
       },
       "location_compare": {

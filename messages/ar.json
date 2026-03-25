@@ -1317,6 +1317,7 @@
         "cost": "تكلفة الوحدة",
         "total": "القيمة الإجمالية",
         "initial": "رصيد أول مدة",
+        "adjustment": "تعديل يدوي",
         "purchase": "فاتورة شراء"
       },
       "location_compare": {

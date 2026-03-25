@@ -337,8 +337,14 @@ export default function ItemDetailsPage({ params }) {
                                                 <tr key={record.id} className="hover:bg-primary/5 transition-colors">
                                                     <td className="px-6 py-4 font-mono text-xs opacity-70" dir="ltr">{new Date(record.date).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US')}</td>
                                                     <td className="px-6 py-4">
-                                                        <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${record.source === 'INITIAL' ? 'bg-amber-500/10 text-amber-500' : 'bg-blue-500/10 text-blue-500'}`}>
-                                                            {record.source === 'INITIAL' ? t('pricing.history.initial') : t('pricing.history.purchase')}
+                                                        <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${
+                                                            record.source === 'INITIAL' ? 'bg-amber-500/10 text-amber-500' : 
+                                                            record.source === 'ADJUSTMENT' ? 'bg-indigo-500/10 text-indigo-500' :
+                                                            'bg-blue-500/10 text-blue-500'
+                                                        }`}>
+                                                            {record.source === 'INITIAL' ? t('pricing.history.initial') : 
+                                                             record.source === 'ADJUSTMENT' ? t('pricing.history.adjustment') :
+                                                             t('pricing.history.purchase')}
                                                         </span>
                                                     </td>
                                                     <td className="px-6 py-4 text-center font-bold">{record.quantity}</td>

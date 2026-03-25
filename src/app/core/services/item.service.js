@@ -214,14 +214,14 @@ export async function updateItem(itemId, updates) {
   const db = await initDB();
   
   // Pre-fetch async logic that might break transaction flow
-  const { getLatestCostPrice } = await import("./priceHistory.service");
+  const { getLatestCostPrice, addPriceHistory } = await import("./priceHistory.service");
   let latestCost = 0;
   if (updates.profitMargin !== undefined) {
     latestCost = await getLatestCostPrice(itemId);
   }
 
-  // Use a transaction for atomic update of item, stock, and movements
-  const tx = db.transaction([STORE_ITEMS, STORE_STOCKS, "stock_movements", "event_logs"], 'readwrite');
+  // Use a transaction for atomic update of item, stock, movements, and price history
+  const tx = db.transaction([STORE_ITEMS, STORE_STOCKS, "stock_movements", "event_logs", "price_history"], 'readwrite');
   const itemStore = tx.objectStore(STORE_ITEMS);
   const stockStore = tx.objectStore(STORE_STOCKS);
 
@@ -278,8 +278,8 @@ export async function updateItem(itemId, updates) {
 
   await itemStore.put(updatedItem);
 
-  // If stock updates are provided for a specific location
-  if (updates.locationId && (updates.quantity !== undefined || updates.minQuantity !== undefined)) {
+  // If stock/price updates are provided for a specific location
+  if (updates.locationId && (updates.quantity !== undefined || updates.minQuantity !== undefined || updates.sellPrice !== undefined || updates.costPrice !== undefined || updates.profitMargin !== undefined)) {
     const stockId = `${itemId}_${updates.locationId}`;
     let stock = await stockStore.get(stockId);
 
@@ -305,9 +305,27 @@ export async function updateItem(itemId, updates) {
     stock.quantity = newQuantity;
     if (updates.minQuantity !== undefined) stock.minQuantity = parseFloat(updates.minQuantity);
 
-    // Update sell price in stock if profit margin changed
-    if (updates.profitMargin !== undefined) {
+    // Update prices in stock if provided or calculated
+    if (updates.sellPrice !== undefined) {
+      stock.sellPrice = parseFloat(updates.sellPrice);
+    } else if (updates.profitMargin !== undefined) {
       stock.sellPrice = newSellPrice;
+    }
+
+    if (updates.costPrice !== undefined) {
+      stock.costPrice = parseFloat(updates.costPrice);
+      
+      // Record in price history as ADJUSTMENT so stats are updated
+      await addPriceHistory({
+        itemId: itemId,
+        costPrice: stock.costPrice,
+        source: 'ADJUSTMENT',
+        sourceId: null,
+        locationId: updates.locationId,
+        quantity: stock.quantity,
+        notes: 'تعديل سعر التكلفة يدوياً',
+        date: Date.now()
+      }, tx);
     }
 
     stock.lastUpdated = Date.now();

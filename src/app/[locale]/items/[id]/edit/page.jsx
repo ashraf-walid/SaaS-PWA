@@ -399,7 +399,7 @@ export default function EditItemPage({ params }) {
                                         min="0"
                                         step="0.5"
                                         className="input-field font-mono"
-                                        disabled={usageStatus.isLinkedToAccounting}
+                                        // disabled={usageStatus.isLinkedToAccounting}
                                     />
                                 </div>
                             </div>
