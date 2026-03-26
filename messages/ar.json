@@ -93,7 +93,15 @@
   },
   "Settings": {
     "title": "الإعدادات",
-    "description": "تحكم في خيارات النظام والنسخ الاحتياطي",
+    "description": "التحكم في خيارات النظام والنسخ الاحتياطي والمظهر",
+    "pricing": {
+      "title": "قواعد التسعير",
+      "description": "تحديد القواعد الافتراضية لحساب أسعار المنتجات والربحية وتغيير السلوك العام للنظام.",
+      "default_margin_label": "هامش الربح الافتراضي للشركة (%)",
+      "default_margin_hint": "هذه النسبة ستظهر لكل صنف جديد عند الإضافة، وتساعدك في توفير وقت إدخال الأسعار.",
+      "save_btn": "حفظ إعدادات التسعير",
+      "save_success": "تم حفظ إعدادات التسعير بنجاح وسيتم تطبيقها على الأصناف الجديدة."
+    },
     "backup_restore": "النسخ الاحتياطي والاستعادة",
     "backup_desc": "إدارة بيانات النظام وحمايتها من الفقدان",
     "export_title": "تنزيل نسخة احتياطية",
@@ -1215,6 +1223,7 @@
       "description_label": "وصف الصنف",
       "description_placeholder": "وصف مختصر للمنتج...",
       "cost_price_label": "سعر التكلفة",
+      "profit_margin_label": "هامش الربح %",
       "sell_price_label": "سعر البيع",
       "location_label": "مكان التخزين (الموقع)",
       "quantity_label": "الكمية الحالية",
@@ -1418,6 +1427,7 @@
       "description_label": "وصف الصنف",
       "description_placeholder": "وصف مختصر للمنتج...",
       "cost_price_label": "سعر التكلفة",
+      "profit_margin_label": "هامش الربح %",
       "sell_price_label": "سعر البيع",
       "location_label": "مكان التخزين (الموقع)",
       "quantity_label": "الكمية الحالية",

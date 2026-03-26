@@ -265,7 +265,7 @@ export async function updateItem(itemId, updates) {
     categoryId: updates.categoryId !== undefined ? updates.categoryId : item.categoryId,
     unit: updates.unit !== undefined ? updates.unit : item.unit,
     profitMargin: updates.profitMargin !== undefined ? parseFloat(updates.profitMargin) : item.profitMargin,
-    sellPrice: updates.profitMargin !== undefined ? newSellPrice : (updates.sellPrice !== undefined ? parseFloat(updates.sellPrice) : item.sellPrice),
+    sellPrice: updates.sellPrice !== undefined ? parseFloat(updates.sellPrice) : (updates.profitMargin !== undefined ? newSellPrice : item.sellPrice),
     description: updates.description !== undefined ? updates.description : item.description,
     updatedAt: Date.now()
   };

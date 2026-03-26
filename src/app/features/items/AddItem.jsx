@@ -2,8 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from '@/i18n/navigation';
+import { getSetting } from '@/app/core/services/settings.service';
 import Icons from '@/components/Icons';
 import { addItem } from "@/app/core/services/item.service";
+import ItemSchema from "@/app/core/schemas/item.schema";
 import { getCategories, getOrCreateCategoryByName } from "@/app/core/services/category.service";
 import { getLocations, getDefaultLocationId } from "@/app/core/services/location.service";
 import { useTranslations, useLocale } from 'next-intl';
@@ -21,11 +23,12 @@ export default function AddItem() {
     category: '',
     locationId: 'default',
     costPrice: '',
+    profitMargin: ItemSchema.profitMargin,
     sellPrice: '',
     quantity: '',
     minQuantity: '',
-    unit: 'pcs',
-    isActive: true
+    unit: ItemSchema.unit,
+    isActive: ItemSchema.isActive
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState([]);
@@ -51,33 +54,48 @@ export default function AddItem() {
 
       setFormData(prev => ({ ...prev, locationId: initialLocId }));
     };
+    
+    const loadSettings = async () => {
+      const margin = await getSetting('defaultProfitMargin', ItemSchema.profitMargin);
+      setFormData(prev => ({ ...prev, profitMargin: margin }));
+    };
+
     loadInitialData();
+    loadSettings();
   }, []);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }));
+    const finalValue = type === 'checkbox' ? checked : value;
+    
+    setFormData(prev => {
+      const newState = {
+        ...prev,
+        [name]: finalValue
+      };
+
+      // Bidirectional Pricing Logic
+      if (name === 'costPrice' || name === 'profitMargin') {
+        const cost = parseFloat(name === 'costPrice' ? finalValue : prev.costPrice) || 0;
+        const margin = parseFloat(name === 'profitMargin' ? finalValue : prev.profitMargin) || 0;
+        
+        if (cost > 0) {
+          newState.sellPrice = Math.round(cost * (1 + margin / 100) * 100) / 100;
+        }
+      } else if (name === 'sellPrice') {
+        const sell = parseFloat(finalValue) || 0;
+        const cost = parseFloat(prev.costPrice) || 0;
+        
+        if (cost > 0 && sell > 0) {
+          newState.profitMargin = Math.round(((sell / cost) - 1) * 100 * 100) / 100;
+        }
+      }
+
+      return newState;
+    });
   };
 
-  // Debounce logic for costPrice to auto-calculate sellPrice
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const cost = parseFloat(formData.costPrice) || 0;
 
-      // Only auto-calculate if sellPrice is empty/zero and cost is valid
-      if (cost > 0) {
-        setFormData(prev => ({
-          ...prev,
-          sellPrice: Math.round(cost * 1.10 * 100) / 100
-        }));
-      }
-    }, 1000); // 1000ms delay
-
-    return () => clearTimeout(timer);
-  }, [formData.costPrice]);
 
   const handleSubmit = async (e) => {
     e.preventDefault(); // ✅ Prevent page refresh
@@ -102,6 +120,7 @@ export default function AddItem() {
         categoryId: categoryId, // Using the resolved ID
         locationId: formData.locationId,
         costPrice: parseFloat(formData.costPrice) || 0,
+        profitMargin: parseFloat(formData.profitMargin) || 0,
         sellPrice: parseFloat(formData.sellPrice) || 0,
         quantity: parseFloat(formData.quantity) || 0,
         minQuantity: parseFloat(formData.minQuantity) || 0,
@@ -126,11 +145,12 @@ export default function AddItem() {
         category: '',
         locationId: locations.length > 0 ? locations[0].id : 'default',
         costPrice: '',
+        profitMargin: await getSetting('defaultProfitMargin', ItemSchema.profitMargin),
         sellPrice: '',
         quantity: '',
         minQuantity: '',
-        unit: 'pcs',
-        isActive: true
+        unit: ItemSchema.unit,
+        isActive: ItemSchema.isActive
       });
 
       // Navigate to items list after a brief delay (so user sees success)
@@ -298,6 +318,22 @@ export default function AddItem() {
                   className={`w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono ${isRTL ? 'pl-16 pr-4' : 'pr-16 pl-4'}`}
                 />
                 <span className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground text-sm`}>{commonT('currency_egp')}</span>
+              </div>
+            </div>
+
+            <div>
+              <label className="label-text">{t('form.profit_margin_label') || "هامش الربح %"}</label>
+              <div className="relative">
+                <input
+                  type="number"
+                  name="profitMargin"
+                  value={formData.profitMargin}
+                  onChange={handleChange}
+                  placeholder="15"
+                  step="0.1"
+                  className={`w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono ${isRTL ? 'pl-8 pr-4' : 'pr-8 pl-4'}`}
+                />
+                <span className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground text-sm opacity-60`}>%</span>
               </div>
             </div>
           </div>

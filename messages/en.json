@@ -93,7 +93,15 @@
   },
   "Settings": {
     "title": "Settings",
-    "description": "Control system options and backups",
+    "description": "System options, backups, and appearance control",
+    "pricing": {
+      "title": "Pricing Rules",
+      "description": "Set global defaults for product pricing and profit calculations.",
+      "default_margin_label": "Global Default Profit Margin (%)",
+      "default_margin_hint": "This percentage will be proposed by default for all new items.",
+      "save_btn": "Save Pricing Rules",
+      "save_success": "Pricing rules updated successfully."
+    },
     "backup_restore": "Backup and Restore",
     "backup_desc": "Manage system data and protect it from loss",
     "export_title": "Download Backup",
@@ -1215,6 +1223,7 @@
       "description_label": "Item Description",
       "description_placeholder": "Brief product description...",
       "cost_price_label": "Cost Price",
+      "profit_margin_label": "Profit Margin %",
       "sell_price_label": "Selling Price",
       "location_label": "Storage Location",
       "quantity_label": "Current Quantity",
@@ -1418,6 +1427,7 @@
       "description_label": "Description",
       "description_placeholder": "Brief product description...",
       "cost_price_label": "Cost Price",
+      "profit_margin_label": "Profit Margin %",
       "sell_price_label": "Sell Price",
       "location_label": "Storage Location",
       "quantity_label": "Current Quantity",

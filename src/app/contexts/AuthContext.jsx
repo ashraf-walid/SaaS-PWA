@@ -147,8 +147,14 @@ export function AuthProvider({ children }) {
     };
   }, [router]);
 
+  const refreshConfig = async () => {
+    const { getConfig } = await import('../utils/db');
+    const dbData = await getConfig();
+    if (dbData) setConfig(dbData);
+  };
+
   return (
-    <AuthContext.Provider value={{ verified, loading, config, isOnline, isSyncing }}>
+    <AuthContext.Provider value={{ verified, loading, config, isOnline, isSyncing, refreshConfig }}>
       {children}
     </AuthContext.Provider>
   );

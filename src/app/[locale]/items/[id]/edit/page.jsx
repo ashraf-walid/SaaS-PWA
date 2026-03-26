@@ -2,6 +2,8 @@
 
 import { useEffect, useState, use } from 'react';
 import { updateItem, getItemById, getItems, getItemUsageStatus } from '@/app/core/services/item.service';
+import { getSetting } from '@/app/core/services/settings.service';
+import ItemSchema from '@/app/core/schemas/item.schema';
 import { getCategories, getOrCreateCategoryByName } from '@/app/core/services/category.service';
 import { getLocations } from '@/app/core/services/location.service';
 import { useRouter } from '@/i18n/navigation';
@@ -32,6 +34,7 @@ export default function EditItemPage({ params }) {
         isLinkedToAccounting: false,
         isUsedAtAll: false
     });
+    const [defaultMargin, setDefaultMargin] = useState(ItemSchema.profitMargin);
 
     useEffect(() => {
         const loadData = async () => {
@@ -82,8 +85,14 @@ export default function EditItemPage({ params }) {
             }
         };
 
+        const loadGlobalSettings = async () => {
+            const margin = await getSetting('defaultProfitMargin', ItemSchema.profitMargin);
+            setDefaultMargin(margin);
+        };
+        
         loadData();
-    }, [itemId, router]);
+        loadGlobalSettings();
+    }, [itemId, router, defaultMargin]); // Added defaultMargin to dependency array
 
     // Handle location change: reload stock for specific location
     useEffect(() => {
@@ -128,13 +137,20 @@ export default function EditItemPage({ params }) {
                 [name]: finalValue
             };
 
-            // Auto-calculate sellPrice (Cost + 10%) if costPrice is entered and sellPrice is empty/zero
-            if (name === 'costPrice') {
-                const cost = finalValue || 0;
-                const currentSell = prev.sellPrice || 0;
-
-                if (cost > 0 && currentSell <= 0) {
-                    newState.sellPrice = Math.round(cost * 1.10 * 100) / 100;
+            // Bidirectional Pricing Logic
+            if (name === 'costPrice' || name === 'profitMargin') {
+                const cost = parseFloat(name === 'costPrice' ? finalValue : prev.costPrice) || 0;
+                const margin = parseFloat(name === 'profitMargin' ? finalValue : prev.profitMargin) || 0;
+                
+                if (cost > 0) {
+                    newState.sellPrice = Math.round(cost * (1 + margin / 100) * 100) / 100;
+                }
+            } else if (name === 'sellPrice') {
+                const sell = parseFloat(finalValue) || 0;
+                const cost = parseFloat(prev.costPrice) || 0;
+                
+                if (cost > 0 && sell > 0) {
+                    newState.profitMargin = Math.round(((sell / cost) - 1) * 100 * 100) / 100;
                 }
             }
 
@@ -399,8 +415,21 @@ export default function EditItemPage({ params }) {
                                         min="0"
                                         step="0.5"
                                         className="input-field font-mono"
-                                        // disabled={usageStatus.isLinkedToAccounting}
                                     />
+                                </div>
+                                <div className="space-y-2">
+                                    <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.profit_margin_label') || "Margine %"}</label>
+                                    <div className="relative">
+                                        <input
+                                            type="number"
+                                            name="profitMargin"
+                                            value={formData.profitMargin !== undefined ? formData.profitMargin : defaultMargin}
+                                            onChange={handleChange}
+                                            step="0.5"
+                                            className="input-field font-mono"
+                                        />
+                                        <span className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground text-sm opacity-50`}>%</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>

@@ -65,9 +65,12 @@ export const getSequenceValue = async () => {
 };
 
 export const initDB = async () => {
-    return openDB(DB_NAME, 20, {
+    return openDB(DB_NAME, 21, {
         upgrade(db, oldVersion, newVersion, transaction) {
-            // ... (rest of stores)
+            if (!db.objectStoreNames.contains('system_settings')) {
+                db.createObjectStore('system_settings', { keyPath: 'id' });
+            }
+            // Version 1-20 migrations...
             if (!db.objectStoreNames.contains('stock_movements')) {
                 const movementStore = db.createObjectStore('stock_movements', { keyPath: 'id' });
                 movementStore.createIndex('itemId', 'itemId', { unique: false });
