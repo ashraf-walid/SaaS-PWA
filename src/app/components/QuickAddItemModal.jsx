@@ -6,6 +6,7 @@ import { addItem } from "@/app/core/services/item.service";
 import { getCategories, getOrCreateCategoryByName } from "@/app/core/services/category.service";
 import { getLocations, getDefaultLocationId } from "@/app/core/services/location.service";
 import { useTranslations, useLocale } from 'next-intl';
+import { ITEM_UNITS } from '@/app/core/constants/units';
 
 export default function QuickAddItemModal({ isOpen, onClose, onSuccess }) {
   const t = useTranslations('AddItem');
@@ -75,7 +76,7 @@ export default function QuickAddItemModal({ isOpen, onClose, onSuccess }) {
       if (cost > 0 && (!formData.sellPrice || parseFloat(formData.sellPrice) <= 0)) {
         setFormData(prev => ({
           ...prev,
-          sellPrice: Math.round(cost * 1.10 * 100) / 100
+          sellPrice: Math.round(cost * 1.15 * 100) / 100
         }));
       }
     }, 800);
@@ -261,13 +262,13 @@ export default function QuickAddItemModal({ isOpen, onClose, onSuccess }) {
                 value={formData.unit}
                 onChange={handleChange}
                 className="w-full bg-secondary/20 dark:bg-black/40 border border-border/50 dark:border-white/5 rounded-xl px-4 py-3 text-foreground outline-none focus:border-primary transition-all appearance-none"
+                required 
               >
-                <option value="pcs">{t('form.unit_pcs')}</option>
-                <option value="kg">{t('form.unit_kg')}</option>
-                <option value="carton">{t('form.unit_carton')}</option>
-                <option value="meter">{t('form.unit_meter')}</option>
-                <option value="can">{t('form.unit_can')}</option>
-                <option value="liter">{t('form.unit_liter')}</option>
+                {ITEM_UNITS.map((unit) => (
+                  <option key={unit.value} value={unit.value}>
+                    {t(unit.label)}
+                  </option>
+                ))}
               </select>
             </div>
           </div>

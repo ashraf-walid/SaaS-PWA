@@ -9,9 +9,9 @@ import { addLog } from "./log.service";
 import { EVENT_TYPES } from "../../../constants/eventTypes";
 import { LOG_SEVERITY } from "../../../constants/logSeverity";
 import { recordMovement } from "./stock.service";
+import { STORES } from "../constants/database";
 
-const STORE_ITEMS = "items";
-const STORE_STOCKS = "stocks";
+
 
 /**
  * Add new item and its initial stock at a location
@@ -22,7 +22,7 @@ export async function addItem(rawItem) {
     const now = Date.now();
 
     // 0. Check for duplicate name or SKU
-    const allItems = await db.getAll(STORE_ITEMS);
+    const allItems = await db.getAll(STORES.ITEMS);
 
     // Safely handle inputs
     const safeName = rawItem.name ? String(rawItem.name).trim() : "";
@@ -45,12 +45,17 @@ export async function addItem(rawItem) {
     }
 
     const initialCostPrice = parseFloat(rawItem.costPrice) || 0;
-    const profitMargin = parseFloat(rawItem.profitMargin) || 15;
+    let profitMargin = parseFloat(rawItem.profitMargin) || 15;
+    let sellPrice = parseFloat(rawItem.sellPrice) || 0;
 
-    // Calculate auto sell price: cost + profit margin
-    const autoSellPrice = initialCostPrice > 0
-      ? Math.round(initialCostPrice * (1 + profitMargin / 100) * 100) / 100
-      : 0;
+    // If sellPrice is provided but profitMargin is not, calculate margin from it
+    if (sellPrice > 0 && initialCostPrice > 0 && !rawItem.profitMargin) {
+      profitMargin = Math.round(((sellPrice / initialCostPrice) - 1) * 100 * 100) / 100;
+    } 
+    // Else if we only have costPrice, auto-calculate sellPrice
+    else if (initialCostPrice > 0 && sellPrice <= 0) {
+      sellPrice = Math.round(initialCostPrice * (1 + profitMargin / 100) * 100) / 100;
+    }
 
     // 1. Prepare descriptive item
     const item = {
@@ -60,7 +65,7 @@ export async function addItem(rawItem) {
       sku: rawItem.sku,
       categoryId: rawItem.categoryId,
       unit: rawItem.unit,
-      sellPrice: autoSellPrice,
+      sellPrice: sellPrice,
       profitMargin: profitMargin,
       description: rawItem.description || "",
       createdAt: now,
@@ -84,7 +89,7 @@ export async function addItem(rawItem) {
       quantity: parseFloat(rawItem.quantity) || 0,
       minQuantity: parseFloat(rawItem.minQuantity) || 0,
       costPrice: initialCostPrice,
-      sellPrice: autoSellPrice,
+      sellPrice: sellPrice,
       lastUpdated: now
     };
 
@@ -98,9 +103,9 @@ export async function addItem(rawItem) {
     const { addPriceHistory } = await import("./priceHistory.service");
 
     // 5. Atomic Save
-    const tx = db.transaction([STORE_ITEMS, STORE_STOCKS, "stock_movements", "price_history"], 'readwrite');
-    await tx.objectStore(STORE_ITEMS).add(item);
-    await tx.objectStore(STORE_STOCKS).add(stock);
+    const tx = db.transaction([STORES.ITEMS, STORES.STOCKS, STORES.STOCK_MOVEMENTS, STORES.PRICE_HISTORY], 'readwrite');
+    await tx.objectStore(STORES.ITEMS).add(item);
+    await tx.objectStore(STORES.STOCKS).add(stock);
 
     // 6. Record Initial Price History (if cost price provided)
     if (initialCostPrice > 0) {
@@ -148,12 +153,12 @@ export async function addItem(rawItem) {
  */
 export async function getItems(includeStock = true) {
   const db = await initDB();
-  const items = await db.getAll(STORE_ITEMS);
+  const items = await db.getAll(STORES.ITEMS);
   const activeItems = items.filter(i => !i.isDeleted);
 
   if (!includeStock) return activeItems;
 
-  const stocks = await db.getAll(STORE_STOCKS);
+  const stocks = await db.getAll(STORES.STOCKS);
 
   // Import price history service
   const { getLatestCostPrice } = await import("./priceHistory.service");
@@ -183,24 +188,24 @@ export async function getItems(includeStock = true) {
 
 export async function getItemById(itemId, locationId = null) {
   const db = await initDB();
-  const item = await db.get(STORE_ITEMS, itemId);
+  const item = await db.get(STORES.ITEMS, itemId);
   if (!item) return null;
 
   if (locationId) {
     const stockId = `${itemId}_${locationId}`;
-    const stock = await db.get(STORE_STOCKS, stockId);
+    const stock = await db.get(STORES.STOCKS, stockId);
     return { ...item, stock };
   }
 
   // Get all stocks if no specific location requested
-  const allStocks = await db.getAll(STORE_STOCKS);
+  const allStocks = await db.getAll(STORES.STOCKS);
   const itemStocks = allStocks.filter(s => s.itemId === itemId);
   return { ...item, stocks: itemStocks };
 }
 
 export async function toggleItemStatus(itemId) {
   const db = await initDB();
-  const item = await db.get(STORE_ITEMS, itemId);
+  const item = await db.get(STORES.ITEMS, itemId);
   if (!item) return { success: false, error: "Item not found" };
 
   item.isActive = !item.isActive;
@@ -221,9 +226,9 @@ export async function updateItem(itemId, updates) {
   }
 
   // Use a transaction for atomic update of item, stock, movements, and price history
-  const tx = db.transaction([STORE_ITEMS, STORE_STOCKS, "stock_movements", "event_logs", "price_history"], 'readwrite');
-  const itemStore = tx.objectStore(STORE_ITEMS);
-  const stockStore = tx.objectStore(STORE_STOCKS);
+  const tx = db.transaction([STORES.ITEMS, STORES.STOCKS, STORES.STOCK_MOVEMENTS, STORES.EVENT_LOGS, STORES.PRICE_HISTORY], 'readwrite');
+  const itemStore = tx.objectStore(STORES.ITEMS);
+  const stockStore = tx.objectStore(STORES.STOCKS);
 
   const item = await itemStore.get(itemId);
   if (!item) {
@@ -378,7 +383,7 @@ export async function importItem(rawItem) {
       const stockId = `${itemId}_${locationId}`;
 
       // Get Stock
-      let stock = await db.get(STORE_STOCKS, stockId);
+      let stock = await db.get(STORES.STOCKS, stockId);
       const isNewStock = !stock;
 
       if (isNewStock) {
@@ -413,22 +418,31 @@ export async function importItem(rawItem) {
 
       stock.costPrice = newCostPrice;
 
-      // Auto-calculate sell price
-      const profitMargin = existingItem.profitMargin || 15;
-      const newSellPrice = newCostPrice > 0
-        ? Math.round(newCostPrice * (1 + profitMargin / 100) * 100) / 100
-        : existingItem.sellPrice;
+      // Logic for sellPrice: 
+      // 1. Use provided sellPrice if available
+      // 2. Otherwise auto-calculate based on margin
+      let finalSellPrice = parseFloat(rawItem.sellPrice) || 0;
+      const currentMargin = existingItem.profitMargin || 15;
 
-      stock.sellPrice = newSellPrice;
-      existingItem.sellPrice = newSellPrice;
+      if (finalSellPrice <= 0 && newCostPrice > 0) {
+        finalSellPrice = Math.round(newCostPrice * (1 + currentMargin / 100) * 100) / 100;
+      } else if (finalSellPrice > 0 && newCostPrice > 0) {
+        // Update item's profit margin based on the new provided sell price
+        existingItem.profitMargin = Math.round(((finalSellPrice / newCostPrice) - 1) * 100 * 100) / 100;
+      } else if (finalSellPrice <= 0) {
+        finalSellPrice = existingItem.sellPrice;
+      }
+
+      stock.sellPrice = finalSellPrice;
+      existingItem.sellPrice = finalSellPrice;
       existingItem.updatedAt = now;
 
       stock.lastUpdated = now;
 
       // Persist
-      const tx = db.transaction([STORE_ITEMS, STORE_STOCKS, "stock_movements", "price_history"], 'readwrite');
-      await tx.objectStore(STORE_STOCKS).put(stock);
-      await tx.objectStore(STORE_ITEMS).put(existingItem);
+      const tx = db.transaction([STORES.ITEMS, STORES.STOCKS, STORES.STOCK_MOVEMENTS, STORES.PRICE_HISTORY], 'readwrite');
+      await tx.objectStore(STORES.STOCKS).put(stock);
+      await tx.objectStore(STORES.ITEMS).put(existingItem);
 
       // Record Price History if cost changed
       if (importCostPrice > 0) {
@@ -495,7 +509,7 @@ export async function deleteItem(itemId) {
     }
 
     // 2. Check Stocks (Optional: Check if quantity is > 0)
-    const allStocks = await db.getAll(STORE_STOCKS);
+    const allStocks = await db.getAll(STORES.STOCKS);
     const itemStocks = allStocks.filter(s => s.itemId === itemId);
     const hasInventory = itemStocks.some(s => s.quantity > 0);
 
@@ -514,7 +528,7 @@ export async function deleteItem(itemId) {
     // DECISION: Since we verified NO transactions, a Hard Delete is actually safe and cleaner.
     // BUT to keep history if he changes his mind, let's just mark isDeleted=true
 
-    const item = await db.get(STORE_ITEMS, itemId);
+    const item = await db.get(STORES.ITEMS, itemId);
     if (!item) return { success: false, errors: ["الصنف غير موجود"] };
 
     item.isDeleted = true;

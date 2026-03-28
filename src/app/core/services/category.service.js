@@ -6,7 +6,7 @@ import { addLog } from "./log.service";
 import { EVENT_TYPES } from "../../../constants/eventTypes";
 import { LOG_SEVERITY } from "../../../constants/logSeverity";
 
-const STORE_NAME = "categories";
+import { STORES } from "../constants/database";
 
 // Add new category
 export async function addCategory(rawCategory) {
@@ -21,7 +21,7 @@ export async function addCategory(rawCategory) {
         };
 
         const db = await initDB();
-        await db.put(STORE_NAME, category);
+    await db.put(STORES.CATEGORIES, category);
         await trackDataChange();
 
         await addLog(EVENT_TYPES.CATEGORY_CREATED, {
@@ -39,10 +39,10 @@ export async function addCategory(rawCategory) {
 // Get all categories with dynamic itemCount
 export async function getCategories() {
     const db = await initDB();
-    const categories = await db.getAll(STORE_NAME);
+    const categories = await db.getAll(STORES.CATEGORIES);
 
     // Fallback: Get all items to calculate counts if itemCount in DB is not reliable or if we want on-the-fly accuracy
-    const items = await db.getAll("items");
+    const items = await db.getAll(STORES.ITEMS);
 
     return categories.map(cat => ({
         ...cat,
@@ -53,10 +53,10 @@ export async function getCategories() {
 // Get category by ID with dynamic itemCount
 export async function getCategoryById(id) {
     const db = await initDB();
-    const category = await db.get(STORE_NAME, id);
+    const category = await db.get(STORES.CATEGORIES, id);
     if (!category) return null;
 
-    const items = await db.getAll("items");
+    const items = await db.getAll(STORES.ITEMS);
     return {
         ...category,
         itemCount: items.filter(i => i.categoryId === id && !i.isDeleted).length
@@ -66,7 +66,7 @@ export async function getCategoryById(id) {
 // Update category
 export async function updateCategory(id, updates) {
     const db = await initDB();
-    const category = await db.get(STORE_NAME, id);
+    const category = await db.get(STORES.CATEGORIES, id);
 
     if (!category) {
         return { success: false, errors: ["Category not found"] };
@@ -78,7 +78,7 @@ export async function updateCategory(id, updates) {
         updatedAt: Date.now(),
     };
 
-    await db.put(STORE_NAME, updatedCategory);
+    await db.put(STORES.CATEGORIES, updatedCategory);
     await trackDataChange();
 
     await addLog(EVENT_TYPES.CATEGORY_UPDATED, {

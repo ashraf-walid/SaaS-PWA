@@ -11,6 +11,7 @@ import DashboardLayout from '@/app/components/DashboardLayout';
 import Icons from '@/components/Icons';
 import { useTranslations, useLocale } from 'next-intl';
 import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
+import { ITEM_UNITS } from '@/app/core/constants/units';
 
 export default function EditItemPage({ params }) {
     const t = useTranslations('EditItem');
@@ -359,13 +360,11 @@ export default function EditItemPage({ params }) {
                                     required
                                     disabled={usageStatus.isUsedInInvoices || usageStatus.isUsedInInventory || usageStatus.isLinkedToAccounting}
                                 >
-                                    <option value="pcs" className="bg-background dark:bg-gray-900">{t('form.unit_pcs')}</option>
-                                    <option value="kg" className="bg-background dark:bg-gray-900">{t('form.unit_kg')}</option>
-                                    <option value="carton" className="bg-background dark:bg-gray-900">{t('form.unit_carton')}</option>
-                                    <option value="meter" className="bg-background dark:bg-gray-900">{t('form.unit_meter')}</option>
-                                    <option value="can" className="bg-background dark:bg-gray-900">{t('form.unit_can')}</option>
-                                    <option value="liter" className="bg-background dark:bg-gray-900">{t('form.unit_liter')}</option>
-                                    <option value="both" className="bg-background dark:bg-gray-900">{t('form.unit_both')}</option>
+                                    {ITEM_UNITS.map((unit) => (
+                                        <option key={unit.value} value={unit.value} className="bg-background dark:bg-gray-900">
+                                            {t(unit.label)}
+                                        </option>
+                                    ))}
                                 </select>
                             </div>
                         </div>

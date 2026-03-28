@@ -1,0 +1,22 @@
+export const STORES = {
+  ITEMS: 'items',
+  STOCKS: 'stocks',
+  CATEGORIES: 'categories',
+  LOCATIONS: 'locations',
+  SALES: 'sales',
+  SALE_RETURNS: 'sale_returns',
+  PURCHASES: 'purchases',
+  PURCHASE_RETURNS: 'purchase_returns',
+  TREASURY: 'treasury',
+  CUSTOMERS: 'customers',
+  CUSTOMER_PAYMENTS: 'customer_payments',
+  SUPPLIERS: 'suppliers',
+  SUPPLIER_PAYMENTS: 'supplier_payments',
+  EXPENSES: 'expenses',
+  EXPENSE_CATEGORIES: 'expense_categories',
+  STOCK_MOVEMENTS: 'stock_movements',
+  PRICE_HISTORY: 'price_history',
+  EVENT_LOGS: 'event_logs',
+  SYSTEM_SETTINGS: 'system_settings',
+  APP_CONFIG: 'app-config'
+};

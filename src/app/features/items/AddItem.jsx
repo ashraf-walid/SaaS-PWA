@@ -9,6 +9,7 @@ import ItemSchema from "@/app/core/schemas/item.schema";
 import { getCategories, getOrCreateCategoryByName } from "@/app/core/services/category.service";
 import { getLocations, getDefaultLocationId } from "@/app/core/services/location.service";
 import { useTranslations, useLocale } from 'next-intl';
+import { ITEM_UNITS } from '@/app/core/constants/units';
 
 export default function AddItem() {
   const router = useRouter();
@@ -399,13 +400,11 @@ export default function AddItem() {
                 className="w-full bg-background dark:bg-gray-900 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary outline-none transition-all"
                 required
               >
-                <option value="pcs" className="bg-background dark:bg-gray-900">{t('form.unit_pcs')}</option>
-                <option value="kg" className="bg-background dark:bg-gray-900">{t('form.unit_kg')}</option>
-                <option value="carton" className="bg-background dark:bg-gray-900">{t('form.unit_carton')}</option>
-                <option value="meter" className="bg-background dark:bg-gray-900">{t('form.unit_meter')}</option>
-                <option value="can" className="bg-background dark:bg-gray-900">{t('form.unit_can')}</option>
-                <option value="liter" className="bg-background dark:bg-gray-900">{t('form.unit_liter')}</option>
-                <option value="both" className="bg-background dark:bg-gray-900">{t('form.unit_both')}</option>
+                {ITEM_UNITS.map((unit) => (
+                  <option key={unit.value} value={unit.value} className="bg-background dark:bg-gray-900">
+                    {t(unit.label)}
+                  </option>
+                ))}
               </select>
             </div>
           </div>
