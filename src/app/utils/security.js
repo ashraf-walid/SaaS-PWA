@@ -208,16 +208,27 @@ export async function syncLicenseWithServer(currentConfig) {
 
         const serverData = await response.json();
 
-        if (serverData.status === 'approved' && serverData.licenseToken === currentConfig.licenseToken) {
-            // Update the config with current server time and new checksum
-            const updatedConfig = await createSecureConfig({
-                ...currentConfig,
-                lastVerifiedTime: Date.now(),
-                serverValidated: true
-            });
+        if (serverData.status === 'pending') {
+            return { status: 'PENDING' };
+        }
 
-            console.log("✅ Server Sync Successful");
-            return { status: 'SYNCED', config: updatedConfig };
+        if (serverData.status === 'approved') {
+            if (serverData.licenseToken === currentConfig.licenseToken) {
+                // Update the config with current server time and new checksum
+                const updatedConfig = await createSecureConfig({
+                    ...currentConfig,
+                    lastVerifiedTime: Date.now(),
+                    serverValidated: true
+                });
+
+                console.log("✅ Server Sync Successful");
+                return { status: 'SYNCED', config: updatedConfig };
+            } else if (currentConfig.status === 'PENDING_APPROVAL') {
+                // Let the waiting-approval page handle actually saving the licenseToken
+                return { status: 'PENDING' };
+            } else {
+                return { status: 'INVALID', reason: 'REVOKED' };
+            }
         } else if (serverData.status === 'expired' || serverData.status === 'rejected') {
             return { status: 'INVALID', reason: serverData.status.toUpperCase() };
         } else {
