@@ -18,7 +18,7 @@ export default function InitializationPage() {
   const [loading, setLoading] = useState(false);
   const [preloading, setPreloading] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(null); // error now stores {title, message, type}
   const [cachingComplete, setCachingComplete] = useState(false);
 
   // Listen for PWA installation prompt
@@ -29,11 +29,28 @@ export default function InitializationPage() {
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
-
     return () => {
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     };
   }, []);
+
+  // Auto-hide error logic
+  useEffect(() => {
+    if (error) {
+      const timer = setTimeout(() => {
+        setError(null);
+      }, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [error]);
+
+  const showError = (message, title = null) => {
+    setError({
+      title: title || t('important_note'),
+      message: message,
+      type: 'error'
+    });
+  };
 
   const handleInstallApp = async () => {
     if (!deferredPrompt) return;
@@ -143,7 +160,7 @@ export default function InitializationPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
+    setError(null);
 
     if (isStepValid()) {
       setLoading(true);
@@ -166,7 +183,11 @@ export default function InitializationPage() {
         const result = await response.json();
 
         if (!response.ok) {
-          throw new Error(result.message || "Failed to send request");
+          // Handle specific error codes or use the server message
+          const errorMessage = result.message || ct('errors.general_desc');
+          showError(errorMessage, ct('errors.general_title'));
+          setLoading(false);
+          return;
         }
 
         // Case 1: Restored License (Smart Restore)
@@ -222,7 +243,7 @@ export default function InitializationPage() {
         setCachingComplete(true);
       } catch (err) {
         console.error("Submission Error:", err);
-        setError(err.message || "Unexpected error happened. Please try again.");
+        showError(err.message || ct('errors.general_desc'), ct('errors.general_title'));
       } finally {
         setLoading(false);
       }
@@ -551,11 +572,7 @@ export default function InitializationPage() {
               </div>
 
               {/* Error Message */}
-              {error && (
-                <div className="mt-4 p-3 bg-red-500/10 border border-red-500/20 text-red-500 rounded-lg text-sm mb-4">
-                  {error}
-                </div>
-              )}
+              {/* Space for inline error if needed, but we use Toast now */}
 
               {/* Navigation Buttons */}
               <div className="mt-8 flex justify-between pt-6 border-t border-border">
@@ -686,13 +703,13 @@ export default function InitializationPage() {
               </div>
 
               {error && (
-                <p className="text-destructive text-sm text-center">{error}</p>
+                <p className="text-destructive text-xs text-center animate-shake">{error.message}</p>
               )}
 
               <button
                 onClick={async () => {
                   setLoading(true);
-                  setError("");
+                  setError(null);
                   try {
                     const response = await fetch("/api/init", {
                       method: "POST",
@@ -731,11 +748,14 @@ export default function InitializationPage() {
                       await triggerPrecaching(router, locale);
                       setCachingComplete(true);
                     } else {
-                      if (!response.ok) throw new Error(result.message);
-                      setError(t('restore_not_found'));
+                      if (!response.ok) {
+                        showError(result.message || t('restore_fail'), t('important_note'));
+                        return;
+                      }
+                      showError(t('restore_not_found'));
                     }
                   } catch (e) {
-                    setError(t('restore_fail'));
+                    showError(t('restore_fail'));
                   } finally {
                     setLoading(false);
                   }
@@ -801,6 +821,37 @@ export default function InitializationPage() {
                 ) : (
                   <Icons.ChevronRight className="w-4 h-4" />
                 )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Global Premium Toast */}
+      {error && (
+        <div 
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] w-[calc(100%-2rem)] max-w-md animate-in fade-in slide-in-from-bottom-5 duration-300"
+          dir={locale === 'ar' ? 'rtl' : 'ltr'}
+        >
+          <div className="glass-panel overflow-hidden rounded-2xl border border-red-500/20 shadow-2xl shadow-red-500/10 flex items-stretch">
+            <div className="w-1.5 bg-red-500" />
+            <div className="flex-1 p-4 bg-red-500/5 backdrop-blur-md flex items-start gap-3">
+              <div className="p-2 rounded-full bg-red-500/10 text-red-500">
+                <Icons.AlertCircle className="w-5 h-5" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-sm font-bold text-foreground leading-none mb-1">
+                  {error.title}
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {error.message}
+                </p>
+              </div>
+              <button 
+                onClick={() => setError(null)}
+                className="p-1 hover:bg-red-500/10 rounded-lg transition-colors text-muted-foreground"
+              >
+                <Icons.X className="w-4 h-4" />
               </button>
             </div>
           </div>

@@ -7,8 +7,9 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import LanguageToggle from '@/components/LanguageToggle';
 import { useTranslations, useLocale } from 'next-intl';
 
-export default function TopStatusBar({ licenseStatus, isOnline, isSyncing, businessName }) {
+export default function TopStatusBar({ licenseStatus, isOnline, isSyncing, businessName, licenseToken }) {
     const t = useTranslations('Common');
+    const st = useTranslations('Subscription');
     const locale = useLocale();
     const [isSalesMenuOpen, setIsSalesMenuOpen] = useState(false);
     const salesMenuRef = useRef(null);
@@ -21,7 +22,6 @@ export default function TopStatusBar({ licenseStatus, isOnline, isSyncing, busin
     const [isSuppliersMenuOpen, setIsSuppliersMenuOpen] = useState(false);
     const suppliersMenuRef = useRef(null);
 
-    // Close menu when clicking outside
     // Close menu when clicking outside
     useEffect(() => {
         function handleClickOutside(event) {
@@ -62,6 +62,25 @@ export default function TopStatusBar({ licenseStatus, isOnline, isSyncing, busin
     };
 
     const license = getLicenseDisplay();
+
+    // Parse expiry from JWT
+    const jwtPayload = (() => {
+        try {
+            if (!licenseToken) return null;
+            const base64 = licenseToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+            return JSON.parse(decodeURIComponent(window.atob(base64).split('').map(c =>
+                '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+            ).join('')));
+        } catch { return null; }
+    })();
+    const expiresAt = jwtPayload?.expiresAt;
+    const daysRemaining = expiresAt
+        ? Math.ceil((new Date(expiresAt) - new Date()) / (1000 * 60 * 60 * 24))
+        : null;
+    const daysColor = daysRemaining === null ? '' :
+        daysRemaining <= 3 ? 'text-red-500' :
+        daysRemaining <= 7 ? 'text-amber-500' :
+        'text-emerald-500';
 
     const isOpLocked = licenseStatus !== 'ACTIVE';
 
@@ -405,6 +424,13 @@ export default function TopStatusBar({ licenseStatus, isOnline, isSyncing, busin
                         <span className={`text-sm font-medium ${license.color}`}>
                             {license.text}
                         </span>
+                        {daysRemaining !== null && (
+                            <span className={`text-xs font-bold px-2 py-0.5 rounded-full bg-secondary/80 ${daysColor}`}>
+                                {daysRemaining > 0
+                                    ? `${daysRemaining} ${t('day_unit')}`
+                                    : t('expired_license')}
+                            </span>
+                        )}
                     </div>
 
                     {/* Connection Status */}

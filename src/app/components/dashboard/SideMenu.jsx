@@ -4,11 +4,42 @@ import { useRouter, usePathname } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
 import { useTranslations, useLocale } from 'next-intl';
 
-export default function SideMenu({ isOperationLocked, isNavigationLocked }) {
+// Parse JWT payload safely
+function parseJwt(token) {
+    try {
+        const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        return JSON.parse(decodeURIComponent(window.atob(base64).split('').map(c =>
+            '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)
+        ).join('')));
+    } catch { return null; }
+}
+
+export default function SideMenu({ isOperationLocked, isNavigationLocked, licenseToken, licenseStatus }) {
     const t = useTranslations('Common');
+    const st = useTranslations('Subscription');
     const locale = useLocale();
     const router = useRouter();
     const pathname = usePathname();
+
+    // Compute expiry data from JWT
+    const jwtPayload = licenseToken ? parseJwt(licenseToken) : null;
+    const expiresAt = jwtPayload?.expiresAt || null;
+    const expDate = expiresAt ? new Date(expiresAt) : null;
+    const now = new Date();
+    const daysRemaining = expDate ? Math.ceil((expDate - now) / (1000 * 60 * 60 * 24)) : null;
+    const totalDays = jwtPayload?.plan === 'yearly' ? 365 : jwtPayload?.plan === 'trial' ? 14 : 30;
+    const progressPct = daysRemaining !== null ? Math.max(0, Math.min(100, (daysRemaining / totalDays) * 100)) : 0;
+    const expiryLabel = expDate ? expDate.toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : null;
+
+    const progressColor = daysRemaining === null ? 'bg-muted' :
+        daysRemaining <= 3 ? 'bg-red-500' :
+        daysRemaining <= 7 ? 'bg-amber-500' :
+        daysRemaining <= 14 ? 'bg-yellow-400' :
+        'bg-emerald-500';
+
+    const statusColor = licenseStatus === 'ACTIVE' ? 'text-emerald-500' :
+        licenseStatus === 'EXPIRED' ? 'text-red-500' :
+        'text-amber-500';
 
     const menuItems = [
         { icon: Icons.Home, label: t('home'), href: '/dashboard', locked: false, opLocked: false },
@@ -43,8 +74,8 @@ export default function SideMenu({ isOperationLocked, isNavigationLocked }) {
     const LockIcon = Icons.Lock;
 
     return (
-        <aside className="w-64 bg-secondary/30 dark:bg-black/20 border-e border-border/50 dark:border-white/10 min-h-[calc(100vh-60px)] transition-colors duration-300">
-            <nav className="p-4 space-y-1">
+        <aside className="w-64 bg-secondary/30 dark:bg-black/20 border-e border-border/50 dark:border-white/10 min-h-[calc(100vh-60px)] flex flex-col transition-colors duration-300">
+            <nav className="p-4 space-y-1 flex-1">
                 {menuItems.map((item, index) => {
                     if (item.divider) {
                         return <div key={index} className="border-t border-border/50 dark:border-white/10 my-2" />;
@@ -78,6 +109,47 @@ export default function SideMenu({ isOperationLocked, isNavigationLocked }) {
                     );
                 })}
             </nav>
+
+            {/* License Expiry Card */}
+            {expiryLabel && (
+                <div className="p-3 m-3 rounded-xl border border-border/60 dark:border-white/10 bg-background/60 dark:bg-white/3 space-y-2.5">
+                    {/* Header Row */}
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5">
+                            <Icons.CreditCard className="w-3.5 h-3.5 text-muted-foreground" />
+                            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                                {st('status')}
+                            </span>
+                        </div>
+                        <span className={`text-[10px] font-black uppercase ${statusColor}`}>
+                            {licenseStatus === 'ACTIVE' ? t('active_license') :
+                             licenseStatus === 'EXPIRED' ? t('expired_license') :
+                             t('pending_approval')}
+                        </span>
+                    </div>
+
+                    {/* Expiry Date */}
+                    <div className="flex items-center justify-between">
+                        <span className="text-[10px] text-muted-foreground">{st('expires_on')}</span>
+                        <span className="text-[11px] font-bold text-foreground" dir="ltr">{expiryLabel}</span>
+                    </div>
+
+                    {/* Progress Bar */}
+                    <div className="space-y-1">
+                        <div className="w-full h-1.5 bg-border/40 dark:bg-white/10 rounded-full overflow-hidden">
+                            <div
+                                className={`h-full rounded-full transition-all duration-700 ${progressColor}`}
+                                style={{ width: `${progressPct}%` }}
+                            />
+                        </div>
+                        <p className="text-[10px] text-muted-foreground/70 text-end">
+                            {daysRemaining !== null && daysRemaining > 0
+                                ? `${daysRemaining} ${t('day_unit')} ${st('days_remaining')}`
+                                : t('expired_license')}
+                        </p>
+                    </div>
+                </div>
+            )}
         </aside>
     );
 }

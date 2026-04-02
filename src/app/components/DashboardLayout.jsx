@@ -41,6 +41,7 @@ export default function DashboardLayout({ children }) {
     const isOperationLocked = licenseStatus !== 'ACTIVE';
     const isNavigationLocked = licenseStatus === 'PENDING_APPROVAL' || licenseStatus === 'REJECTED';
     const businessName = config?.businessData?.businessName || t('dashboard');
+    const licenseToken = config?.licenseToken || null;
 
     // Route Protection: Prevent direct URL access to creation/edit pages if license is not ACTIVE
     useEffect(() => {
@@ -75,11 +76,17 @@ export default function DashboardLayout({ children }) {
                 isOnline={isOnline}
                 isSyncing={isSyncing}
                 businessName={businessName}
+                licenseToken={licenseToken}
             />
 
             <div className="flex">
                 {/* Side Menu */}
-                <SideMenu licenseStatus={licenseStatus} isOperationLocked={isOperationLocked} isNavigationLocked={isNavigationLocked} />
+                <SideMenu
+                    licenseStatus={licenseStatus}
+                    isOperationLocked={isOperationLocked}
+                    isNavigationLocked={isNavigationLocked}
+                    licenseToken={licenseToken}
+                />
 
                 {/* Main Content Area */}
                 <main className="flex-1 p-6 relative">
