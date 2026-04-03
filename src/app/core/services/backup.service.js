@@ -96,6 +96,11 @@ export async function restoreBackup(backupObject) {
         const currentStoreNames = Array.from(db.objectStoreNames);
         const backupStoreNames = Object.keys(backupObject.data);
 
+        // ⚡ CRITICAL: Save the current license config BEFORE wiping the DB.
+        // This prevents an old backup from overwriting the active license,
+        // restoring an expired token, or binding to a different device.
+        const activeConfig = await db.get('app-config', 'config') || null;
+
         // We need a transaction that covers ALL stores involved (Current DB stores)
         // Note: If backup has a store that DOESN'T exist in DB Schema, we can't import it (Schema migration needed)
         // So we filter backup stores to valid current stores
@@ -111,11 +116,12 @@ export async function restoreBackup(backupObject) {
         const tx = db.transaction(currentStoreNames, 'readwrite');
 
         // Step A: CLEAR All Stores
-        // This is the "Wipe" phase. 
+        // This is the "Wipe" phase.
         await Promise.all(currentStoreNames.map(name => tx.objectStore(name).clear()));
 
-        // Step B: BULK INSERT
+        // Step B: BULK INSERT (skip app-config — handled separately below)
         for (const storeName of validTargetStores) {
+            if (storeName === 'app-config') continue; // ← protected store
             const records = backupObject.data[storeName];
             const store = tx.objectStore(storeName);
 
@@ -135,11 +141,22 @@ export async function restoreBackup(backupObject) {
             localStorage.setItem('last_db_change', backupObject.meta.updatedAt);
         }
 
-        // Sync sequence and metadata back to DB
-        const config = await db.get('app-config', 'config') || { id: 'config' };
-        config.sequence = backupObject.meta.sequence || 0;
-        config.updatedAt = backupObject.meta.updatedAt || Date.now();
-        await db.put('app-config', config);
+        // Step D: Re-write the ACTIVE config (license preserved), only update
+        // non-sensitive metadata (sequence, updatedAt) from the backup.
+        // This guarantees the restored backup cannot downgrade or expire the license.
+        const configToWrite = activeConfig
+            ? {
+                ...activeConfig,
+                sequence: backupObject.meta.sequence ?? activeConfig.sequence ?? 0,
+                updatedAt: backupObject.meta.updatedAt ?? activeConfig.updatedAt ?? Date.now(),
+            }
+            : {
+                id: 'config',
+                sequence: backupObject.meta.sequence || 0,
+                updatedAt: backupObject.meta.updatedAt || Date.now(),
+            };
+
+        await db.put('app-config', configToWrite);
 
         return { success: true };
 
