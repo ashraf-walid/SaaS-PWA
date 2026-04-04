@@ -12,7 +12,6 @@ import { recordMovement } from "./stock.service";
 import { STORES } from "../constants/database";
 
 
-
 /**
  * Add new item and its initial stock at a location
  */
@@ -210,7 +209,7 @@ export async function toggleItemStatus(itemId) {
 
   item.isActive = !item.isActive;
   item.updatedAt = Date.now();
-  await db.put(STORE_ITEMS, item);
+  await db.put(STORES.ITEMS, item);
   trackDataChange();
   return { success: true, data: item };
 }
@@ -358,7 +357,7 @@ export async function updateItem(itemId, updates) {
 export async function importItem(rawItem) {
   try {
     const db = await initDB();
-    const allItems = await db.getAll(STORE_ITEMS);
+    const allItems = await db.getAll(STORES.ITEMS);
     const locationId = rawItem.locationId || 'default';
     const now = Date.now();
 
@@ -535,7 +534,7 @@ export async function deleteItem(itemId) {
     item.isActive = false;
     item.updatedAt = Date.now();
 
-    await db.put(STORE_ITEMS, item);
+    await db.put(STORES.ITEMS, item);
     trackDataChange();
 
     await addLog(EVENT_TYPES.ITEM_DELETED, {
