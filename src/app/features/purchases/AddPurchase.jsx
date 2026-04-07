@@ -11,6 +11,7 @@ import { getSuppliers } from "@/app/core/services/supplier.service";
 import { getItems } from "@/app/core/services/item.service";
 import { getLocations, getDefaultLocationId } from "@/app/core/services/location.service";
 import ItemSearchSelect from '@/app/components/ItemSearchSelect';
+import SupplierSearchSelect from '@/app/components/SupplierSearchSelect';
 import QuickAddItemModal from '@/app/components/QuickAddItemModal';
 import { useTranslations, useLocale } from 'next-intl';
 
@@ -227,23 +228,23 @@ export default function AddPurchase() {
   return (
     <div className="max-w-7xl mx-auto pb-20" dir={isRTL ? 'rtl' : 'ltr'}>
       {/* Quick Add Item Modal */}
-      <QuickAddItemModal 
-          isOpen={isAddItemModalOpen}
-          onClose={() => {
-            setIsAddItemModalOpen(false);
-            setActiveRowIndex(null);
-          }}
-          onSuccess={async (newItem) => {
-             // 1. Refresh available items list
-             // Since we are in Purchase, we just need the descriptive price/name
-             const itemsData = await getItems(false);
-             setAvailableItems(itemsData.filter(i => i.isActive));
+      <QuickAddItemModal
+        isOpen={isAddItemModalOpen}
+        onClose={() => {
+          setIsAddItemModalOpen(false);
+          setActiveRowIndex(null);
+        }}
+        onSuccess={async (newItem) => {
+          // 1. Refresh available items list
+          // Since we are in Purchase, we just need the descriptive price/name
+          const itemsData = await getItems(false);
+          setAvailableItems(itemsData.filter(i => i.isActive));
 
-             // 2. Auto-select in the active row
-             if (activeRowIndex !== null) {
-               handleItemChange(activeRowIndex, 'itemId', newItem.id);
-             }
-          }}
+          // 2. Auto-select in the active row
+          if (activeRowIndex !== null) {
+            handleItemChange(activeRowIndex, 'itemId', newItem.id);
+          }
+        }}
       />
       {/* Header */}
       <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
@@ -328,26 +329,20 @@ export default function AddPurchase() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="md:col-span-2 relative group">
-                <select
+              <div className="md:col-span-2">
+                <SupplierSearchSelect
+                  suppliers={suppliers}
                   value={formData.supplierId}
-                  onChange={(e) => {
-                    const selected = suppliers.find(s => s.id === e.target.value);
+                  onSelect={(supplierId, supplierName) => {
                     setFormData(prev => ({
                       ...prev,
-                      supplierId: e.target.value,
-                      supplierName: e.target.value === 'CASH' ? t('supplier.cash') : (selected ? (selected.companyName || selected.name) : '')
-                    }))
+                      supplierId,
+                      supplierName
+                    }));
                   }}
-                  className={`w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-xl px-4 ${isRTL ? 'pr-12' : 'pl-12'} py-4 h-14 text-lg text-foreground outline-none focus:border-primary transition-all appearance-none`}
+                  placeholder={t('supplier.select')}
                   required
-                >
-                  <option value="CASH">{t('supplier.direct_cash')}</option>
-                  {suppliers.map(s => (
-                    <option key={s.id} value={s.id} className="bg-background dark:bg-gray-900 text-foreground">{s.companyName || s.name}</option>
-                  ))}
-                </select>
-                <Icons.User className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
+                />
               </div>
 
               <div className="bg-primary/5 rounded-xl border border-primary/20 p-4 flex flex-col justify-center">

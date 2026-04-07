@@ -12,6 +12,7 @@ import { getItems } from "@/app/core/services/item.service";
 import { getLocations, getDefaultLocationId } from "@/app/core/services/location.service";
 import { getStock } from "@/app/core/services/stock.service";
 import ItemSearchSelect from '@/app/components/ItemSearchSelect';
+import CustomerSearchSelect from '@/app/components/CustomerSearchSelect';
 import QuickAddItemModal from '@/app/components/QuickAddItemModal';
 import { useTranslations, useLocale } from 'next-intl';
 
@@ -336,33 +337,33 @@ export default function AddSale() {
       )}
 
       {/* Quick Add Item Modal */}
-      <QuickAddItemModal 
-          isOpen={isAddItemModalOpen}
-          onClose={() => {
-            setIsAddItemModalOpen(false);
-            setActiveRowIndex(null);
-          }}
-          onSuccess={async (newItem) => {
-             // 1. Refresh available items list
-             const itemsData = await getItems(false);
-             const stock = await getStock(newItem.id, formData.locationId);
-             const freshNewItem = {
-               ...newItem,
-               quantity: stock.quantity || 0,
-               sellPrice: Number((stock.sellPrice || 0).toFixed(2)),
-               costPrice: Number((stock.costPrice || 0).toFixed(2))
-             };
-             
-             setAvailableItems(prev => {
-               const filtered = prev.filter(i => i.id !== newItem.id);
-               return [...filtered, freshNewItem].filter(i => i.isActive);
-             });
+      <QuickAddItemModal
+        isOpen={isAddItemModalOpen}
+        onClose={() => {
+          setIsAddItemModalOpen(false);
+          setActiveRowIndex(null);
+        }}
+        onSuccess={async (newItem) => {
+          // 1. Refresh available items list
+          const itemsData = await getItems(false);
+          const stock = await getStock(newItem.id, formData.locationId);
+          const freshNewItem = {
+            ...newItem,
+            quantity: stock.quantity || 0,
+            sellPrice: Number((stock.sellPrice || 0).toFixed(2)),
+            costPrice: Number((stock.costPrice || 0).toFixed(2))
+          };
 
-             // 2. Auto-select in the active row
-             if (activeRowIndex !== null) {
-               handleItemChange(activeRowIndex, 'itemId', newItem.id);
-             }
-          }}
+          setAvailableItems(prev => {
+            const filtered = prev.filter(i => i.id !== newItem.id);
+            return [...filtered, freshNewItem].filter(i => i.isActive);
+          });
+
+          // 2. Auto-select in the active row
+          if (activeRowIndex !== null) {
+            handleItemChange(activeRowIndex, 'itemId', newItem.id);
+          }
+        }}
       />
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-4 gap-8">
@@ -382,25 +383,20 @@ export default function AddSale() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="md:col-span-2 relative group">
-                <select
-                  className={`w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-xl px-4 ${isRTL ? 'pr-12' : 'pl-12'} h-14 text-lg text-foreground outline-none focus:border-primary transition-all appearance-none`}
+              <div className="md:col-span-2">
+                <CustomerSearchSelect
+                  customers={customers}
                   value={formData.customerId}
-                  onChange={(e) => {
-                    const cust = customers.find(c => c.id === e.target.value);
+                  onSelect={(customerId, customerName) => {
                     setFormData(prev => ({
                       ...prev,
-                      customerId: e.target.value,
-                      customerName: e.target.value === 'CASH' ? t('customer.cash') : (cust ? cust.name : '')
-                    }))
+                      customerId,
+                      customerName
+                    }));
                   }}
-                >
-                  <option value="CASH">{t('customer.direct_cash')}</option>
-                  {customers.map(c => (
-                    <option key={c.id} value={c.id} className="bg-background dark:bg-gray-900 text-foreground">{c.name} {c.phone ? `(${c.phone})` : ''}</option>
-                  ))}
-                </select>
-                <Icons.Users className={`absolute ${isRTL ? 'right-4' : 'left-4'} top-4 text-muted-foreground group-focus-within:text-primary transition-colors`} />
+                  placeholder={t('customer.select')}
+                  required
+                />
               </div>
 
               <div className="bg-primary/5 rounded-xl border border-primary/20 p-4 flex flex-col justify-center">

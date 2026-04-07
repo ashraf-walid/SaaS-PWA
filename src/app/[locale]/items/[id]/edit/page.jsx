@@ -447,7 +447,7 @@ export default function EditItemPage({ params }) {
                                         onChange={(e) => setSelectedLocationId(e.target.value)}
                                         className="input-field appearance-none"
                                         required
-                                        disabled={usageStatus.isUsedInInvoices || usageStatus.isUsedInInventory || usageStatus.isLinkedToAccounting}
+                                        disabled={usageStatus.isUsedInInvoices || usageStatus.isLinkedToAccounting}
                                     >
                                         {locations.map(loc => (
                                             <option key={loc.id} value={loc.id} className="bg-background dark:bg-gray-900">{loc.name}</option>
@@ -465,7 +465,7 @@ export default function EditItemPage({ params }) {
                                             onChange={handleChange}
                                             min="0"
                                             className="input-field font-mono"
-                                            disabled={usageStatus.isUsedAtAll}
+                                            disabled={usageStatus.isUsedInInvoices || usageStatus.isLinkedToAccounting}
                                         />
                                     </div>
                                     <div className="space-y-2">
@@ -477,7 +477,7 @@ export default function EditItemPage({ params }) {
                                             onChange={handleChange}
                                             min="0"
                                             className="input-field font-mono"
-                                            disabled={usageStatus.isUsedAtAll}
+                                            disabled={usageStatus.isUsedInInvoices || usageStatus.isLinkedToAccounting}
                                         />
                                     </div>
                                 </div>

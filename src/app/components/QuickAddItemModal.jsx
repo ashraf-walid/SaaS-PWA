@@ -70,7 +70,7 @@ export default function QuickAddItemModal({ isOpen, onClose, onSuccess }) {
   // Debounce logic for costPrice to auto-calculate sellPrice (same as AddItem.jsx)
   useEffect(() => {
     if (!formData.costPrice || parseFloat(formData.costPrice) <= 0) return;
-    
+
     const timer = setTimeout(() => {
       const cost = parseFloat(formData.costPrice) || 0;
       if (cost > 0 && (!formData.sellPrice || parseFloat(formData.sellPrice) <= 0)) {
@@ -156,13 +156,13 @@ export default function QuickAddItemModal({ isOpen, onClose, onSuccess }) {
         {/* Header */}
         <div className="p-6 border-b border-border/50 dark:border-white/5 flex items-center justify-between bg-secondary/30 dark:bg-white/2">
           <div className="flex items-center gap-3">
-             <div className="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center text-primary">
-                <Icons.Plus className="w-6 h-6" />
-             </div>
-             <div>
-                <h3 className="text-xl font-black text-foreground">{t('title')}</h3>
-                <p className="text-xs text-muted-foreground">{t('subtitle')}</p>
-             </div>
+            <div className="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center text-primary">
+              <Icons.Plus className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-xl font-black text-foreground">{t('title')}</h3>
+              <p className="text-xs text-muted-foreground">{t('subtitle')}</p>
+            </div>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-muted dark:hover:bg-white/10 rounded-full transition-colors">
             <Icons.X className="w-6 h-6" />
@@ -218,30 +218,45 @@ export default function QuickAddItemModal({ isOpen, onClose, onSuccess }) {
               </datalist>
             </div>
 
+            <div>
+              <label className="text-xs font-black uppercase text-muted-foreground mb-2 block">{t('form.location_label')}</label>
+              <select
+                name="locationId"
+                value={formData.locationId}
+                onChange={handleChange}
+                className="w-full bg-secondary/20 dark:bg-black/40 border border-border/50 dark:border-white/5 rounded-xl px-4 py-3 text-foreground outline-none focus:border-primary transition-all appearance-none"
+                required
+              >
+                {locations.map(loc => (
+                  <option key={loc.id} value={loc.id}>{loc.name}</option>
+                ))}
+              </select>
+            </div>
+
             <div className="p-4 bg-primary/5 rounded-2xl border border-primary/10">
-               <label className="text-xs font-black uppercase text-primary mb-2 block">{t('form.cost_price_label')}</label>
-               <input
-                 type="number"
-                 name="costPrice"
-                 step="any"
-                 value={formData.costPrice}
-                 onChange={handleChange}
-                 className="bg-transparent text-xl font-black text-foreground outline-none w-full font-mono"
-                 placeholder="0.00"
-               />
+              <label className="text-xs font-black uppercase text-primary mb-2 block">{t('form.cost_price_label')}</label>
+              <input
+                type="number"
+                name="costPrice"
+                step="any"
+                value={formData.costPrice}
+                onChange={handleChange}
+                className="bg-transparent text-xl font-black text-foreground outline-none w-full font-mono"
+                placeholder="0.00"
+              />
             </div>
 
             <div className="p-4 bg-green-500/5 rounded-2xl border border-green-500/10">
-               <label className="text-xs font-black uppercase text-green-600 dark:text-green-500 mb-2 block">{t('form.sell_price_label')}</label>
-               <input
-                 type="number"
-                 name="sellPrice"
-                 step="any"
-                 value={formData.sellPrice}
-                 onChange={handleChange}
-                 className="bg-transparent text-xl font-black text-foreground outline-none w-full font-mono"
-                 placeholder="0.00"
-               />
+              <label className="text-xs font-black uppercase text-green-600 dark:text-green-500 mb-2 block">{t('form.sell_price_label')}</label>
+              <input
+                type="number"
+                name="sellPrice"
+                step="any"
+                value={formData.sellPrice}
+                onChange={handleChange}
+                className="bg-transparent text-xl font-black text-foreground outline-none w-full font-mono"
+                placeholder="0.00"
+              />
             </div>
 
             <div>
@@ -262,7 +277,7 @@ export default function QuickAddItemModal({ isOpen, onClose, onSuccess }) {
                 value={formData.unit}
                 onChange={handleChange}
                 className="w-full bg-secondary/20 dark:bg-black/40 border border-border/50 dark:border-white/5 rounded-xl px-4 py-3 text-foreground outline-none focus:border-primary transition-all appearance-none"
-                required 
+                required
               >
                 {ITEM_UNITS.map((unit) => (
                   <option key={unit.value} value={unit.value}>
