@@ -401,7 +401,7 @@ export default function EditItemPage({ params }) {
                                         min="0"
                                         step="0.5"
                                         className="input-field font-mono"
-                                        disabled={usageStatus.isUsedInInvoices || usageStatus.isUsedInInventory || usageStatus.isLinkedToAccounting}
+                                        disabled={usageStatus.isUsedInInvoices || usageStatus.isLinkedToAccounting}
                                     />
                                 </div>
                                 <div className="space-y-2">

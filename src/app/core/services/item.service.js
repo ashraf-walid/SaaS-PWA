@@ -316,7 +316,7 @@ export async function updateItem(itemId, updates) {
       stock.sellPrice = newSellPrice;
     }
 
-    if (updates.costPrice !== undefined) {
+    if (updates.costPrice !== undefined && parseFloat(updates.costPrice) !== stock.costPrice) {
       stock.costPrice = parseFloat(updates.costPrice);
       
       // Record in price history as ADJUSTMENT so stats are updated

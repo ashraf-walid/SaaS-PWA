@@ -173,14 +173,17 @@ export async function getLocationStock(locationId) {
     // Get all items to join with stock data
     const items = await db.getAll(STORE_ITEMS);
 
-    return locationStocks.map(stock => {
-        const item = items.find(i => i.id === stock.itemId);
-        return {
-            ...stock,
-            itemName: item ? item.name : "صنف محذوف",
-            itemSku: item ? item.sku : "---",
-            itemUnit: item ? item.unit : "",
-            itemCategoryId: item ? item.categoryId : null
-        };
-    });
+    return locationStocks
+        .map(stock => {
+            const item = items.find(i => i.id === stock.itemId);
+            if (!item || item.isDeleted) return null;
+            return {
+                ...stock,
+                itemName: item.name,
+                itemSku: item.sku || "---",
+                itemUnit: item.unit || "",
+                itemCategoryId: item.categoryId || null
+            };
+        })
+        .filter(Boolean);
 }
