@@ -57,6 +57,7 @@ export default function SideMenu({ isOperationLocked, isNavigationLocked, licens
         { divider: true },
         { icon: Icons.Wallet, label: t('treasury'), href: '/treasury', locked: isNavigationLocked, opLocked: isOperationLocked },
         { icon: Icons.Receipt, label: t('expenses'), href: '/expenses', locked: isNavigationLocked, opLocked: isOperationLocked },
+        { icon: Icons.BarChart3, label: t('profit_report'), href: '/dashboard/reports/profit', locked: isNavigationLocked, opLocked: isOperationLocked },
         { divider: true },
         { icon: Icons.Settings, label: t('settings'), href: '/settings', locked: false, opLocked: false },
     ];

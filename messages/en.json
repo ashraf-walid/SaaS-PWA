@@ -2,6 +2,8 @@
   "Common": {
     "dashboard": "Dashboard",
     "home": "Home",
+    "profit_report": "Profit Report",
+    "reports": "Reports",
     "expenses": "Expenses",
     "sales": "Sales",
     "sales_return": "Sales Return",
@@ -39,6 +41,7 @@
     "currency_egp": "EGP",
     "day_unit": "day",
     "no_results": "No results found",
+    "please_select_from_list": "Please select an item from the dropdown list",
     "no_sku": "No SKU",
     "last_sync": "Last Sync",
     "not_yet": "Not yet",
@@ -90,6 +93,29 @@
     "complete": "Complete",
     "inProgress": "In Progress",
     "cachingInfo": "This ensures the app works without internet connection"
+  },
+  "Reports": {
+    "profit": {
+      "title": "Profit and Loss Report",
+      "description": "Comprehensive overview of your organization's net profit over a specific period.",
+      "this_month": "This Month",
+      "last_month": "Last Month",
+      "this_year": "This Year",
+      "custom_period": "Custom Period",
+      "from_date": "From Date",
+      "to_date": "To Date",
+      "gross_profit": "Gross Profit",
+      "total_expenses": "Total Expenses",
+      "net_profit": "Net Profit",
+      "total_sales_amount": "Total Sales Amount",
+      "total_returns_amount": "Total Returns Amount",
+      "load_report": "Load Report",
+      "no_data": "No financial data available for this period.",
+      "summary": "Performance Summary",
+      "profit_margin": "Profit Margin",
+      "sales_count": "Sales Transactions",
+      "returns_count": "Return Transactions"
+    }
   },
   "Settings": {
     "title": "Settings",
@@ -178,7 +204,10 @@
     "delete_confirm": "Are you sure you want to delete this expense?",
     "amount_label": "Amount (EGP)",
     "category_select_hint": "Select Category",
-    "note_placeholder": "Write expense details here..."
+    "note_placeholder": "Write expense details here...",
+    "edit_expense_title": "Edit Expense Details",
+    "update_success": "Expense updated successfully",
+    "delete_success": "Expense deleted successfully"
   },
   "Sales": {
     "title": "Sales Record",

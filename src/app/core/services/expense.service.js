@@ -61,6 +61,35 @@ export async function getExpenses() {
 }
 
 /**
+ * Helper to check if a timestamp is from today
+ * Handles device clock manipulation by comparing with current time and ensuring
+ * it's the same calendar day.
+ */
+function isCreatedToday(createdAt) {
+    if (!createdAt) return false;
+    
+    const now = new Date();
+    const created = new Date(createdAt);
+    
+    // Basic calendar day check
+    const isSameDay = 
+        now.getFullYear() === created.getFullYear() &&
+        now.getMonth() === created.getMonth() &&
+        now.getDate() === created.getDate();
+        
+    if (!isSameDay) return false;
+
+    // Clock Manipulation Check: 
+    // If the current time is EARLIER than the creation time, 
+    // it means the user likely moved the clock back.
+    if (Date.now() < createdAt - 60000) { // 1 minute grace period for small drifts
+        return false;
+    }
+
+    return true;
+}
+
+/**
  * Add a new expense record
  */
 export async function addExpense(expenseData) {
@@ -110,11 +139,101 @@ export async function addExpense(expenseData) {
 }
 
 /**
- * Delete an expense (Warning: This doesn't currently revert treasury, but can be added if needed)
+ * Update an existing expense record (Atomic)
+ */
+export async function updateExpense(id, updates) {
+    try {
+        const db = await initDB();
+        const now = Date.now();
+
+        // 1. Fetch current record
+        const currentExpense = await db.get(STORE_EXPENSES, id);
+        if (!currentExpense) {
+            return { success: false, error: "المصروف غير موجود" };
+        }
+
+        // 2. Security Check: Only allow updates for expenses created TODAY
+        if (!isCreatedToday(currentExpense.createdAt)) {
+            return { success: false, error: "لا يمكن تعديل المصروفات التي تمت في أيام سابقة" };
+        }
+
+        const tx = db.transaction([STORE_EXPENSES, STORE_TREASURY], 'readwrite');
+        const expenseStore = tx.objectStore(STORE_EXPENSES);
+        const treasuryStore = tx.objectStore(STORE_TREASURY);
+
+        // 3. Update Expense Object
+        const updatedExpense = {
+            ...currentExpense,
+            ...updates,
+            amount: parseFloat(updates.amount) || currentExpense.amount,
+            updatedAt: now
+        };
+
+        await expenseStore.put(updatedExpense);
+
+        // 4. Update Treasury Entry
+        const treasuryEntries = await treasuryStore.getAll();
+        const treasuryEntry = treasuryEntries.find(e => e.expenseId === id);
+
+        if (treasuryEntry) {
+            await treasuryStore.put({
+                ...treasuryEntry,
+                amount: updatedExpense.amount,
+                expenseCategory: updatedExpense.categoryName,
+                description: `تعديل مصروف: ${updatedExpense.categoryName} - ${updatedExpense.note || ''}`,
+                updatedAt: now
+            });
+        }
+
+        await tx.done;
+        await trackDataChange();
+
+        return { success: true, data: updatedExpense };
+    } catch (error) {
+        console.error("Update Expense Error:", error);
+        return { success: false, error: "فشل تحديث المصروف" };
+    }
+}
+
+/**
+ * Delete an expense record (Atomic)
  */
 export async function deleteExpense(id) {
-    const db = await initDB();
-    await db.delete(STORE_EXPENSES, id);
-    await trackDataChange();
-    return { success: true };
+    try {
+        const db = await initDB();
+        
+        // 1. Fetch current record
+        const currentExpense = await db.get(STORE_EXPENSES, id);
+        if (!currentExpense) {
+            return { success: false, error: "المصروف غير موجود" };
+        }
+
+        // 2. Security Check: Only allow deletion for expenses created TODAY
+        if (!isCreatedToday(currentExpense.createdAt)) {
+            return { success: false, error: "لا يمكن حذف المصروفات التي تمت في أيام سابقة" };
+        }
+
+        const tx = db.transaction([STORE_EXPENSES, STORE_TREASURY], 'readwrite');
+        const expenseStore = tx.objectStore(STORE_EXPENSES);
+        const treasuryStore = tx.objectStore(STORE_TREASURY);
+
+        // 3. Delete Expense
+        await expenseStore.delete(id);
+
+        // 4. Delete Treasury Entry
+        const treasuryEntries = await treasuryStore.getAll();
+        const treasuryEntry = treasuryEntries.find(e => e.expenseId === id);
+        
+        if (treasuryEntry) {
+            await treasuryStore.delete(treasuryEntry.id);
+        }
+
+        await tx.done;
+        await trackDataChange();
+
+        return { success: true };
+    } catch (error) {
+        console.error("Delete Expense Error:", error);
+        return { success: false, error: "فشل حذف المصروف" };
+    }
 }

@@ -2,6 +2,8 @@
   "Common": {
     "dashboard": "لوحة التحكم",
     "home": "الرئيسية",
+    "profit_report": "تقرير الأرباح",
+    "reports": "التقارير",
     "expenses": "المصاريف",
     "sales": "المبيعات",
     "sales_return": "مرتجع مبيعات",
@@ -39,6 +41,7 @@
     "currency_egp": "EGP",
     "day_unit": "يوم",
     "no_results": "لم يتم العثور على نتائج",
+    "please_select_from_list": "يرجى اختيار عنصر من القائمة المنسدلة",
     "no_sku": "بدون SKU",
     "last_sync": "آخر مزامنة",
     "not_yet": "لم يتم بعد",
@@ -90,6 +93,29 @@
     "complete": "مكتمل",
     "inProgress": "قيد التنفيذ",
     "cachingInfo": "هذا يضمن عمل التطبيق بدون اتصال بالإنترنت"
+  },
+  "Reports": {
+    "profit": {
+      "title": "تقرير الأرباح والمصروفات",
+      "description": "نظرة شاملة لصافي أرباح مؤسستك خلال فترة محددة.",
+      "this_month": "الشهر الحالي",
+      "last_month": "الشهر الماضي",
+      "this_year": "العام الحالي",
+      "custom_period": "فترة مخصصة",
+      "from_date": "من تاريخ",
+      "to_date": "إلى تاريخ",
+      "gross_profit": "إجمالي الربح",
+      "total_expenses": "إجمالي المصروفات",
+      "net_profit": "المحصلة (صافي الربح)",
+      "total_sales_amount": "إجمالي المبيعات",
+      "total_returns_amount": "إجمالي المرتجعات",
+      "load_report": "عرض التقرير",
+      "no_data": "لا تتوفر بيانات مالية لهذه الفترة.",
+      "summary": "ملخص الأداء",
+      "profit_margin": "هامش الربح",
+      "sales_count": "حركة مبيعات",
+      "returns_count": "حركة مرتجعات"
+    }
   },
   "Settings": {
     "title": "الإعدادات",
@@ -177,7 +203,10 @@
     "delete_confirm": "هل أنت متأكد من حذف هذا المصروف؟",
     "amount_label": "المبلغ (EGP)",
     "category_select_hint": "اختر التصنيف",
-    "note_placeholder": "اكتب تفاصيل المصروف هنا..."
+    "note_placeholder": "اكتب تفاصيل المصروف هنا...",
+    "edit_expense_title": "تعديل بيانات المصروف",
+    "update_success": "تم تحديث المصروف بنجاح",
+    "delete_success": "تم حذف المصروف بنجاح"
   },
   "Sales": {
     "title": "سجل المبيعات",
@@ -644,7 +673,7 @@
       "column_total": "الإجمالي",
       "search_placeholder": "ابحث عن صنف...",
       "max_available": "أقصى كمية متاحة: {qty}",
-      "min_one_error": "يرجى إضافة صنف واحد على الأقل"
+      "min_one_error": "يرجى إضافة صنف واحد على الأقل من القائمة"
     },
     "notes": {
       "label": "ملاحظات الفاتورة",

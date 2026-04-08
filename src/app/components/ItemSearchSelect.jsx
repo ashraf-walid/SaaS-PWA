@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import Icons from '@/components/Icons';
 import { useTranslations, useLocale } from 'next-intl';
@@ -19,12 +19,14 @@ export default function ItemSearchSelect({
     const [isOpen, setIsOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [filteredItems, setFilteredItems] = useState([]);
+    const [highlightedIndex, setHighlightedIndex] = useState(0);
     const [coords, setCoords] = useState(null);
     const containerRef = useRef(null);
     const inputRef = useRef(null);
+    const dropdownRef = useRef(null);
 
-    // Get the currently selected item object
-    const selectedItem = items.find(i => i.id === value);
+    // Get the currently selected item object - Memoized to prevent redundant searches on every re-render (e.g. while typing)
+    const selectedItem = useMemo(() => items.find(i => i.id === value), [items, value]);
 
     // Update coordinates
     const updateCoords = () => {
@@ -41,6 +43,7 @@ export default function ItemSearchSelect({
     const handleOpen = () => {
         updateCoords();
         setIsOpen(true);
+        setHighlightedIndex(0);
     };
 
     useEffect(() => {
@@ -54,28 +57,36 @@ export default function ItemSearchSelect({
         };
     }, [isOpen]);
 
-    // Filter items based on search term
+    // Filter items based on search term with debounce
     useEffect(() => {
-        if (!searchTerm.trim()) {
-            setFilteredItems(items.slice(0, 50));
-            return;
-        }
+        const timer = setTimeout(() => {
+            if (!searchTerm.trim()) {
+                setFilteredItems(items.slice(0, 50));
+                setHighlightedIndex(0);
+                return;
+            }
 
-        const lowerSearch = searchTerm.toLowerCase();
-        const filtered = items.filter(item =>
-            item.name.toLowerCase().includes(lowerSearch) ||
-            (item.sku && item.sku.toLowerCase().includes(lowerSearch))
-        );
-        setFilteredItems(filtered.slice(0, 50));
+            const lowerSearch = searchTerm.toLowerCase().trim();
+            const words = lowerSearch.split(/\s+/);
+            const filtered = items.filter(item => {
+                const name = item.name.toLowerCase();
+                const sku = item.sku?.toLowerCase() || '';
+                // Check every word exists in name OR sku
+                return words.every(word => name.includes(word) || sku.includes(word));
+            });
+            setFilteredItems(filtered.slice(0, 50));
+            setHighlightedIndex(0);
+        }, 300);
+
+        return () => clearTimeout(timer);
     }, [searchTerm, items]);
 
     // Handle clicking outside to close
     useEffect(() => {
         const handleClickOutside = (event) => {
             if (containerRef.current && !containerRef.current.contains(event.target)) {
-                // Also check if click is within the portal (dropdown)
-                const dropdown = document.getElementById('search-dropdown-portal');
-                if (dropdown && dropdown.contains(event.target)) return;
+                // Also check if click is within the portal (dropdown) via ref
+                if (dropdownRef.current && dropdownRef.current.contains(event.target)) return;
 
                 setIsOpen(false);
             }
@@ -90,6 +101,34 @@ export default function ItemSearchSelect({
         setIsOpen(false);
     };
 
+    // Keyboard navigation
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const handleKeyDown = (e) => {
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setHighlightedIndex(prev =>
+                    prev < filteredItems.length - 1 ? prev + 1 : prev
+                );
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setHighlightedIndex(prev => prev > 0 ? prev - 1 : 0);
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (filteredItems[highlightedIndex]) {
+                    handleSelect(filteredItems[highlightedIndex]);
+                }
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                setIsOpen(false);
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyDown);
+        return () => document.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen, highlightedIndex, filteredItems]);
+
     const setTermFromItem = (item) => {
         setSearchTerm(item ? `${item.name} (${item.sku || ct('no_sku')})` : '');
     };
@@ -103,9 +142,20 @@ export default function ItemSearchSelect({
         }
     }, [value, selectedItem, ct]);
 
+    // Ensure browser validation blocks submission if required but no item is selected
+    useEffect(() => {
+        if (inputRef.current && required) {
+            if (!value) {
+                inputRef.current.setCustomValidity(ct('please_select_from_list') || 'Please select an item from the list');
+            } else {
+                inputRef.current.setCustomValidity('');
+            }
+        }
+    }, [value, required, ct]);
+
     const dropdownMenu = isOpen && coords && (
         <div
-            id="search-dropdown-portal"
+            ref={dropdownRef}
             className="fixed z-9999 bg-background dark:bg-gray-900 border border-border dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-75 overflow-y-auto backdrop-blur-3xl animate-in fade-in zoom-in-95 duration-200"
             style={{
                 top: coords.top + 8,
@@ -116,12 +166,17 @@ export default function ItemSearchSelect({
         >
             {filteredItems.length > 0 ? (
                 <div className="p-2 space-y-1">
-                    {filteredItems.map(item => (
+                    {filteredItems.map((item, index) => (
                         <button
                             key={item.id}
                             type="button"
                             onClick={() => handleSelect(item)}
-                            className={`w-full ${locale === 'ar' ? 'text-right' : 'text-left'} px-4 py-3 rounded-xl transition-all flex items-center justify-between group ${item.id === value ? 'bg-primary/20 text-primary' : 'hover:bg-secondary/50 dark:hover:bg-white/5 text-muted-foreground'}`}
+                            className={`w-full ${locale === 'ar' ? 'text-right' : 'text-left'} px-4 py-3 rounded-xl transition-all flex items-center justify-between group ${item.id === value
+                                ? 'bg-primary/20 text-primary'
+                                : highlightedIndex === index
+                                    ? 'bg-secondary/70 dark:bg-white/10'
+                                    : 'hover:bg-secondary/50 dark:hover:bg-white/5 text-muted-foreground'
+                                }`}
                         >
                             <div className="flex flex-col flex-1">
                                 <div className="flex justify-between items-center">
@@ -167,7 +222,7 @@ export default function ItemSearchSelect({
                         if (!e.target.value) onSelect('');
                     }}
                     onFocus={handleOpen}
-                    required={required && !value}
+                    required={required}
                 />
 
                 {searchTerm && (

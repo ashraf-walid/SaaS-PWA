@@ -33,7 +33,9 @@ export async function addSaleReturn(rawReturn) {
             refundedAmount,
             remainingAmount,
             createdAt: now,
-            updatedAt: now
+            updatedAt: now,
+            totalCostReversed: 0,
+            totalProfitReversed: 0
         };
 
         const locationId = saleReturn.locationId || 'default';
@@ -47,10 +49,12 @@ export async function addSaleReturn(rawReturn) {
             'readwrite'
         );
 
-        // A. Store the Return Invoice
-        await tx.objectStore(STORE_RETURNS).add(saleReturn);
+        // Fetch original sale to calculate precise reversed profit
+        const originalSale = await tx.objectStore(STORE_SALES).get(saleReturn.saleId);
+        let totalCostReversed = 0;
+        let totalProfitReversed = 0;
 
-        // B. Update Inventory (Increase Stock)
+        // A. Update Inventory (Increase Stock) and Calculate Profit Reversal
         const stockStore = tx.objectStore(STORE_STOCKS);
         for (const rItem of saleReturn.items) {
             const stockId = `${rItem.itemId}_${locationId}`;
@@ -72,6 +76,17 @@ export async function addSaleReturn(rawReturn) {
                 });
             }
 
+            // Profit Reversal Calculation
+            const saleItem = originalSale?.items?.find(i => i.itemId === rItem.itemId);
+            const originalCost = saleItem?.costPriceSnapshot || 0;
+            const originalPrice = saleItem?.unitPrice || parseFloat(rItem.unitPrice) || 0;
+            
+            rItem.costPriceSnapshot = originalCost;
+            const profitReversed = (originalPrice - originalCost) * returnQty;
+            
+            totalCostReversed += (originalCost * returnQty);
+            totalProfitReversed += profitReversed;
+
             // Record Movement
             await recordMovement(tx, {
                 itemId: rItem.itemId,
@@ -82,6 +97,12 @@ export async function addSaleReturn(rawReturn) {
                 description: `مرتجع مبيعات فاتورة رقم ${saleReturn.returnNumber}`
             });
         }
+
+        saleReturn.totalCostReversed = parseFloat(totalCostReversed.toFixed(2));
+        saleReturn.totalProfitReversed = parseFloat(totalProfitReversed.toFixed(2));
+
+        // B. Store the Return Invoice (After calculating reversed profit)
+        await tx.objectStore(STORE_RETURNS).add(saleReturn);
 
         // C. Update Customer Balance (If not CASH customer)
         // For a return, we DECREASE the customer's debt if it was a credit sale return

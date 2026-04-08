@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import Icons from '@/components/Icons';
 import { useTranslations, useLocale } from 'next-intl';
@@ -24,9 +24,12 @@ export default function SupplierSearchSelect({
   const [coords, setCoords] = useState(null);
   const containerRef = useRef(null);
   const inputRef = useRef(null);
+  const dropdownRef = useRef(null);
 
-  // Get the currently selected supplier object
-  const selectedSupplier = value === 'CASH' ? { id: 'CASH', name: t('supplier.direct_cash') } : suppliers.find(s => s.id === value);
+  // Get the currently selected supplier object - Memoized to prevent redundant searches
+  const selectedSupplier = useMemo(() => 
+    value === 'CASH' ? { id: 'CASH', name: t('supplier.direct_cash') } : suppliers.find(s => s.id === value),
+  [suppliers, value, t]);
 
   // Update coordinates
   const updateCoords = () => {
@@ -57,31 +60,36 @@ export default function SupplierSearchSelect({
     };
   }, [isOpen]);
 
-  // Filter suppliers based on search term
+  // Filter suppliers based on search term with debounce
   useEffect(() => {
-    // Always include CASH option at the top
-    const cashOption = { id: 'CASH', name: t('supplier.direct_cash'), companyName: '', phone: '' };
+    const timer = setTimeout(() => {
+      // Always include CASH option at the top
+      const cashOption = { id: 'CASH', name: t('supplier.direct_cash'), companyName: '', phone: '' };
 
-    if (!searchTerm.trim()) {
-      setFilteredSuppliers([cashOption, ...suppliers.slice(0, 50)]);
-      return;
-    }
+      if (!searchTerm.trim()) {
+        setFilteredSuppliers([cashOption, ...suppliers.slice(0, 50)]);
+        return;
+      }
 
-    const lowerSearch = searchTerm.toLowerCase();
-    const filtered = suppliers.filter(supplier =>
-      (supplier.name && supplier.name.toLowerCase().includes(lowerSearch)) ||
-      (supplier.companyName && supplier.companyName.toLowerCase().includes(lowerSearch)) ||
-      (supplier.phone && supplier.phone.includes(lowerSearch))
-    );
-    setFilteredSuppliers([cashOption, ...filtered.slice(0, 50)]);
+      const lowerSearch = searchTerm.toLowerCase().trim();
+      const words = lowerSearch.split(/\s+/);
+      const filtered = suppliers.filter(supplier => {
+        const name = supplier.name?.toLowerCase() || '';
+        const companyName = supplier.companyName?.toLowerCase() || '';
+        const phone = supplier.phone?.toLowerCase() || '';
+        return words.every(word => name.includes(word) || companyName.includes(word) || phone.includes(word));
+      });
+      setFilteredSuppliers([cashOption, ...filtered.slice(0, 50)]);
+    }, 300);
+
+    return () => clearTimeout(timer);
   }, [searchTerm, suppliers, t]);
 
   // Handle clicking outside to close
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
-        const dropdown = document.getElementById('supplier-search-dropdown-portal');
-        if (dropdown && dropdown.contains(event.target)) return;
+        if (dropdownRef.current && dropdownRef.current.contains(event.target)) return;
         setIsOpen(false);
       }
     };
@@ -147,9 +155,20 @@ export default function SupplierSearchSelect({
     }
   }, [value, selectedSupplier]);
 
+  // Ensure browser validation blocks submission if required but no supplier is selected
+  useEffect(() => {
+    if (inputRef.current && required) {
+      if (!value) {
+        inputRef.current.setCustomValidity(ct('please_select_from_list') || 'Please select from the list');
+      } else {
+        inputRef.current.setCustomValidity('');
+      }
+    }
+  }, [value, required, ct]);
+
   const dropdownMenu = isOpen && coords && (
     <div
-      id="supplier-search-dropdown-portal"
+      ref={dropdownRef}
       className="fixed z-9999 bg-background dark:bg-gray-900 border border-border dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-96 overflow-y-auto backdrop-blur-3xl animate-in fade-in zoom-in-95 duration-200"
       style={{
         top: coords.top + 8,
@@ -227,7 +246,7 @@ export default function SupplierSearchSelect({
             if (!e.target.value) onSelect('', '');
           }}
           onFocus={handleOpen}
-          required={required && !value}
+          required={required}
         />
 
         {searchTerm && (

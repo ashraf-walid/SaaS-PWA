@@ -9,6 +9,7 @@
 export const ROUTES = [
     // Main Dashboard (2)
     "/[locale]/dashboard", 
+    "/[locale]/dashboard/reports/profit",
     "/[locale]/waiting-approval",
 
     // Customers (5)

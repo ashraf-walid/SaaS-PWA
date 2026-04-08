@@ -5,7 +5,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import DashboardLayout from '@/app/components/DashboardLayout';
 import Icons from '@/components/Icons';
-import { getExpenses, addExpense, getExpenseCategories, addExpenseCategory, deleteExpense } from '@/app/core/services/expense.service';
+import { getExpenses, addExpense, getExpenseCategories, addExpenseCategory, deleteExpense, updateExpense } from '@/app/core/services/expense.service';
 import { Link } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 
@@ -19,7 +19,20 @@ export default function ExpensesPage() {
     const [loading, setLoading] = useState(true);
     const [filterCategory, setFilterCategory] = useState('all');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isCatModalOpen, setIsCatModalOpen] = useState(false);
+    const [editingExpense, setEditingExpense] = useState(null);
+
+    // Helper to check if expense was created today
+    const canModify = (createdAt) => {
+        if (!createdAt) return false;
+        const now = new Date();
+        const created = new Date(createdAt);
+        return now.getFullYear() === created.getFullYear() &&
+               now.getMonth() === created.getMonth() &&
+               now.getDate() === created.getDate() &&
+               Date.now() >= (createdAt - 60000); // Check for clock rollback too
+    };
 
     // Date Navigation State
     const [viewMode, setViewMode] = useState('all'); // 'daily', 'monthly' or 'all'
@@ -173,10 +186,33 @@ export default function ExpensesPage() {
         }
     };
 
+    const handleUpdateExpense = async (e) => {
+        e.preventDefault();
+        if (!editingExpense.amount || !editingExpense.categoryId) return;
+
+        const selectedCat = categories.find(c => c.id === editingExpense.categoryId);
+        const result = await updateExpense(editingExpense.id, {
+            ...editingExpense,
+            categoryName: selectedCat ? selectedCat.name : t('uncategorized')
+        });
+
+        if (result.success) {
+            setIsEditModalOpen(false);
+            setEditingExpense(null);
+            loadData();
+        } else {
+            alert(result.error);
+        }
+    };
+
     const handleDelete = async (id) => {
         if (confirm(t('delete_confirm'))) {
-            await deleteExpense(id);
-            loadData();
+            const result = await deleteExpense(id);
+            if (result.success) {
+                loadData();
+            } else {
+                alert(result.error);
+            }
         }
     };
 
@@ -385,9 +421,30 @@ export default function ExpensesPage() {
                                                 </span>
                                             </td>
                                             <td className="px-8 py-6">
-                                                <button onClick={() => handleDelete(exp.id)} className="p-3 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white rounded-2xl transition-all opacity-0 group-hover:opacity-100 shadow-lg">
-                                                    <Icons.Trash className="w-5 h-5" />
-                                                </button>
+                                                <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-all">
+                                                    {canModify(exp.createdAt) && (
+                                                        <>
+                                                            <button 
+                                                                onClick={() => {
+                                                                    setEditingExpense({
+                                                                        ...exp,
+                                                                        date: new Date(exp.date).toISOString().split('T')[0]
+                                                                    });
+                                                                    setIsEditModalOpen(true);
+                                                                }} 
+                                                                className="p-3 bg-blue-500/10 text-blue-500 hover:bg-blue-500 hover:text-white rounded-2xl transition-all shadow-lg"
+                                                            >
+                                                                <Icons.Edit className="w-5 h-5" />
+                                                            </button>
+                                                            <button 
+                                                                onClick={() => handleDelete(exp.id)} 
+                                                                className="p-3 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white rounded-2xl transition-all shadow-lg"
+                                                            >
+                                                                <Icons.Trash className="w-5 h-5" />
+                                                            </button>
+                                                        </>
+                                                    )}
+                                                </div>
                                             </td>
                                         </tr>
                                     ))
@@ -476,6 +533,89 @@ export default function ExpensesPage() {
                                 className="w-full py-6 bg-red-600 text-white font-black text-2xl rounded-3xl shadow-2xl shadow-red-500/30 transition-all hover:bg-red-500 hover:scale-[1.02] active:scale-95"
                             >
                                 {t('save_expense')}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Edit Expense Modal */}
+            {isEditModalOpen && editingExpense && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/90 backdrop-blur-md animate-in fade-in duration-300" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+                    <div className="bg-background dark:bg-gray-950 border border-border dark:border-white/10 rounded-[3rem] w-full max-w-lg overflow-hidden shadow-[0_0_100px_rgba(0,0,0,0.5)] relative">
+                        <div className="absolute top-0 left-0 w-full h-2 bg-linear-to-r from-transparent via-blue-500 to-transparent opacity-50"></div>
+
+                        <div className="p-10 border-b border-border dark:border-white/10 flex justify-between items-center">
+                            <div className="flex items-center gap-4">
+                                <div className="w-12 h-12 bg-blue-500/20 rounded-2xl flex items-center justify-center">
+                                    <Icons.Edit className="text-blue-500 w-6 h-6" />
+                                </div>
+                                <h2 className="text-3xl font-black text-foreground tracking-tight">{t('edit_expense_title') || 'تعديل مصروف'}</h2>
+                            </div>
+                            <button onClick={() => setIsEditModalOpen(false)} className="text-muted-foreground hover:text-foreground p-2 hover:bg-secondary rounded-2xl transition-all">
+                                <Icons.X className="w-8 h-8" />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleUpdateExpense} className="p-10 space-y-8">
+                            <div className="space-y-3">
+                                <label className="text-xs font-black text-muted-foreground uppercase tracking-widest block ml-1">{t('amount_label')}</label>
+                                <input
+                                    type="number"
+                                    required
+                                    value={editingExpense.amount}
+                                    onChange={(e) => setEditingExpense({ ...editingExpense, amount: e.target.value })}
+                                    className="w-full bg-secondary/30 dark:bg-white/5 border border-border dark:border-white/10 rounded-3xl px-6 py-6 text-5xl font-black text-foreground focus:border-blue-500 focus:ring-8 focus:ring-blue-500/5 outline-none transition-all shadow-inner text-center font-mono"
+                                    placeholder="0.00"
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-6">
+                                <div className="space-y-3">
+                                    <label className="text-xs font-black text-muted-foreground uppercase tracking-widest block ml-1">{t('category')}</label>
+                                    <div className="relative">
+                                        <select
+                                            required
+                                            value={editingExpense.categoryId}
+                                            onChange={(e) => setEditingExpense({ ...editingExpense, categoryId: e.target.value })}
+                                            className="w-full appearance-none bg-secondary/30 dark:bg-white/5 border border-border dark:border-white/10 rounded-2xl px-6 py-4 text-sm font-bold text-foreground focus:border-blue-500 outline-none transition-all h-14"
+                                        >
+                                            {categories.map(c => (
+                                                <option key={c.id} value={c.id} className="bg-background dark:bg-gray-950 text-foreground">{c.name}</option>
+                                            ))}
+                                        </select>
+                                        <div className={`absolute inset-y-0 ${locale === 'ar' ? 'right-4' : 'left-4'} flex items-center pointer-events-none text-muted-foreground`}>
+                                            <Icons.ChevronDown className="w-5 h-5" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div className="space-y-3">
+                                    <label className="text-xs font-black text-muted-foreground uppercase tracking-widest block ml-1">{t('date')}</label>
+                                    <input
+                                        type="date"
+                                        className="w-full bg-secondary/30 dark:bg-white/5 border border-border dark:border-white/10 rounded-2xl px-6 py-4 text-sm font-bold text-foreground outline-none cursor-not-allowed opacity-70 h-14"
+                                        value={editingExpense.date}
+                                        readOnly
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="space-y-3">
+                                <label className="text-xs font-black text-muted-foreground uppercase tracking-widest block ml-1">{t('note')}</label>
+                                <textarea
+                                    required
+                                    value={editingExpense.note || ''}
+                                    onChange={(e) => setEditingExpense({ ...editingExpense, note: e.target.value })}
+                                    className="w-full bg-secondary/30 dark:bg-white/5 border border-border dark:border-white/10 rounded-2xl px-6 py-4 text-sm font-bold text-foreground focus:border-blue-500 outline-none transition-all min-h-32 resize-none shadow-inner"
+                                    placeholder={t('note_placeholder')}
+                                />
+                            </div>
+
+                            <button
+                                type="submit"
+                                className="w-full py-6 bg-blue-600 text-white font-black text-2xl rounded-3xl shadow-2xl shadow-blue-500/30 transition-all hover:bg-blue-500 hover:scale-[1.02] active:scale-95"
+                            >
+                                {t('save_expense') || 'حفظ التعديلات'}
                             </button>
                         </form>
                     </div>

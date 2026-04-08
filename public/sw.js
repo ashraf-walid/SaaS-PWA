@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.5.4";
+const CACHE_VERSION = "v1.5.5";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 // A minimal offline fallback page that MUST exist in /public/offline.html
@@ -108,6 +108,12 @@ const staticPageFallbacks = [
   {
     regex: /^\/([a-z]{2})\/dashboard\/purchases\/new$/,
     path: "/dashboard/purchases/new",
+  },
+
+  // Profit Report Page
+  {
+    regex: /^\/([a-z]{2})\/dashboard\/reports\/profit$/,
+    path: "/dashboard/reports/profit",
   },
 ];
 

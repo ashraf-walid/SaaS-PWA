@@ -29,6 +29,8 @@ export async function addSale(rawSale) {
         let remainingAmount = 0;
         let changeDue = 0;
         let status = "OPEN";
+        let totalCost = 0;
+        let totalProfit = 0;
 
         if (paidAmount >= grandTotal) {
             status = "PAID";
@@ -87,10 +89,7 @@ export async function addSale(rawSale) {
         // 4. Execution (Atomic Transaction)
         const tx = db.transaction([STORE_SALES, STORE_CUSTOMERS, STORE_TREASURY, STORE_STOCKS, STORE_MOVEMENTS], 'readwrite');
 
-        // A. Store the Invoice
-        await tx.objectStore(STORE_SALES).add(sale);
-
-        // B. Update Inventory (Reduce Stock at location)
+        // A. Update Inventory (Reduce Stock at location) and Calculate Profit
         const stockStore = tx.objectStore(STORE_STOCKS);
         for (const sItem of sale.items) {
             const stockId = `${sItem.itemId}_${locationId}`;
@@ -102,6 +101,16 @@ export async function addSale(rawSale) {
                 // We don't log here because the transaction will abort and we catch it below
                 throw new Error(`الكمية غير كافية في هذا المخزن للصنف ${sItem.name || sItem.itemId}`);
             }
+
+            // Profit Calculation
+            const currentItemCost = parseFloat(stock.costPrice) || 0;
+            sItem.costPriceSnapshot = currentItemCost;
+            
+            const itemPrice = parseFloat(sItem.unitPrice) || 0;
+            const itemProfit = (itemPrice - currentItemCost) * saleQty;
+            
+            totalCost += (currentItemCost * saleQty);
+            totalProfit += itemProfit;
 
             stock.quantity = currentQty - saleQty;
             stock.lastUpdated = now;
@@ -117,6 +126,12 @@ export async function addSale(rawSale) {
                 description: `بيع فاتورة رقم ${sale.invoiceNumber}`
             });
         }
+
+        sale.totalCost = parseFloat(totalCost.toFixed(2));
+        sale.totalProfit = parseFloat(totalProfit.toFixed(2));
+
+        // B. Store the Invoice (After profit is calculated and attached to sale)
+        await tx.objectStore(STORE_SALES).add(sale);
 
         // C. Update Customer Balance (If not CASH customer)
         if (sale.customerId !== "CASH" && remainingAmount > 0) {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import Icons from '@/components/Icons';
 import { useTranslations, useLocale } from 'next-intl';
@@ -24,9 +24,12 @@ export default function CustomerSearchSelect({
   const [coords, setCoords] = useState(null);
   const containerRef = useRef(null);
   const inputRef = useRef(null);
+  const dropdownRef = useRef(null);
 
-  // Get the currently selected customer object
-  const selectedCustomer = value === 'CASH' ? { id: 'CASH', name: t('customer.direct_cash') } : customers.find(c => c.id === value);
+  // Get the currently selected customer object - Memoized to prevent redundant searches
+  const selectedCustomer = useMemo(() => 
+    value === 'CASH' ? { id: 'CASH', name: t('customer.direct_cash') } : customers.find(c => c.id === value),
+  [customers, value, t]);
 
   // Update coordinates
   const updateCoords = () => {
@@ -57,30 +60,35 @@ export default function CustomerSearchSelect({
     };
   }, [isOpen]);
 
-  // Filter customers based on search term
+  // Filter customers based on search term with debounce
   useEffect(() => {
-    // Always include CASH option at the top
-    const cashOption = { id: 'CASH', name: t('customer.direct_cash'), phone: '' };
+    const timer = setTimeout(() => {
+      // Always include CASH option at the top
+      const cashOption = { id: 'CASH', name: t('customer.direct_cash'), phone: '' };
 
-    if (!searchTerm.trim()) {
-      setFilteredCustomers([cashOption, ...customers.slice(0, 50)]);
-      return;
-    }
+      if (!searchTerm.trim()) {
+        setFilteredCustomers([cashOption, ...customers.slice(0, 50)]);
+        return;
+      }
 
-    const lowerSearch = searchTerm.toLowerCase();
-    const filtered = customers.filter(customer =>
-      customer.name.toLowerCase().includes(lowerSearch) ||
-      (customer.phone && customer.phone.includes(lowerSearch))
-    );
-    setFilteredCustomers([cashOption, ...filtered.slice(0, 50)]);
+      const lowerSearch = searchTerm.toLowerCase().trim();
+      const words = lowerSearch.split(/\s+/);
+      const filtered = customers.filter(customer => {
+        const name = customer.name?.toLowerCase() || '';
+        const phone = customer.phone?.toLowerCase() || '';
+        return words.every(word => name.includes(word) || phone.includes(word));
+      });
+      setFilteredCustomers([cashOption, ...filtered.slice(0, 50)]);
+    }, 300);
+
+    return () => clearTimeout(timer);
   }, [searchTerm, customers, t]);
 
   // Handle clicking outside to close
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
-        const dropdown = document.getElementById('customer-search-dropdown-portal');
-        if (dropdown && dropdown.contains(event.target)) return;
+        if (dropdownRef.current && dropdownRef.current.contains(event.target)) return;
         setIsOpen(false);
       }
     };
@@ -145,9 +153,20 @@ export default function CustomerSearchSelect({
     }
   }, [value, selectedCustomer]);
 
+  // Ensure browser validation blocks submission if required but no customer is selected
+  useEffect(() => {
+    if (inputRef.current && required) {
+      if (!value) {
+        inputRef.current.setCustomValidity(ct('please_select_from_list') || 'Please select from the list');
+      } else {
+        inputRef.current.setCustomValidity('');
+      }
+    }
+  }, [value, required, ct]);
+
   const dropdownMenu = isOpen && coords && (
     <div
-      id="customer-search-dropdown-portal"
+      ref={dropdownRef}
       className="fixed z-9999 bg-background dark:bg-gray-900 border border-border dark:border-white/10 rounded-2xl shadow-2xl overflow-hidden max-h-96 overflow-y-auto backdrop-blur-3xl animate-in fade-in zoom-in-95 duration-200"
       style={{
         top: coords.top + 8,
@@ -225,7 +244,7 @@ export default function CustomerSearchSelect({
             if (!e.target.value) onSelect('', '');
           }}
           onFocus={handleOpen}
-          required={required && !value}
+          required={required}
         />
 
         {searchTerm && (
