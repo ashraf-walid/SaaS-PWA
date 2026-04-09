@@ -59,8 +59,33 @@ export default function CustomerTransactionsPage({ params }) {
                 const customerSales = allSales.filter(sale => sale.customerId === customerId);
                 const customerReturns = (allReturns || []).filter(ret => ret.customerId === customerId);
 
+                // Calculate stats
+                const grossSales = customerSales.reduce((sum, s) => sum + (s.grandTotal || 0), 0);
+                const totalReturns = customerReturns.reduce((sum, r) => sum + (r.grandTotal || 0), 0);
+                const totalSales = grossSales - totalReturns;
+
+                const paidOnInvoices = customerSales.reduce((sum, s) => sum + (s.paidAmount || 0), 0);
+                const refundedOnReturns = customerReturns.reduce((sum, r) => sum + (r.refundedAmount || 0), 0);
+                const directCollectionsTotal = allPayments.reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
+
+                const totalPaid = (paidOnInvoices - refundedOnReturns) + directCollectionsTotal;
+                
+                const opening = custData.balanceType === 'CREDIT' ? -(custData.openingBalance || 0) : (custData.openingBalance || 0);
+                const totalRemaining = opening + totalSales - totalPaid;
+
                 // Create Unified History
                 const unifiedHistory = [
+                    ...(custData.openingBalance > 0 ? [{
+                        id: 'opening-balance',
+                        type: 'OPENING',
+                        date: custData.createdAt,
+                        amount: Math.abs(opening),
+                        paid: 0,
+                        remaining: Math.abs(opening),
+                        reference: t('type_opening'),
+                        status: 'INITIAL',
+                        raw: {}
+                    }] : []),
                     ...customerSales.map(s => ({
                         id: s.id,
                         type: 'SALE',
@@ -98,18 +123,6 @@ export default function CustomerTransactionsPage({ params }) {
                 ].sort((a, b) => new Date(b.date) - new Date(a.date));
 
                 setHistory(unifiedHistory);
-
-                // Calculate stats
-                const grossSales = customerSales.reduce((sum, s) => sum + (s.grandTotal || 0), 0);
-                const totalReturns = customerReturns.reduce((sum, r) => sum + (r.grandTotal || 0), 0);
-                const totalSales = grossSales - totalReturns;
-
-                const paidOnInvoices = customerSales.reduce((sum, s) => sum + (s.paidAmount || 0), 0);
-                const refundedOnReturns = customerReturns.reduce((sum, r) => sum + (r.refundedAmount || 0), 0);
-                const directCollectionsTotal = allPayments.reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
-
-                const totalPaid = (paidOnInvoices - refundedOnReturns) + directCollectionsTotal;
-                const totalRemaining = totalSales - totalPaid;
 
                 setStats({
                     totalSales, // Net
@@ -352,6 +365,7 @@ export default function CustomerTransactionsPage({ params }) {
                                             const isSale = item.type === 'SALE';
                                             const isReturn = item.type === 'RETURN';
                                             const isCollection = item.type === 'COLLECTION';
+                                            const isOpening = item.type === 'OPENING';
                                             const rawData = item.raw;
                                             const hasItems = (isSale || isReturn) && rawData.items && rawData.items.length > 0;
                                             const hasDiscount = isSale && rawData.discount && rawData.discount > 0;
@@ -371,19 +385,23 @@ export default function CustomerTransactionsPage({ params }) {
                                                             <div className="flex items-center gap-2">
                                                                 <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${isSale ? 'bg-blue-500/10 text-blue-400' :
                                                                     isReturn ? 'bg-red-500/10 text-red-400' :
-                                                                        'bg-green-500/10 text-green-400'
+                                                                        isOpening ? 'bg-amber-500/10 text-amber-400' :
+                                                                            'bg-green-500/10 text-green-400'
                                                                     }`}>
                                                                     {isSale ? <Icons.Receipt className="w-4 h-4" /> :
                                                                         isReturn ? <Icons.CornerUpLeft className="w-4 h-4" /> :
-                                                                            <Icons.Banknote className="w-4 h-4" />}
+                                                                            isOpening ? <Icons.History className="w-4 h-4" /> :
+                                                                                <Icons.Banknote className="w-4 h-4" />}
                                                                 </div>
                                                                 <span className={`text-sm font-bold ${isSale ? 'text-blue-100' :
                                                                     isReturn ? 'text-red-100' :
-                                                                        'text-green-100'
+                                                                        isOpening ? 'text-amber-100' :
+                                                                            'text-green-100'
                                                                     }`}>
                                                                     {isSale ? t('type_sale') :
                                                                         isReturn ? t('type_return') :
-                                                                            t('type_collection')}
+                                                                            isOpening ? t('type_opening') :
+                                                                                t('type_collection')}
                                                                 </span>
                                                             </div>
                                                         </td>
@@ -405,20 +423,23 @@ export default function CustomerTransactionsPage({ params }) {
                                                             <span className="text-[10px] text-gray-500 mx-1">
                                                                 {isSale ? t('amount_label.debit') :
                                                                     isReturn ? t('amount_label.credit') :
-                                                                        t('amount_label.credit')}
+                                                                        isOpening ? (customer.balanceType === 'CREDIT' ? t('amount_label.credit') : t('amount_label.debit')) :
+                                                                            t('amount_label.credit')}
                                                             </span>
                                                         </td>
                                                         <td className="px-6 py-4 text-center">
-                                                            <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${(item.status === 'PAID' || item.status === 'COMPLETED') ? 'bg-green-500/10 text-green-400' :
-                                                                item.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-400' :
-                                                                    item.status === 'RETURNED' ? 'bg-red-500/10 text-red-400' :
-                                                                        'bg-red-500/10 text-red-400'
+                                                            <span className={`px-3 py-1 rounded-full text-[10px] font-black tracking-widest uppercase ${isOpening ? 'bg-purple-500/10 text-purple-400' :
+                                                                (item.status === 'PAID' || item.status === 'COMPLETED') ? 'bg-green-500/10 text-green-400' :
+                                                                    item.status === 'PARTIAL' ? 'bg-amber-500/10 text-amber-400' :
+                                                                        item.status === 'RETURNED' ? 'bg-red-500/10 text-red-400' :
+                                                                            'bg-red-500/10 text-red-400'
                                                                 }`}>
-                                                                {item.status === 'PAID' ? t('status.completed') :
-                                                                    item.status === 'COMPLETED' ? t('status.success') :
-                                                                        item.status === 'PARTIAL' ? t('status.partial') :
-                                                                            item.status === 'RETURNED' ? t('status.returned') :
-                                                                                t('status.open')}
+                                                                {isOpening ? t('status.initial') :
+                                                                    item.status === 'PAID' ? t('status.completed') :
+                                                                        item.status === 'COMPLETED' ? t('status.success') :
+                                                                            item.status === 'PARTIAL' ? t('status.partial') :
+                                                                                item.status === 'RETURNED' ? t('status.returned') :
+                                                                                    t('status.open')}
                                                             </span>
                                                         </td>
                                                         <td className="px-6 py-4 text-left no-print">

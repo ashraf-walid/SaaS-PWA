@@ -101,7 +101,7 @@
       "this_month": "الشهر الحالي",
       "last_month": "الشهر الماضي",
       "this_year": "العام الحالي",
-      "custom_period": "فترة مخصصة",
+      "custom": "فترة مخصصة",
       "from_date": "من تاريخ",
       "to_date": "إلى تاريخ",
       "gross_profit": "إجمالي الربح",
@@ -856,6 +856,7 @@
     "type_sale": "فاتورة مبيعات",
     "type_collection": "سند تحصيل",
     "type_return": "فاتورة مرتجع",
+    "type_opening": "رصيد افتتاحي",
     "ref_bank": "تحويل بنكي",
     "ref_check": "شيك",
     "ref_cash": "تحصيل نقدي",
@@ -868,7 +869,8 @@
       "success": "ناجح",
       "partial": "جزئي",
       "open": "مفتوح",
-      "returned": "مرتجع"
+      "returned": "مرتجع",
+      "initial": "رصيد مُثبت"
     },
     "expanded": {
       "items_title": "أصناف الفاتورة ({count})",

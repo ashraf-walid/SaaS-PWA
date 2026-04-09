@@ -111,7 +111,8 @@ export default function CustomersPage() {
                     const ror = refundedOnReturns[c.id] || 0;
                     const dct = directCollections[c.id] || 0;
                     const paid = (poi - ror) + dct;
-                    const remaining = ts - paid;
+                    const opening = c.balanceType === 'CREDIT' ? -(c.openingBalance || 0) : (c.openingBalance || 0);
+                    const remaining = opening + ts - paid;
                     map[c.id] = Math.abs(remaining) < 0.01 ? 0 : remaining;
                 }
                 setBalancesByCustomer(map);

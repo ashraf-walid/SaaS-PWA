@@ -72,11 +72,18 @@ export default function CustomerPaymentPage({ params }) {
             }
             setBalanceLoading(true);
             try {
-                const [allSales, allReturns, allPayments] = await Promise.all([
+                const [custData, allSales, allReturns, allPayments] = await Promise.all([
+                    getCustomerById(customerId),
                     getSales(),
                     getSaleReturns(),
                     getCustomerPaymentsByCustomerId(customerId)
                 ]);
+
+                if (!custData) {
+                    setNetBalance(null);
+                    return;
+                }
+
                 const customerSales = allSales.filter(sale => sale.customerId === customerId);
                 const customerReturns = (allReturns || []).filter(ret => ret.customerId === customerId);
                 const grossSales = customerSales.reduce((sum, s) => sum + (s.grandTotal || 0), 0);
@@ -86,7 +93,11 @@ export default function CustomerPaymentPage({ params }) {
                 const refundedOnReturns = customerReturns.reduce((sum, r) => sum + (r.refundedAmount || 0), 0);
                 const directCollectionsTotal = (allPayments || []).reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
                 const totalPaid = (paidOnInvoices - refundedOnReturns) + directCollectionsTotal;
-                const remaining = totalSales - totalPaid;
+                
+                // Include Opening Balance
+                const opening = custData.balanceType === 'CREDIT' ? -(custData.openingBalance || 0) : (custData.openingBalance || 0);
+                const remaining = opening + totalSales - totalPaid;
+
                 setNetBalance(Math.abs(remaining) < 0.01 ? 0 : remaining);
             } catch (e) {
                 setNetBalance(null);

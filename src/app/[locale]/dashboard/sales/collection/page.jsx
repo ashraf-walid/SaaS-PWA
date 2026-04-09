@@ -84,7 +84,11 @@ export default function GeneralCollectionPage() {
                 const refundedOnReturns = customerReturns.reduce((sum, r) => sum + (r.refundedAmount || 0), 0);
                 const directCollectionsTotal = (allPayments || []).reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
                 const totalPaid = (paidOnInvoices - refundedOnReturns) + directCollectionsTotal;
-                const remaining = totalSales - totalPaid;
+
+                // Include Opening Balance
+                const opening = customer.balanceType === 'CREDIT' ? -(customer.openingBalance || 0) : (customer.openingBalance || 0);
+                const remaining = opening + totalSales - totalPaid;
+
                 setNetBalance(Math.abs(remaining) < 0.01 ? 0 : remaining);
             } catch (e) {
                 setNetBalance(null);

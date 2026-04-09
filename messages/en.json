@@ -101,7 +101,7 @@
       "this_month": "This Month",
       "last_month": "Last Month",
       "this_year": "This Year",
-      "custom_period": "Custom Period",
+      "custom": "Custom Period",
       "from_date": "From Date",
       "to_date": "To Date",
       "gross_profit": "Gross Profit",
@@ -856,6 +856,7 @@
     "type_sale": "Sales Invoice",
     "type_collection": "Collection Receipt",
     "type_return": "Sales Return",
+    "type_opening": "Opening Balance",
     "ref_bank": "Bank Transfer",
     "ref_check": "Check",
     "ref_cash": "Cash Collection",
@@ -868,7 +869,8 @@
       "success": "Success",
       "partial": "Partial",
       "open": "Open",
-      "returned": "Returned"
+      "returned": "Returned",
+      "initial": "Registered"
     },
     "expanded": {
       "items_title": "Invoice Items ({count})",
