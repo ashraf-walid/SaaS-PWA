@@ -3,6 +3,7 @@
 import { useRouter, usePathname } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
 import { useTranslations, useLocale } from 'next-intl';
+import { useUser } from '../../contexts/UserContext';
 
 // Parse JWT payload safely
 function parseJwt(token) {
@@ -20,6 +21,7 @@ export default function SideMenu({ isOperationLocked, isNavigationLocked, licens
     const locale = useLocale();
     const router = useRouter();
     const pathname = usePathname();
+    const { can } = useUser();
 
     // Compute expiry data from JWT
     const jwtPayload = licenseToken ? parseJwt(licenseToken) : null;
@@ -41,26 +43,45 @@ export default function SideMenu({ isOperationLocked, isNavigationLocked, licens
         licenseStatus === 'EXPIRED' ? 'text-red-500' :
         'text-amber-500';
 
-    const menuItems = [
-        { icon: Icons.Home, label: t('home'), href: '/dashboard', locked: false, opLocked: false },
+    const rawMenuItems = [
+        { icon: Icons.Home, label: t('home'), href: '/dashboard', locked: false, opLocked: false, resource: 'dashboard' },
         { divider: true },
-        { icon: Icons.Receipt, label: t('sales'), href: '/dashboard/sales', locked: isNavigationLocked, opLocked: isOperationLocked },
-        { icon: Icons.CornerUpLeft, label: t('sales_return'), href: '/dashboard/sales/return', locked: isNavigationLocked, opLocked: isOperationLocked },
-        { icon: Icons.ShoppingCart, label: t('purchases'), href: '/dashboard/purchases', locked: isNavigationLocked, opLocked: isOperationLocked },
-        { icon: Icons.CornerUpRight, label: t('purchases_return'), href: '/dashboard/purchases/return', locked: isNavigationLocked, opLocked: isOperationLocked },
-        { icon: Icons.Package, label: t('items'), href: '/items', locked: isNavigationLocked, opLocked: isOperationLocked },
-        { icon: Icons.Truck, label: t('stock_transfer'), href: '/inventory/transfer', locked: isNavigationLocked, opLocked: isOperationLocked },
+        { icon: Icons.Receipt, label: t('sales'), href: '/dashboard/sales', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'sales' },
+        { icon: Icons.CornerUpLeft, label: t('sales_return'), href: '/dashboard/sales/return', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'sales' },
+        { icon: Icons.ShoppingCart, label: t('purchases'), href: '/dashboard/purchases', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'purchases' },
+        { icon: Icons.CornerUpRight, label: t('purchases_return'), href: '/dashboard/purchases/return', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'purchases' },
+        { icon: Icons.Package, label: t('items'), href: '/items', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'items' },
+        { icon: Icons.Truck, label: t('stock_transfer'), href: '/inventory/transfer', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'locations' },
         { divider: true },
-        { icon: Icons.MapPin, label: t('locations'), href: '/locations', locked: isNavigationLocked, opLocked: isOperationLocked },
-        { icon: Icons.Users, label: t('customers'), href: '/customers', locked: isNavigationLocked, opLocked: isOperationLocked },
-        { icon: Icons.Factory, label: t('suppliers'), href: '/suppliers', locked: isNavigationLocked, opLocked: isOperationLocked },
+        { icon: Icons.MapPin, label: t('locations'), href: '/locations', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'locations' },
+        { icon: Icons.Users, label: t('customers'), href: '/customers', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'customers' },
+        { icon: Icons.Factory, label: t('suppliers'), href: '/suppliers', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'suppliers' },
         { divider: true },
-        { icon: Icons.Wallet, label: t('treasury'), href: '/treasury', locked: isNavigationLocked, opLocked: isOperationLocked },
-        { icon: Icons.Receipt, label: t('expenses'), href: '/expenses', locked: isNavigationLocked, opLocked: isOperationLocked },
-        { icon: Icons.BarChart3, label: t('profit_report'), href: '/dashboard/reports/profit', locked: isNavigationLocked, opLocked: isOperationLocked },
+        { icon: Icons.Wallet, label: t('treasury'), href: '/treasury', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'treasury' },
+        { icon: Icons.Receipt, label: t('expenses'), href: '/expenses', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'expenses' },
+        { icon: Icons.BarChart3, label: t('profit_report'), href: '/dashboard/reports/profit', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'reports' },
         { divider: true },
-        { icon: Icons.Settings, label: t('settings'), href: '/settings', locked: false, opLocked: false },
+        { icon: Icons.Settings, label: t('settings'), href: '/settings', locked: false, opLocked: false, resource: 'settings' },
     ];
+
+    // Filter items based on permissions and clean up dividers
+    const menuItems = rawMenuItems.reduce((acc, item) => {
+        if (item.divider) {
+            // Only add divider if there are items before it and the last item isn't a divider
+            if (acc.length > 0 && !acc[acc.length - 1].divider) {
+                acc.push(item);
+            }
+        } else if (can(item.resource, 'view')) {
+            acc.push(item);
+        }
+        return acc;
+    }, []);
+
+    // Remove trailing divider if any
+    if (menuItems.length > 0 && menuItems[menuItems.length - 1].divider) {
+        menuItems.pop();
+    }
+
 
     const handleNavigation = (href) => {
         if (href) {

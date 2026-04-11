@@ -1,12 +1,14 @@
 'use client';
 
 import { useAuth } from '../contexts/AuthContext';
+import { useUser } from '../contexts/UserContext';
 import TopStatusBar from './dashboard/TopStatusBar';
 import SideMenu from './dashboard/SideMenu';
 import SystemFooter from './dashboard/SystemFooter';
 import { AlertTriangle } from '@/components/Icons';
 import { useEffect, useState } from 'react';
 import SubscriptionModal from './SubscriptionModal';
+import UserLoginScreen from './UserLoginScreen';
 
 import { useRouter, usePathname } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
@@ -17,6 +19,7 @@ import { useTranslations, useLocale } from 'next-intl';
  */
 export default function DashboardLayout({ children }) {
     const { verified, loading, config, isOnline, isSyncing } = useAuth();
+    const { currentUser, isUserLoading, isBootstrapped } = useUser();
     const t = useTranslations('Common');
     const locale = useLocale();
     const pathname = usePathname();
@@ -68,8 +71,16 @@ export default function DashboardLayout({ children }) {
 
     if (!verified) return null;
 
+    // Show local user login screen when:
+    // - SaaS license is verified ✅
+    // - Users table is bootstrapped ✅
+    // - But no user session is active
+    const needsUserLogin = isBootstrapped && !isUserLoading && !currentUser;
+
     return (
         <div className="min-h-screen bg-background text-foreground transition-colors duration-300" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+            {/* User login screen — shown as full overlay when no active session */}
+            {needsUserLogin && <UserLoginScreen />}
             {/* Top Status Bar */}
             <TopStatusBar
                 licenseStatus={licenseStatus}

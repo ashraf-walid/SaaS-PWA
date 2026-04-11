@@ -110,14 +110,21 @@ export async function restoreBackup(backupObject) {
             return { success: false, errors: ["لا توجد جداول متطابقة لاستعادتها"] };
         }
 
-        // Stores to clear: All current stores (to ensure clean slate)
-        // Stores to write: The ones in backup
-        // Transaction scope must cover all current stores
-        const tx = db.transaction(currentStoreNames, 'readwrite');
+        // Stores to clear: All current stores we want to wipe
+        // We do not clear 'users' or 'audit_log' if the backup is old and doesn't contain them
+        const storesToClear = currentStoreNames.filter(name => {
+            if (name === 'users' && !backupStoreNames.includes('users')) return false;
+            if (name === 'audit_log' && !backupStoreNames.includes('audit_log')) return false;
+            return true;
+        });
 
-        // Step A: CLEAR All Stores
+        // Transaction scope must cover all stores we'll touch (cleared + written)
+        const allTouchedStores = new Set([...storesToClear, ...validTargetStores]);
+        const tx = db.transaction(Array.from(allTouchedStores), 'readwrite');
+
+        // Step A: CLEAR Target Stores
         // This is the "Wipe" phase.
-        await Promise.all(currentStoreNames.map(name => tx.objectStore(name).clear()));
+        await Promise.all(storesToClear.map(name => tx.objectStore(name).clear()));
 
         // Step B: BULK INSERT (skip app-config — handled separately below)
         for (const storeName of validTargetStores) {

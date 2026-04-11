@@ -9,6 +9,7 @@ import { Link, useRouter } from '@/i18n/navigation';
 import { getItems, toggleItemStatus } from '@/app/core/services/item.service';
 import { getCategories } from '@/app/core/services/category.service';
 import { useTranslations, useLocale } from 'next-intl';
+import ProtectedAction from '@/components/ProtectedAction';
 
 export default function ItemsPage() {
     const t = useTranslations('Items');
@@ -116,18 +117,22 @@ export default function ItemsPage() {
                     </div>
 
                     <div className="flex gap-3 w-full md:w-auto">
-                        <Link href="/items/import" className="flex-1 md:flex-none">
-                            <button className="w-full px-6 py-3 bg-secondary/30 dark:bg-white/5 hover:bg-secondary/50 dark:hover:bg-white/10 text-foreground border border-border dark:border-white/10 rounded-xl font-bold transition-all flex items-center justify-center gap-2">
-                                <Icons.Upload className="w-5 h-5" />
-                                {t('import')}
-                            </button>
-                        </Link>
-                        <Link href="/items/add" className="flex-1 md:flex-none">
-                            <button className="w-full px-6 py-3 bg-primary hover:bg-primary/90 text-white rounded-xl font-bold transition-all shadow-lg shadow-primary/25 flex items-center justify-center gap-2">
-                                <Icons.Plus className="w-5 h-5" />
-                                {t('add_new')}
-                            </button>
-                        </Link>
+                        <ProtectedAction resource="items" action="import">
+                            <Link href="/items/import" className="flex-1 md:flex-none">
+                                <button className="w-full px-6 py-3 bg-secondary/30 dark:bg-white/5 hover:bg-secondary/50 dark:hover:bg-white/10 text-foreground border border-border dark:border-white/10 rounded-xl font-bold transition-all flex items-center justify-center gap-2">
+                                    <Icons.Upload className="w-5 h-5" />
+                                    {t('import')}
+                                </button>
+                            </Link>
+                        </ProtectedAction>
+                        <ProtectedAction resource="items" action="create">
+                            <Link href="/items/add" className="flex-1 md:flex-none">
+                                <button className="w-full px-6 py-3 bg-primary hover:bg-primary/90 text-white rounded-xl font-bold transition-all shadow-lg shadow-primary/25 flex items-center justify-center gap-2">
+                                    <Icons.Plus className="w-5 h-5" />
+                                    {t('add_new')}
+                                </button>
+                            </Link>
+                        </ProtectedAction>
                     </div>
                 </div>
 
@@ -275,26 +280,30 @@ export default function ItemsPage() {
                                                 </td>
                                                 <td className="px-6 py-5">
                                                     <div className="flex items-center justify-center gap-2">
-                                                        <button
-                                                            onClick={() => router.push(`/items/${item.id}/edit`)}
-                                                            className="p-2 bg-blue-500/10 hover:bg-blue-500 text-blue-500 hover:text-white rounded-lg transition-all"
-                                                            title={t('edit')}
-                                                        >
-                                                            <Icons.Edit className="w-4 h-4" />
-                                                        </button>
-                                                        <button
-                                                            onClick={() => handleToggleStatus(item.id)}
-                                                            className={`p-2 rounded-lg transition-all ${item.isActive
-                                                                ? 'bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white'
-                                                                : 'bg-green-500/10 hover:bg-green-500 text-green-500 hover:text-white'}`}
-                                                            title={item.isActive ? t('deactivate') : t('activate')}
-                                                        >
-                                                            {item.isActive ? (
-                                                                <Icons.EyeOff className="w-4 h-4" />
-                                                            ) : (
-                                                                <Icons.Eye className="w-4 h-4" />
-                                                            )}
-                                                        </button>
+                                                        <ProtectedAction resource="items" action="edit">
+                                                            <button
+                                                                onClick={() => router.push(`/items/${item.id}/edit`)}
+                                                                className="p-2 bg-blue-500/10 hover:bg-blue-500 text-blue-500 hover:text-white rounded-lg transition-all"
+                                                                title={t('edit')}
+                                                            >
+                                                                <Icons.Edit className="w-4 h-4" />
+                                                            </button>
+                                                        </ProtectedAction>
+                                                        <ProtectedAction resource="items" action="delete">
+                                                            <button
+                                                                onClick={() => handleToggleStatus(item.id)}
+                                                                className={`p-2 rounded-lg transition-all ${item.isActive
+                                                                    ? 'bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white'
+                                                                    : 'bg-green-500/10 hover:bg-green-500 text-green-500 hover:text-white'}`}
+                                                                title={item.isActive ? t('deactivate') : t('activate')}
+                                                            >
+                                                                {item.isActive ? (
+                                                                    <Icons.EyeOff className="w-4 h-4" />
+                                                                ) : (
+                                                                    <Icons.Eye className="w-4 h-4" />
+                                                                )}
+                                                            </button>
+                                                        </ProtectedAction>
                                                     </div>
                                                 </td>
                                             </tr>

@@ -8,6 +8,7 @@ import Icons from '@/components/Icons';
 import { getPurchases } from '@/app/core/services/purchase.service';
 import { getPurchaseReturns } from '@/app/core/services/purchaseReturn.service';
 import { useTranslations, useLocale } from 'next-intl';
+import ProtectedAction from '@/components/ProtectedAction';
 
 export default function PurchasesPage() {
   const t = useTranslations('Purchases');
@@ -58,20 +59,24 @@ export default function PurchasesPage() {
           <p className="text-muted-foreground">{t('description')}</p>
         </div>
         <div className="flex gap-4 w-full md:w-auto">
-          <Link
-            href="/dashboard/purchases/return"
-            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-4 bg-amber-500/10 hover:bg-amber-500 text-amber-500 hover:text-white rounded-2xl font-black transition-all border border-amber-500/20 active:scale-95 text-center"
-          >
-            <Icons.CornerUpRight className="w-6 h-6" />
-            {t('create_return')}
-          </Link>
-          <Link
-            href="/dashboard/purchases/new"
-            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-4 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black transition-all shadow-xl shadow-primary/20 scale-100 active:scale-95 text-center"
-          >
-            <Icons.Plus className="w-6 h-6" />
-            {t('new_invoice')}
-          </Link>
+          <ProtectedAction resource="purchases" action="return">
+            <Link
+              href="/dashboard/purchases/return"
+              className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-4 bg-amber-500/10 hover:bg-amber-500 text-amber-500 hover:text-white rounded-2xl font-black transition-all border border-amber-500/20 active:scale-95 text-center"
+            >
+              <Icons.CornerUpRight className="w-6 h-6" />
+              {t('create_return')}
+            </Link>
+          </ProtectedAction>
+          <ProtectedAction resource="purchases" action="create">
+            <Link
+              href="/dashboard/purchases/new"
+              className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-4 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black transition-all shadow-xl shadow-primary/20 scale-100 active:scale-95 text-center"
+            >
+              <Icons.Plus className="w-6 h-6" />
+              {t('new_invoice')}
+            </Link>
+          </ProtectedAction>
         </div>
       </div>
 
@@ -103,12 +108,14 @@ export default function PurchasesPage() {
             {searchQuery ? ct('no_results') : t('start_buying_desc')}
           </p>
           {!searchQuery && (
-            <Link
-              href="/dashboard/purchases/new"
-              className="bg-primary/10 hover:bg-primary text-primary hover:text-white px-10 py-4 rounded-2xl font-black transition-all border border-primary/20 inline-block"
-            >
-              {t('add_invoice_now')}
-            </Link>
+            <ProtectedAction resource="purchases" action="create">
+              <Link
+                href="/dashboard/purchases/new"
+                className="bg-primary/10 hover:bg-primary text-primary hover:text-white px-10 py-4 rounded-2xl font-black transition-all border border-primary/20 inline-block"
+              >
+                {t('add_invoice_now')}
+              </Link>
+            </ProtectedAction>
           )}
         </div>
       ) : (
@@ -192,13 +199,15 @@ export default function PurchasesPage() {
                     <div className="flex justify-end gap-2">
                       {record.type === 'PURCHASE' ? (
                         <>
-                          <Link
-                            href={`/dashboard/purchases/return?purchaseId=${record.id}`}
-                            className="w-10 h-10 rounded-xl bg-background dark:bg-white/5 hover:bg-amber-500/20 text-muted-foreground hover:text-amber-500 border border-border/50 dark:border-white/5 transition-all flex items-center justify-center"
-                            title={t('create_return')}
-                          >
-                            <Icons.CornerUpRight className="w-5 h-5" />
-                          </Link>
+                          <ProtectedAction resource="purchases" action="return">
+                            <Link
+                              href={`/dashboard/purchases/return?purchaseId=${record.id}`}
+                              className="w-10 h-10 rounded-xl bg-background dark:bg-white/5 hover:bg-amber-500/20 text-muted-foreground hover:text-amber-500 border border-border/50 dark:border-white/5 transition-all flex items-center justify-center"
+                              title={t('create_return')}
+                            >
+                              <Icons.CornerUpRight className="w-5 h-5" />
+                            </Link>
+                          </ProtectedAction>
                           <Link
                             href={`/dashboard/purchases/${record.id}`}
                             className="w-10 h-10 rounded-xl bg-background dark:bg-white/5 hover:bg-primary/20 text-muted-foreground hover:text-primary border border-border/50 dark:border-white/5 transition-all flex items-center justify-center"

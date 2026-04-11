@@ -11,6 +11,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { getSales } from '@/app/core/services/sale.service';
 import { getSaleReturns } from '@/app/core/services/saleReturn.service';
 import { getCustomerPayments } from '@/app/core/services/customerPayment.service';
+import ProtectedAction from '@/components/ProtectedAction';
 
 export default function CustomersPage() {
     const t = useTranslations('Customers');
@@ -219,12 +220,14 @@ export default function CustomersPage() {
                         </div>
                     </div>
 
-                    <Link href="/customers/add">
-                        <button className="px-6 py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-all shadow-lg shadow-primary/25 flex items-center gap-2 w-full md:w-auto justify-center">
-                            <Icons.Plus className="w-5 h-5" />
-                            {t('add_new')}
-                        </button>
-                    </Link>
+                    <ProtectedAction resource="customers" action="create">
+                        <Link href="/customers/add">
+                            <button className="px-6 py-3 bg-primary hover:bg-primary/90 text-white rounded-lg font-bold transition-all shadow-lg shadow-primary/25 flex items-center gap-2 w-full md:w-auto justify-center">
+                                <Icons.Plus className="w-5 h-5" />
+                                {t('add_new')}
+                            </button>
+                        </Link>
+                    </ProtectedAction>
                 </div>
 
                 {/* ② Control Bar */}
@@ -420,20 +423,24 @@ export default function CustomersPage() {
                                                         >
                                                             <Icons.Receipt className="w-4 h-4" />
                                                         </Link>
-                                                        <button
-                                                            onClick={() => router.push(`/customers/${customer.id}/edit`)}
-                                                            className="p-2 hover:bg-secondary text-foreground rounded-lg transition-colors border border-transparent hover:border-border"
-                                                            title={t('edit')}
-                                                        >
-                                                            <Icons.Edit className="w-4 h-4" />
-                                                        </button>
-                                                        <button
-                                                            onClick={() => handleToggleStatus(customer.id)}
-                                                            className={`p-2 rounded-lg transition-colors border border-transparent hover:border-white/10 ${customer.isActive ? 'hover:bg-red-500/10 text-red-400' : 'hover:bg-green-500/10 text-green-400'}`}
-                                                            title={customer.isActive ? t('deactivate') : t('activate')}
-                                                        >
-                                                            {customer.isActive ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
-                                                        </button>
+                                                        <ProtectedAction resource="customers" action="edit">
+                                                            <button
+                                                                onClick={() => router.push(`/customers/${customer.id}/edit`)}
+                                                                className="p-2 hover:bg-secondary text-foreground rounded-lg transition-colors border border-transparent hover:border-border"
+                                                                title={t('edit')}
+                                                            >
+                                                                <Icons.Edit className="w-4 h-4" />
+                                                            </button>
+                                                        </ProtectedAction>
+                                                        <ProtectedAction resource="customers" action="delete">
+                                                            <button
+                                                                onClick={() => handleToggleStatus(customer.id)}
+                                                                className={`p-2 rounded-lg transition-colors border border-transparent hover:border-white/10 ${customer.isActive ? 'hover:bg-red-500/10 text-red-400' : 'hover:bg-green-500/10 text-green-400'}`}
+                                                                title={customer.isActive ? t('deactivate') : t('activate')}
+                                                            >
+                                                                {customer.isActive ? <Icons.EyeOff className="w-4 h-4" /> : <Icons.Eye className="w-4 h-4" />}
+                                                            </button>
+                                                        </ProtectedAction>
                                                     </div>
                                                 </td>
                                             </tr>

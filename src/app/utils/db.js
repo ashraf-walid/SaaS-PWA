@@ -65,7 +65,7 @@ export const getSequenceValue = async () => {
 };
 
 export const initDB = async () => {
-    return openDB(DB_NAME, 21, {
+    return openDB(DB_NAME, 22, {
         upgrade(db, oldVersion, newVersion, transaction) {
             if (!db.objectStoreNames.contains('system_settings')) {
                 db.createObjectStore('system_settings', { keyPath: 'id' });
@@ -184,6 +184,24 @@ export const initDB = async () => {
                 const priceStore = db.createObjectStore('price_history', { keyPath: 'id' });
                 priceStore.createIndex('itemId', 'itemId', { unique: false });
                 priceStore.createIndex('date', 'date', { unique: false });
+            }
+
+            // Version 22: Multi-user system
+            // users: stores app-level users (manager + employees) with hashed passwords & roles
+            if (!db.objectStoreNames.contains('users')) {
+                const userStore = db.createObjectStore('users', { keyPath: 'id' });
+                userStore.createIndex('username', 'username', { unique: true });
+                userStore.createIndex('role', 'role', { unique: false });
+                userStore.createIndex('isActive', 'isActive', { unique: false });
+            }
+
+            // audit_log: administrative trail — who did what and when (separate from event_logs)
+            if (!db.objectStoreNames.contains('audit_log')) {
+                const auditStore = db.createObjectStore('audit_log', { keyPath: 'id' });
+                auditStore.createIndex('userId', 'userId', { unique: false });
+                auditStore.createIndex('timestamp', 'timestamp', { unique: false });
+                auditStore.createIndex('resource', 'resource', { unique: false });
+                auditStore.createIndex('action', 'action', { unique: false });
             }
         },
     });

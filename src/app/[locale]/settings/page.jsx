@@ -4,6 +4,9 @@ import DashboardLayout from '@/app/components/DashboardLayout';
 import BackupSettings from '@/app/features/settings/BackupSettings';
 import PricingSettings from '@/app/features/settings/PricingSettings';
 import LoggingSettings from '@/app/features/settings/LoggingSettings';
+import UsersManagement from '@/app/features/settings/UsersManagement';
+import AuditLogSettings from '@/app/features/settings/AuditLogSettings';
+import ProtectedAction from '@/components/ProtectedAction';
 import Icons from '@/components/Icons';
 import { useTranslations } from 'next-intl';
 
@@ -24,6 +27,21 @@ export default function SettingsPage() {
 
         {/* Settings Sections */}
         <div className="space-y-6">
+
+          {/* Users Management — Admin only */}
+          <ProtectedAction resource="users" action="view">
+            <section className="bg-secondary/20 dark:bg-white/5 p-8 rounded-[2rem] border border-border/50 dark:border-white/10 shadow-2xl">
+              <UsersManagement />
+            </section>
+          </ProtectedAction>
+
+          {/* Audit Log — Admin only */}
+          <ProtectedAction resource="users" action="view">
+            <section className="bg-secondary/20 dark:bg-white/5 p-8 rounded-[2rem] border border-border/50 dark:border-white/10 shadow-2xl">
+              <AuditLogSettings />
+            </section>
+          </ProtectedAction>
+
           <section className="bg-secondary/20 dark:bg-white/5 p-8 rounded-[2rem] border border-border/50 dark:border-white/10 shadow-2xl">
             <BackupSettings />
           </section>

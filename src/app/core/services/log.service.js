@@ -19,12 +19,27 @@ export async function addLog(type, details = {}, severity = LOG_SEVERITY.INFO, s
             ? (typeof navigator !== 'undefined' ? navigator.userAgent : 'Server/Unknown')
             : undefined;
 
+        // Enrich log with current user session info (if available)
+        let userId = 'system';
+        let userName = 'النظام';
+        if (typeof window !== 'undefined') {
+            try {
+                const session = JSON.parse(localStorage.getItem('user_session') || 'null');
+                if (session?.userId) {
+                    userId = session.userId;
+                    userName = session.name || 'مستخدم';
+                }
+            } catch { /* silent */ }
+        }
+
         const logEntry = {
             id: crypto.randomUUID(),
             type,
             severity,
             source,
             details,
+            userId,
+            userName,
             timestamp: Date.now(),
             userAgent // Will be undefined (not saved) for INFO/WARNING
         };

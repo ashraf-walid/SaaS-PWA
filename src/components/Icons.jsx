@@ -53,6 +53,15 @@ export const User = ({ className }) => (
 export const Users = ({ className }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
 );
+export const UserCheck = ({ className }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><polyline points="16 11 18 13 22 9" /></svg>
+);
+export const UserX = ({ className }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="17" y1="11" x2="23" y2="17" /><line x1="23" y1="11" x2="17" y2="17" /></svg>
+);
+export const Key = ({ className }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="7.5" cy="15.5" r="5.5" /><path d="m21 2-9.6 9.6" /><path d="m15.5 7.5 3 3L22 7l-3-3" /></svg>
+);
 export const Building = ({ className }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><rect width="16" height="20" x="4" y="2" rx="2" ry="2" /><path d="M9 22v-4h6v4" /><path d="M8 6h.01" /><path d="M16 6h.01" /><path d="M8 10h.01" /><path d="M16 10h.01" /><path d="M8 14h.01" /><path d="M16 14h.01" /></svg>
 );
@@ -239,7 +248,8 @@ const Icons = {
   Wifi, WifiOff, RefreshCw, Clock, History,
   FileText,
   X, Plus, Search, Edit, Eye, EyeOff, Phone, Email, TrendingUp, TrendingDown, Truck, MapPin, Printer, Share, ArrowRight, CornerUpLeft, CornerUpRight, CornerDownLeft, Trash, Database, Download, Save, AlertCircle, CheckCircle, AlertTriangle, Upload, Calendar, ChevronRight, List, RotateCcw,
-  ShieldAlert, MessageCircle, CloudDownload, PlusCircle, Trash2, Activity, Maximize2, Copy, Globe, Google, CloudUpload, MessageSquare, BarChart3, Inbox
+  ShieldAlert, MessageCircle, CloudDownload, PlusCircle, Trash2, Activity, Maximize2, Copy, Globe, Google, CloudUpload, MessageSquare, BarChart3, Inbox,
+  UserCheck, UserX, Key
 };
 
 export default Icons;
