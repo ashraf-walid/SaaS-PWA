@@ -10,6 +10,7 @@ import { getItems, toggleItemStatus } from '@/app/core/services/item.service';
 import { getCategories } from '@/app/core/services/category.service';
 import { useTranslations, useLocale } from 'next-intl';
 import ProtectedAction from '@/components/ProtectedAction';
+import ProtectedRoute from '@/components/ProtectedRoute';
 
 export default function ItemsPage() {
     const t = useTranslations('Items');
@@ -100,7 +101,8 @@ export default function ItemsPage() {
     };
 
     return (
-        <DashboardLayout>
+        <ProtectedRoute resource="items" action="view">
+            <DashboardLayout>
             <div className="space-y-6">
                 {/* ① Top Bar (Header) */}
                 <div className="flex flex-col md:flex-row items-center justify-between gap-6">
@@ -355,5 +357,6 @@ export default function ItemsPage() {
                 </div>
             </div>
         </DashboardLayout>
+      </ProtectedRoute>
     );
 }

@@ -295,7 +295,7 @@ export default function UsersManagement() {
                                                 </div>
                                                 <div>
                                                     <p className="font-semibold text-foreground leading-tight">
-                                                        {user.name}
+                                                        {user.name + " "}
                                                         {user.id === currentUser?.userId && (
                                                             <span className="mr-2 text-[9px] bg-primary/15 text-primary px-1.5 py-0.5 rounded-full font-bold">أنت</span>
                                                         )}
@@ -417,14 +417,14 @@ export default function UsersManagement() {
 
                         <FormField label="الدور">
                             <select
-                                className="input-field"
+                                className="input-field dark:bg-gray-900 dark:text-white"
                                 value={addForm.role}
                                 onChange={e => setAddForm(f => ({ ...f, role: e.target.value }))}
                             >
                                 {Object.entries(ROLE_LABELS).filter(([k]) => k !== ROLES.ADMIN).map(([key, val]) => (
-                                    <option key={key} value={key}>{val.ar}</option>
+                                    <option key={key} value={key} className="dark:bg-gray-900">{val.ar}</option>
                                 ))}
-                                <option value={ROLES.ADMIN}>مدير</option>
+                                <option value={ROLES.ADMIN} className="dark:bg-gray-900">مدير</option>
                             </select>
                         </FormField>
 
@@ -480,13 +480,13 @@ export default function UsersManagement() {
 
                         <FormField label="الدور">
                             <select
-                                className="input-field"
+                                className="input-field dark:bg-gray-900 dark:text-white"
                                 value={editForm.role}
                                 onChange={e => setEditForm(f => ({ ...f, role: e.target.value }))}
                                 disabled={editTarget.id === currentUser?.userId}
                             >
                                 {Object.entries(ROLE_LABELS).map(([key, val]) => (
-                                    <option key={key} value={key}>{val.ar}</option>
+                                    <option key={key} value={key} className="dark:bg-gray-900">{val.ar}</option>
                                 ))}
                             </select>
                             {editTarget.id === currentUser?.userId && (
@@ -600,7 +600,6 @@ function PasswordInput({ value, onChange, show, onToggleShow, placeholder }) {
                 onChange={e => onChange(e.target.value)}
                 placeholder={placeholder}
                 className="input-field pr-12 font-mono tracking-wider"
-                dir="ltr"
                 required
                 minLength={6}
             />

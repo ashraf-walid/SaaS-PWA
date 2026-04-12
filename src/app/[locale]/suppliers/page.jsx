@@ -11,6 +11,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { getPurchases } from '@/app/core/services/purchase.service';
 import { getPurchaseReturns } from '@/app/core/services/purchaseReturn.service';
 import { getSupplierPayments } from '@/app/core/services/supplierPayment.service';
+import ProtectedRoute from '@/components/ProtectedRoute';
 
 export default function SuppliersPage() {
     const t = useTranslations('Suppliers');
@@ -150,7 +151,8 @@ export default function SuppliersPage() {
     };
 
     return (
-        <DashboardLayout>
+        <ProtectedRoute resource="suppliers" action="view">
+            <DashboardLayout>
             <div className="space-y-6" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
@@ -328,5 +330,6 @@ export default function SuppliersPage() {
                 )}
             </div>
         </DashboardLayout>
+      </ProtectedRoute>
     );
 }

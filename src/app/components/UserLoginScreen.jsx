@@ -19,7 +19,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useUser } from '@/app/contexts/UserContext';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { getAllUsers } from '@/app/utils/users';
 
 const MAX_ATTEMPTS  = 3;
@@ -28,14 +28,6 @@ const LOCKOUT_SECS  = 60;
 // Simple avatar initials helper
 const getInitials = (name = '') =>
     name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-
-// Role label map
-const ROLE_AR = {
-    admin:      'مدير',
-    accountant: 'محاسب',
-    cashier:    'كاشير',
-    warehouse:  'مستودع',
-};
 
 // Hue per role for avatar background
 const ROLE_HUE = {
@@ -48,6 +40,7 @@ const ROLE_HUE = {
 export default function UserLoginScreen() {
     const { login } = useUser();
     const locale    = useLocale();
+    const t         = useTranslations('UserLogin');
     const isRTL     = locale === 'ar';
 
     // Users list
@@ -120,7 +113,7 @@ export default function UserLoginScreen() {
 
         if (lockedUntil && Date.now() < lockedUntil) return;
         if (!password.trim()) {
-            setError('أدخل كلمة المرور');
+            setError(t('enter_password'));
             return;
         }
 
@@ -137,9 +130,9 @@ export default function UserLoginScreen() {
             if (newAttempts >= MAX_ATTEMPTS) {
                 const until = Date.now() + LOCKOUT_SECS * 1000;
                 setLockedUntil(until);
-                setError(`تم تجاوز الحد المسموح. انتظر ${LOCKOUT_SECS} ثانية.`);
+                setError(t('max_attempts_reached', { seconds: LOCKOUT_SECS }));
             } else {
-                setError(err.message || 'كلمة المرور غير صحيحة');
+                setError(err.message || t('invalid_password'));
             }
 
             // Shake animation
@@ -183,8 +176,8 @@ export default function UserLoginScreen() {
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M16 3.13a4 4 0 0 1 0 7.75" />
                                 </svg>
                             </div>
-                            <h1 className="text-xl font-bold text-foreground">اختر المستخدم</h1>
-                            <p className="text-sm text-muted-foreground">اضغط على اسمك للمتابعة</p>
+                            <h1 className="text-xl font-bold text-primary">{t('select_user')}</h1>
+                            <p className="text-sm text-muted-foreground">{t('click_name_to_continue')}</p>
                         </div>
 
                         {/* Users grid */}
@@ -194,7 +187,7 @@ export default function UserLoginScreen() {
                             </div>
                         ) : users.length === 0 ? (
                             <p className="text-center text-muted-foreground text-sm py-4">
-                                لا يوجد مستخدمون. تواصل مع المدير.
+                                {t('no_users_found')}
                             </p>
                         ) : (
                             <div className="grid grid-cols-2 gap-3">
@@ -214,7 +207,7 @@ export default function UserLoginScreen() {
                                         </div>
                                         <div className="text-center">
                                             <p className="text-sm font-semibold text-foreground truncate max-w-25">{user.name}</p>
-                                            <p className="text-[10px] text-muted-foreground">{ROLE_AR[user.role] || user.role}</p>
+                                            <p className="text-[10px] text-muted-foreground">{t(`roles.${user.role}`)}</p>
                                         </div>
                                     </button>
                                 ))}
@@ -232,7 +225,7 @@ export default function UserLoginScreen() {
                             <button
                                 onClick={handleBack}
                                 className="p-2 rounded-lg hover:bg-secondary/60 text-muted-foreground hover:text-foreground transition-colors"
-                                aria-label="رجوع"
+                                aria-label={t('back')}
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" className={`w-5 h-5 ${isRTL ? 'rotate-180' : ''}`}
                                     fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -249,7 +242,7 @@ export default function UserLoginScreen() {
                                 </div>
                                 <div>
                                     <p className="font-semibold text-foreground leading-tight">{selected.name}</p>
-                                    <p className="text-xs text-muted-foreground">{ROLE_AR[selected.role] || selected.role}</p>
+                                    <p className="text-xs text-muted-foreground">{t(`roles.${selected.role}`)}</p>
                                 </div>
                             </div>
                         </div>
@@ -258,7 +251,7 @@ export default function UserLoginScreen() {
                         {isLocked && (
                             <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-3 text-center">
                                 <p className="text-red-500 text-sm font-semibold">
-                                    محاولات كثيرة — انتظر {countdown} ثانية
+                                    {t('too_many_attempts', { seconds: countdown })}
                                 </p>
                             </div>
                         )}
@@ -266,7 +259,7 @@ export default function UserLoginScreen() {
                         {/* Password form */}
                         <form onSubmit={handleSubmit} className="space-y-4">
                             <div>
-                                <label className="label-text">كلمة المرور</label>
+                                <label className="label-text">{t('password')}</label>
                                 <div className="relative">
                                     <input
                                         ref={passwordRef}
@@ -274,11 +267,10 @@ export default function UserLoginScreen() {
                                         type={showPass ? 'text' : 'password'}
                                         value={password}
                                         onChange={e => setPassword(e.target.value)}
-                                        placeholder="••••••••"
+                                        placeholder={t('password_placeholder')}
                                         disabled={!!isLocked || loading}
                                         className="input-field pr-12 font-mono tracking-widest disabled:opacity-50 disabled:cursor-not-allowed"
                                         autoComplete="current-password"
-                                        dir="ltr"
                                     />
                                     <button
                                         type="button"
@@ -327,7 +319,7 @@ export default function UserLoginScreen() {
                                             <path strokeLinecap="round" strokeLinejoin="round"
                                                 d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
                                         </svg>
-                                        دخول
+                                        {t('login')}
                                     </>
                                 )}
                             </button>
@@ -336,7 +328,7 @@ export default function UserLoginScreen() {
                         {/* Attempts indicator */}
                         {attempts > 0 && !isLocked && (
                             <p className="text-center text-xs text-muted-foreground">
-                                محاولات خاطئة: {attempts}/{MAX_ATTEMPTS}
+                                {t('failed_attempts', { attempts, max: MAX_ATTEMPTS })}
                             </p>
                         )}
                     </div>

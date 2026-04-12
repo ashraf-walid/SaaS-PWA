@@ -9,6 +9,7 @@ import { getSales } from '@/app/core/services/sale.service';
 import { getSaleReturns } from '@/app/core/services/saleReturn.service';
 import { useTranslations, useLocale } from 'next-intl';
 import ProtectedAction from '@/components/ProtectedAction';
+import ProtectedRoute from '@/components/ProtectedRoute';
 
 export default function SalesPage() {
   const t = useTranslations('Sales');
@@ -52,7 +53,8 @@ export default function SalesPage() {
   });
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <ProtectedRoute resource="sales" action="view">
+      <div className="max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row items-center justify-between mb-10 gap-6">
         <div className="animate-fade-in w-full md:w-auto">
           <h1 className="text-4xl font-black text-foreground mb-2">{t('title')}</h1>
@@ -239,6 +241,7 @@ export default function SalesPage() {
           </table>
         </div>
       )}
-    </div>
+      </div>
+    </ProtectedRoute>
   );
 }

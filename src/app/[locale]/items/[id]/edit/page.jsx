@@ -12,6 +12,8 @@ import Icons from '@/components/Icons';
 import { useTranslations, useLocale } from 'next-intl';
 import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
 import { ITEM_UNITS } from '@/app/core/constants/units';
+import ProtectedAction from '@/components/ProtectedAction';
+import { useUser } from '@/app/contexts/UserContext';
 
 export default function EditItemPage({ params }) {
     const t = useTranslations('EditItem');
@@ -20,6 +22,7 @@ export default function EditItemPage({ params }) {
     const router = useRouter();
     const paramsValues = use(params);
     const itemId = getRealIdFromUrl(paramsValues, ID_PATTERNS.items);
+    const { can } = useUser();
 
     const [formData, setFormData] = useState(null);
     const [categoryName, setCategoryName] = useState('');
@@ -391,19 +394,21 @@ export default function EditItemPage({ params }) {
                             </h2>
 
                             <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.cost_price_label')}</label>
-                                    <input
-                                        type="number"
-                                        name="costPrice"
-                                        value={formData.costPrice}
-                                        onChange={handleChange}
-                                        min="0"
-                                        step="0.5"
-                                        className="input-field font-mono"
-                                        disabled={usageStatus.isUsedInInvoices || usageStatus.isLinkedToAccounting}
-                                    />
-                                </div>
+                                <ProtectedAction resource="items" action="view_cost">
+                                    <div className="space-y-2">
+                                        <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.cost_price_label')}</label>
+                                        <input
+                                            type="number"
+                                            name="costPrice"
+                                            value={formData.costPrice}
+                                            onChange={handleChange}
+                                            min="0"
+                                            step="0.5"
+                                            className="input-field font-mono"
+                                            disabled={usageStatus.isUsedInInvoices || usageStatus.isLinkedToAccounting || !can('items', 'edit_cost')}
+                                        />
+                                    </div>
+                                </ProtectedAction>
                                 <div className="space-y-2">
                                     <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.sell_price_label')}</label>
                                     <input
@@ -416,20 +421,23 @@ export default function EditItemPage({ params }) {
                                         className="input-field font-mono"
                                     />
                                 </div>
-                                <div className="space-y-2">
-                                    <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.profit_margin_label') || "Margine %"}</label>
-                                    <div className="relative">
-                                        <input
-                                            type="number"
-                                            name="profitMargin"
-                                            value={formData.profitMargin !== undefined ? formData.profitMargin : defaultMargin}
-                                            onChange={handleChange}
-                                            step="0.5"
-                                            className="input-field font-mono"
-                                        />
-                                        <span className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground text-sm opacity-50`}>%</span>
+                                <ProtectedAction resource="items" action="view_cost">
+                                    <div className="space-y-2">
+                                        <label className={`text-sm font-medium text-muted-foreground ${isRTL ? 'mr-1' : 'ml-1'}`}>{t('form.profit_margin_label') || "Margine %"}</label>
+                                        <div className="relative">
+                                            <input
+                                                type="number"
+                                                name="profitMargin"
+                                                value={formData.profitMargin !== undefined ? formData.profitMargin : defaultMargin}
+                                                onChange={handleChange}
+                                                step="0.5"
+                                                className="input-field font-mono"
+                                                disabled={!can('items', 'edit_cost')}
+                                            />
+                                            <span className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground text-sm opacity-50`}>%</span>
+                                        </div>
                                     </div>
-                                </div>
+                                </ProtectedAction>
                             </div>
                         </div>
 

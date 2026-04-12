@@ -92,7 +92,12 @@
     "preparingOffline": "Preparing Offline Mode",
     "complete": "Complete",
     "inProgress": "In Progress",
-    "cachingInfo": "This ensures the app works without internet connection"
+    "cachingInfo": "This ensures the app works without internet connection",
+    "logout": "Log out",
+    "logout_confirm_title": "Confirm Logout",
+    "logout_confirm_desc": "Are you sure you want to log out of the current session?",
+    "logout_confirm_btn": "Yes, Log out",
+    "logged_in_as": "User"
   },
   "Reports": {
     "profit": {
@@ -1562,6 +1567,26 @@
       "grand_total": "Total Return",
       "refunded_amount": "Cash Refund",
       "remaining_credit": "Deducted from Debt"
+    }
+  },
+  "UserLogin": {
+    "select_user": "Select User",
+    "click_name_to_continue": "Click on your name to continue",
+    "no_users_found": "No users found. Contact administrator.",
+    "back": "Back",
+    "enter_password": "Enter password",
+    "max_attempts_reached": "Max attempts reached. Wait {seconds} seconds.",
+    "invalid_password": "Incorrect password",
+    "too_many_attempts": "Too many attempts — wait {seconds} seconds",
+    "password": "Password",
+    "password_placeholder": "••••••••",
+    "login": "Login",
+    "failed_attempts": "Failed attempts: {attempts}/{max}",
+    "roles": {
+      "admin": "Admin",
+      "accountant": "Accountant",
+      "cashier": "Cashier",
+      "warehouse": "Warehouse"
     }
   }
 }

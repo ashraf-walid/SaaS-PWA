@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import Icons from '@/components/Icons';
 import { getProfitReport } from '@/app/core/services/profit.service';
+import ProtectedRoute from '@/components/ProtectedRoute';
 
 export default function ProfitReportPage() {
     const t = useTranslations('Reports.profit');
@@ -76,7 +77,8 @@ export default function ProfitReportPage() {
     };
 
     return (
-        <div className="space-y-6">
+        <ProtectedRoute resource="reports" action="view">
+            <div className="space-y-6">
             {/* Header */}
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <div>
@@ -164,7 +166,7 @@ export default function ProfitReportPage() {
                         </div>
 
                         {/* Net Profit - Highlighted */}
-                        <div className="bg-gradient-to-br from-primary to-primary/80 lg:col-span-2 text-primary-foreground border rounded-2xl p-6 shadow-lg shadow-primary/20 relative overflow-hidden">
+                        <div className="bg-linear-to-br from-primary to-primary/80 lg:col-span-2 text-primary-foreground border rounded-2xl p-6 shadow-lg shadow-primary/20 relative overflow-hidden">
                             <div className="absolute top-0 right-0 p-4 opacity-20 transform translate-x-4 -translate-y-4">
                                 <Icons.Activity size={100} />
                             </div>
@@ -222,6 +224,7 @@ export default function ProfitReportPage() {
                 </div>
             )}
         </div>
+      </ProtectedRoute>
     );
 }
 

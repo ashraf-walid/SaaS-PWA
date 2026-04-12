@@ -7,12 +7,15 @@ import { getCategories, getOrCreateCategoryByName } from "@/app/core/services/ca
 import { getLocations, getDefaultLocationId } from "@/app/core/services/location.service";
 import { useTranslations, useLocale } from 'next-intl';
 import { ITEM_UNITS } from '@/app/core/constants/units';
+import ProtectedAction from '@/components/ProtectedAction';
+import { useUser } from '@/app/contexts/UserContext';
 
 export default function QuickAddItemModal({ isOpen, onClose, onSuccess }) {
   const t = useTranslations('AddItem');
   const commonT = useTranslations('Common');
   const locale = useLocale();
   const isRTL = locale === 'ar';
+  const { can } = useUser();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -233,18 +236,21 @@ export default function QuickAddItemModal({ isOpen, onClose, onSuccess }) {
               </select>
             </div>
 
-            <div className="p-4 bg-primary/5 rounded-2xl border border-primary/10">
-              <label className="text-xs font-black uppercase text-primary mb-2 block">{t('form.cost_price_label')}</label>
-              <input
-                type="number"
-                name="costPrice"
-                step="any"
-                value={formData.costPrice}
-                onChange={handleChange}
-                className="bg-transparent text-xl font-black text-foreground outline-none w-full font-mono"
-                placeholder="0.00"
-              />
-            </div>
+            <ProtectedAction resource="items" action="view_cost">
+              <div className="p-4 bg-primary/5 rounded-2xl border border-primary/10">
+                <label className="text-xs font-black uppercase text-primary mb-2 block">{t('form.cost_price_label')}</label>
+                <input
+                  type="number"
+                  name="costPrice"
+                  step="any"
+                  value={formData.costPrice}
+                  onChange={handleChange}
+                  className="bg-transparent text-xl font-black text-foreground outline-none w-full font-mono"
+                  placeholder="0.00"
+                  disabled={!can('items', 'edit_cost')}
+                />
+              </div>
+            </ProtectedAction>
 
             <div className="p-4 bg-green-500/5 rounded-2xl border border-green-500/10">
               <label className="text-xs font-black uppercase text-green-600 dark:text-green-500 mb-2 block">{t('form.sell_price_label')}</label>

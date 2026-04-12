@@ -94,6 +94,20 @@
   }
 }
 
+/* Hide default browser icons in inputs (Edge/IE eye, etc.) */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
+/* Hide default Chrome search/clear icons if needed */
+input::-webkit-contacts-auto-fill-button,
+input::-webkit-credentials-auto-fill-button {
+  visibility: hidden;
+  position: absolute;
+  right: 0;
+}
+
 /* Custom Animations */
 @keyframes fadeIn {
   from {

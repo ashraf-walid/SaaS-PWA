@@ -1,16 +1,20 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { ShoppingCart, ChevronDown, Lock, Plus, List, Banknote, RotateCcw, Package, Upload, Users, Factory, RefreshCw, Wifi, WifiOff, Settings, Truck, Wallet } from '@/components/Icons';
+import { createPortal } from 'react-dom';
+import { ShoppingCart, ChevronDown, Lock, Plus, List, Banknote, RotateCcw, Package, Upload, Users, Factory, RefreshCw, Wifi, WifiOff, Settings, Truck, Wallet, LogOut } from '@/components/Icons';
 import { Link } from '@/i18n/navigation';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import LanguageToggle from '@/components/LanguageToggle';
 import { useTranslations, useLocale } from 'next-intl';
+import { useUser } from '@/app/contexts/UserContext';
 
 export default function TopStatusBar({ licenseStatus, isOnline, isSyncing, businessName, licenseToken }) {
+    const { logout, currentUser } = useUser();
     const t = useTranslations('Common');
     const st = useTranslations('Subscription');
     const locale = useLocale();
+    const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
     const [isSalesMenuOpen, setIsSalesMenuOpen] = useState(false);
     const salesMenuRef = useRef(null);
     const [isPurchasesMenuOpen, setIsPurchasesMenuOpen] = useState(false);
@@ -21,6 +25,9 @@ export default function TopStatusBar({ licenseStatus, isOnline, isSyncing, busin
     const customersMenuRef = useRef(null);
     const [isSuppliersMenuOpen, setIsSuppliersMenuOpen] = useState(false);
     const suppliersMenuRef = useRef(null);
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => setMounted(true), []);
 
     // Close menu when clicking outside
     useEffect(() => {
@@ -79,8 +86,8 @@ export default function TopStatusBar({ licenseStatus, isOnline, isSyncing, busin
         : null;
     const daysColor = daysRemaining === null ? '' :
         daysRemaining <= 3 ? 'text-red-500' :
-        daysRemaining <= 7 ? 'text-amber-500' :
-        'text-emerald-500';
+            daysRemaining <= 7 ? 'text-amber-500' :
+                'text-emerald-500';
 
     const isOpLocked = licenseStatus !== 'ACTIVE';
 
@@ -460,7 +467,7 @@ export default function TopStatusBar({ licenseStatus, isOnline, isSyncing, busin
                     </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                     {/* Sales Menu */}
                     {(licenseStatus === 'ACTIVE' || licenseStatus === 'EXPIRED') && <SalesMenu />}
 
@@ -487,12 +494,66 @@ export default function TopStatusBar({ licenseStatus, isOnline, isSyncing, busin
                     {/* Settings Button */}
                     <Link
                         href="/settings"
+                        title={t('settings')}
                         className={`p-2 hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors ${(licenseStatus !== 'ACTIVE' && licenseStatus !== 'EXPIRED') ? 'pointer-events-none opacity-50' : ''}`}
                     >
                         <Settings className={(licenseStatus === 'ACTIVE' || licenseStatus === 'EXPIRED') ? 'text-muted-foreground hover:text-foreground' : 'text-muted-foreground/50'} />
                     </Link>
+
+                    {/* Active User Display */}
+                    {currentUser && (
+                        <div className={`hidden lg:flex items-center gap-2 ${locale === 'ar' ? 'border-r' : 'border-l'} border-border/50 dark:border-white/10 ${locale === 'ar' ? 'pr-3 mr-1' : 'pl-3 ml-1'}`}>
+                            <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                                <Users className="w-4 h-4 text-primary" />
+                            </div>
+                            <div className="flex flex-col">
+                                <span className="text-[10px] text-muted-foreground leading-tight uppercase font-bold tracking-wider">{t('logged_in_as')}</span>
+                                <span className="text-xs font-bold text-foreground leading-tight truncate max-w-30">{currentUser.name}</span>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Logout Button */}
+                    {currentUser && (
+                        <button
+                            onClick={() => setIsLogoutModalOpen(true)}
+                            title={t('logout')}
+                            className="p-2 hover:bg-red-500/10 text-muted-foreground hover:text-red-600 rounded-lg transition-colors group"
+                            aria-label={t('logout')}
+                        >
+                            <LogOut className="w-5 h-5 transition-colors" />
+                        </button>
+                    )}
                 </div>
             </div>
+
+            {/* Logout Confirmation Modal */}
+            {isLogoutModalOpen && mounted && createPortal(
+                <div className="fixed inset-0 z-9999 flex items-center justify-center bg-black/40 backdrop-blur-md animate-in fade-in duration-200" style={{ left: 0, top: 0, right: 0, bottom: 0 }}>
+                    <div className="bg-background dark:bg-gray-900 border border-border/50 dark:border-white/10 rounded-2xl p-6 shadow-2xl max-w-sm w-full mx-4 animate-in zoom-in-95 duration-200 relative">
+                        <h3 className="text-xl font-bold text-foreground mb-2">{t('logout_confirm_title')}</h3>
+                        <p className="text-sm text-muted-foreground mb-6">{t('logout_confirm_desc')}</p>
+                        <div className="flex gap-3">
+                            <button
+                                onClick={() => setIsLogoutModalOpen(false)}
+                                className="flex-1 py-2.5 rounded-xl border border-border/50 hover:bg-secondary/60 transition-colors font-medium text-foreground"
+                            >
+                                {t('cancel')}
+                            </button>
+                            <button
+                                onClick={() => {
+                                    setIsLogoutModalOpen(false);
+                                    logout();
+                                }}
+                                className="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white transition-colors font-bold shadow-lg shadow-red-500/20"
+                            >
+                                {t('logout_confirm_btn')}
+                            </button>
+                        </div>
+                    </div>
+                </div>,
+                document.body
+            )}
         </div>
     );
 }

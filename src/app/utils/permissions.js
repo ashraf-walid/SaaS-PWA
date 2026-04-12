@@ -10,7 +10,7 @@
  *   warehouse  - Purchases + inventory management — no financial visibility
  *
  * Resources match the app's main feature areas.
- * Actions: 'view' | 'create' | 'edit' | 'delete' | 'print' | 'return' | 'import'
+ * Actions: 'view' | 'create' | 'edit' | 'delete' | 'print' | 'return' | 'import' | 'view_cost' | 'edit_cost'
  */
 
 export const ROLES = {
@@ -24,7 +24,7 @@ export const ROLE_LABELS = {
     admin:      { ar: 'مدير', en: 'Admin' },
     accountant: { ar: 'محاسب', en: 'Accountant' },
     cashier:    { ar: 'كاشير', en: 'Cashier' },
-    warehouse:  { ar: 'مستودع', en: 'Warehouse' },
+    warehouse:  { ar: 'امين مخزن', en: 'Warehouse' },
 };
 
 /**
@@ -33,19 +33,19 @@ export const ROLE_LABELS = {
  */
 export const PERMISSIONS = {
     [ROLES.ADMIN]: {
-        dashboard:  ['view'],
+        dashboard:  ['view', 'create', 'edit', 'delete', 'print', 'return'],
         sales:      ['view', 'create', 'edit', 'delete', 'print', 'return'],
         purchases:  ['view', 'create', 'edit', 'delete', 'print', 'return'],
-        items:      ['view', 'create', 'edit', 'delete', 'import'],
-        categories: ['view', 'create', 'edit', 'delete'],
-        customers:  ['view', 'create', 'edit', 'delete', 'print'],
-        suppliers:  ['view', 'create', 'edit', 'delete'],
-        locations:  ['view', 'create', 'edit', 'delete'],
-        treasury:   ['view', 'create', 'edit', 'delete'],
-        expenses:   ['view', 'create', 'edit', 'delete'],
-        reports:    ['view', 'print'],
-        settings:   ['view', 'edit'],
-        users:      ['view', 'create', 'edit', 'delete'],  // Admin only
+        items:      ['view', 'create', 'edit', 'delete', 'print', 'return', 'view_cost', 'edit_cost'],
+        categories: ['view', 'create', 'edit', 'delete', 'print', 'return'],
+        customers:  ['view', 'create', 'edit', 'delete', 'print', 'return'],
+        suppliers:  ['view', 'create', 'edit', 'delete', 'print', 'return'],
+        locations:  ['view', 'create', 'edit', 'delete', 'print', 'return'],
+        treasury:   ['view', 'create', 'edit', 'delete', 'print', 'return'],
+        expenses:   ['view', 'create', 'edit', 'delete', 'print', 'return'],
+        reports:    ['view', 'create', 'edit', 'delete', 'print', 'return'],
+        settings:   ['view', 'create', 'edit', 'delete', 'print', 'return'],
+        users:      ['view', 'create', 'edit', 'delete', 'print', 'return'], 
     },
 
     [ROLES.ACCOUNTANT]: {
@@ -59,7 +59,7 @@ export const PERMISSIONS = {
         locations:  ['view'],
         treasury:   ['view'],
         expenses:   ['view', 'create'],
-        reports:    ['view', 'print'],
+        reports:    [],
         settings:   [],
         users:      [],
     },

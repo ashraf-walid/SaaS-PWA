@@ -10,8 +10,11 @@ import { getCategories, getOrCreateCategoryByName } from "@/app/core/services/ca
 import { getLocations, getDefaultLocationId } from "@/app/core/services/location.service";
 import { useTranslations, useLocale } from 'next-intl';
 import { ITEM_UNITS } from '@/app/core/constants/units';
+import ProtectedAction from '@/components/ProtectedAction';
+import { useUser } from '@/app/contexts/UserContext';
 
 export default function AddItem() {
+  const { can } = useUser();
   const router = useRouter();
   const t = useTranslations('AddItem');
   const commonT = useTranslations('Common');
@@ -288,22 +291,25 @@ export default function AddItem() {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <div>
-              <label className="label-text">{t('form.cost_price_label')}</label>
-              <div className="relative">
-                <input
-                  type="number"
-                  name="costPrice"
-                  value={formData.costPrice}
-                  onChange={handleChange}
-                  placeholder="0.00"
-                  step="0.5"
-                  min="0"
-                  className={`w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono ${isRTL ? 'pl-16 pr-4' : 'pr-16 pl-4'}`}
-                />
-                <span className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground text-sm`}>{commonT('currency_egp')}</span>
+            <ProtectedAction resource="items" action="view_cost">
+              <div>
+                <label className="label-text">{t('form.cost_price_label')}</label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    name="costPrice"
+                    value={formData.costPrice}
+                    onChange={handleChange}
+                    placeholder="0.00"
+                    step="0.5"
+                    min="0"
+                    className={`w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono ${isRTL ? 'pl-16 pr-4' : 'pr-16 pl-4'}`}
+                    disabled={!can('items', 'edit_cost')}
+                  />
+                  <span className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground text-sm`}>{commonT('currency_egp')}</span>
+                </div>
               </div>
-            </div>
+            </ProtectedAction>
 
             <div>
               <label className="label-text">{t('form.sell_price_label')}</label>
@@ -322,21 +328,24 @@ export default function AddItem() {
               </div>
             </div>
 
-            <div>
-              <label className="label-text">{t('form.profit_margin_label') || "هامش الربح %"}</label>
-              <div className="relative">
-                <input
-                  type="number"
-                  name="profitMargin"
-                  value={formData.profitMargin}
-                  onChange={handleChange}
-                  placeholder="15"
-                  step="0.1"
-                  className={`w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono ${isRTL ? 'pl-8 pr-4' : 'pr-8 pl-4'}`}
-                />
-                <span className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground text-sm opacity-60`}>%</span>
+            <ProtectedAction resource="items" action="view_cost">
+              <div>
+                <label className="label-text">{t('form.profit_margin_label') || "هامش الربح %"}</label>
+                <div className="relative">
+                  <input
+                    type="number"
+                    name="profitMargin"
+                    value={formData.profitMargin}
+                    onChange={handleChange}
+                    placeholder="15"
+                    step="0.1"
+                    className={`w-full bg-background dark:bg-white/5 border border-border dark:border-white/10 rounded-xl px-4 py-3 text-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all font-mono ${isRTL ? 'pl-8 pr-4' : 'pr-8 pl-4'}`}
+                    disabled={!can('items', 'edit_cost')}
+                  />
+                  <span className={`absolute ${isRTL ? 'left-3' : 'right-3'} top-1/2 -translate-y-1/2 text-muted-foreground text-sm opacity-60`}>%</span>
+                </div>
               </div>
-            </div>
+            </ProtectedAction>
           </div>
         </div>
 

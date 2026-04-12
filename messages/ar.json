@@ -92,7 +92,12 @@
     "preparingOffline": "جاري تجهيز الوضع بدون إنترنت",
     "complete": "مكتمل",
     "inProgress": "قيد التنفيذ",
-    "cachingInfo": "هذا يضمن عمل التطبيق بدون اتصال بالإنترنت"
+    "cachingInfo": "هذا يضمن عمل التطبيق بدون اتصال بالإنترنت",
+    "logout": "تسجيل الخروج",
+    "logout_confirm_title": "تأكيد تسجيل الخروج",
+    "logout_confirm_desc": "هل أنت متأكد من رغبتك في إغلاق الجلسة الحالية؟",
+    "logout_confirm_btn": "نعم، تسجيل الخروج",
+    "logged_in_as": "المستخدم"
   },
   "Reports": {
     "profit": {
@@ -1562,6 +1567,26 @@
       "grand_total": "إجمالي المرتجع",
       "refunded_amount": "مسترد نقدي",
       "remaining_credit": "مخصوم من المديونية"
+    }
+  },
+  "UserLogin": {
+    "select_user": "اختر المستخدم",
+    "click_name_to_continue": "اضغط على اسمك للمتابعة",
+    "no_users_found": "لا يوجد مستخدمون. تواصل مع المدير.",
+    "back": "رجوع",
+    "enter_password": "أدخل كلمة المرور",
+    "max_attempts_reached": "تم تجاوز الحد المسموح. انتظر {seconds} ثانية.",
+    "invalid_password": "كلمة المرور غير صحيحة",
+    "too_many_attempts": "محاولات كثيرة — انتظر {seconds} ثانية",
+    "password": "كلمة المرور",
+    "password_placeholder": "••••••••",
+    "login": "دخول",
+    "failed_attempts": "محاولات خاطئة: {attempts}/{max}",
+    "roles": {
+      "admin": "مدير",
+      "accountant": "محاسب",
+      "cashier": "كاشير",
+      "warehouse": "امين مخزن"
     }
   }
 }

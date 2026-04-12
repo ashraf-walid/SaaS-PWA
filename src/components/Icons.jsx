@@ -13,6 +13,9 @@ export const Lock = ({ className, size = 16 }) => (
 export const Check = ({ className, size = 24 }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M20 6 9 17l-5-5" /></svg>
 );
+export const LogOut = ({ className, size = 20 }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+);
 export const ChevronLeft = ({ className }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="m15 18-6-6 6-6" /></svg>
 );
@@ -242,7 +245,7 @@ export const Inbox = ({ className, size = 24 }) => (
 
 // Compound object for backward compatibility
 const Icons = {
-  Home, Settings, Lock, Check, ChevronLeft, ArrowLeft, Languages,
+  Home, Settings, Lock, Check, LogOut, ChevronLeft, ArrowLeft, Languages,
   Receipt, ShoppingCart, Package, Box, Wallet, Banknote, CreditCard,
   User, Users, Building, Factory, Warehouse, Star, ClipboardList, Tag, ChevronDown,
   Wifi, WifiOff, RefreshCw, Clock, History,
