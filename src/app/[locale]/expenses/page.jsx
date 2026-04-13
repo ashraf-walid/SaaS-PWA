@@ -8,11 +8,13 @@ import Icons from '@/components/Icons';
 import { getExpenses, addExpense, getExpenseCategories, addExpenseCategory, deleteExpense, updateExpense } from '@/app/core/services/expense.service';
 import { Link } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
+import { useUser } from '@/app/contexts/UserContext';
 
 export default function ExpensesPage() {
     const t = useTranslations('Expenses');
     const ct = useTranslations('Common');
     const locale = useLocale();
+    const { currentUser } = useUser();
 
     const [expenses, setExpenses] = useState([]);
     const [categories, setCategories] = useState([]);
@@ -58,7 +60,12 @@ export default function ExpensesPage() {
                 getExpenses(),
                 getExpenseCategories()
             ]);
-            setExpenses(expData);
+            // Role-based filtering: Admin sees everything, others see only theirs
+            const filteredData = currentUser?.role === 'admin'
+                ? expData
+                : expData.filter(e => e.createdBy === currentUser?.userId);
+
+            setExpenses(filteredData);
             setCategories(catData);
 
             // Find earliest expense date
@@ -139,7 +146,9 @@ export default function ExpensesPage() {
         const selectedCat = categories.find(c => c.id === formData.categoryId);
         const result = await addExpense({
             ...formData,
-            categoryName: selectedCat ? selectedCat.name : t('uncategorized')
+            categoryName: selectedCat ? selectedCat.name : t('uncategorized'),
+            createdBy: currentUser?.userId,
+            userName: currentUser?.name
         });
 
         if (result.success) {
@@ -671,5 +680,6 @@ export default function ExpensesPage() {
                 </div>
             )}
         </DashboardLayout>
+        
     );
 }

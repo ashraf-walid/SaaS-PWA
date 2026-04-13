@@ -157,6 +157,7 @@ export async function addSale(rawSale) {
                 saleId: sale.id,
                 amount: cashAmount,
                 description: `بيع فاتورة رقم ${sale.invoiceNumber}`,
+                createdBy: sale.userId,
                 createdAt: now
             });
         }

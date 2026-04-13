@@ -119,6 +119,7 @@ export async function addExpense(expenseData) {
             expenseCategory: expense.categoryName,
             amount: expense.amount,
             description: `مصروفات: ${expense.categoryName} - ${expense.note || ''}`,
+            createdBy: expense.createdBy, // Tracking the user
             createdAt: now
         });
 

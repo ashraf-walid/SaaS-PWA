@@ -15,12 +15,14 @@ import ItemSearchSelect from '@/app/components/ItemSearchSelect';
 import CustomerSearchSelect from '@/app/components/CustomerSearchSelect';
 import QuickAddItemModal from '@/app/components/QuickAddItemModal';
 import { useTranslations, useLocale } from 'next-intl';
+import { useUser } from '@/app/contexts/UserContext';
 
 export default function AddSale() {
   const t = useTranslations('AddSale');
   const ct = useTranslations('Common');
   const locale = useLocale();
   const isRTL = locale === 'ar';
+  const { currentUser } = useUser();
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -248,7 +250,8 @@ export default function AddSale() {
         paidAmount: parseFloat(formData.paidAmount) || 0,
         discount: parseFloat(formData.discount) || 0,
         tax: parseFloat(formData.tax) || 0,
-        status: stats.status
+        status: stats.status,
+        userId: currentUser?.userId // Track who made the sale
       };
 
       const result = await addSale(saleData);

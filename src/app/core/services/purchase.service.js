@@ -158,6 +158,7 @@ export async function addPurchase(rawPurchase) {
                 purchaseId: purchase.id,
                 amount: paidAmount,
                 description: `شراء فاتورة رقم ${purchase.invoiceNumber}`,
+                createdBy: purchase.userId,
                 createdAt: now
             });
         }

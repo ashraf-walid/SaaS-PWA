@@ -79,6 +79,7 @@ export async function addSupplierPayment(rawPayment) {
                 paymentId: payment.id,
                 amount: payment.amount,
                 description: `دفعة للمورد ${payment.supplierName}`,
+                createdBy: payment.userId,
                 createdAt: now
             });
         }

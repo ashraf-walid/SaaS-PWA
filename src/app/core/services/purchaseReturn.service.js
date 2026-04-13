@@ -98,6 +98,7 @@ export async function addPurchaseReturn(rawReturn) {
                 purchaseReturnId: purchaseReturn.id,
                 amount: refundedAmount,
                 description: `استرداد نقدي - مرتجع مشتريات ${purchaseReturn.returnNumber}`,
+                createdBy: purchaseReturn.userId,
                 createdAt: now
             });
         }

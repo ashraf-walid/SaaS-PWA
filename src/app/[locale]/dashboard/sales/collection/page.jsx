@@ -10,6 +10,7 @@ import { getCustomerPaymentsByCustomerId } from '@/app/core/services/customerPay
 import { validateCustomerPayment } from '@/app/core/validators/customerPayment.validator';
 import { addCustomerPayment } from '@/app/core/services/customerPayment.service';
 import { useTranslations, useLocale } from 'next-intl';
+import { useUser } from '@/app/contexts/UserContext';
 
 export default function GeneralCollectionPage() {
     const t = useTranslations('SalesCollection');
@@ -17,6 +18,7 @@ export default function GeneralCollectionPage() {
     const isRTL = locale === 'ar';
 
     const router = useRouter();
+    const { currentUser } = useUser();
     const [customers, setCustomers] = useState([]);
     const [selectedCustomerId, setSelectedCustomerId] = useState('');
     const [customer, setCustomer] = useState(null);
@@ -122,7 +124,8 @@ export default function GeneralCollectionPage() {
             const paymentData = {
                 customerId: customer.id,
                 customerName: customer.name,
-                ...form
+                ...form,
+                userId: currentUser?.userId
             };
 
             const result = await addCustomerPayment(paymentData);

@@ -8,12 +8,26 @@ import { LOG_SEVERITY } from "../../../constants/logSeverity";
 const STORE_TREASURY = "treasury";
 
 /**
- * Get the current cash balance by summing all transactions
+ * Get the cash balance, optionally filtered by user and date range
+ * @param {string} [userId] - Optional filter by creator
+ * @param {number} [startDate] - Optional start timestamp
+ * @param {number} [endDate] - Optional end timestamp
  */
-export async function getTreasuryBalance() {
+export async function getTreasuryBalance(userId = null, startDate = null, endDate = null) {
     try {
         const db = await initDB();
-        const transactions = await db.getAll(STORE_TREASURY);
+        let transactions = await db.getAll(STORE_TREASURY);
+
+        // Apply filters
+        if (userId) {
+            transactions = transactions.filter(tx => tx.createdBy === userId);
+        }
+        if (startDate) {
+            transactions = transactions.filter(tx => tx.createdAt >= startDate);
+        }
+        if (endDate) {
+            transactions = transactions.filter(tx => tx.createdAt <= endDate);
+        }
 
         return transactions.reduce((balance, tx) => {
             const amount = parseFloat(tx.amount) || 0;

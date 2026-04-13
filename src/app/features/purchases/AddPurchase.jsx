@@ -14,11 +14,13 @@ import ItemSearchSelect from '@/app/components/ItemSearchSelect';
 import SupplierSearchSelect from '@/app/components/SupplierSearchSelect';
 import QuickAddItemModal from '@/app/components/QuickAddItemModal';
 import { useTranslations, useLocale } from 'next-intl';
+import { useUser } from '@/app/contexts/UserContext';
 
 export default function AddPurchase() {
   const t = useTranslations('AddPurchase');
   const locale = useLocale();
   const isRTL = locale === 'ar';
+  const { currentUser } = useUser();
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -198,7 +200,8 @@ export default function AddPurchase() {
         tax: parseFloat(formData.tax) || 0,
         paidAmount: parseFloat(formData.paidAmount) || 0,
         remainingAmount: totals.remainingAmount,
-        status: totals.status
+        status: totals.status,
+        userId: currentUser?.userId // Track who made the purchase
       };
 
       const result = await addPurchase(purchaseData);

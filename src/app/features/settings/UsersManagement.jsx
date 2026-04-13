@@ -16,6 +16,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import Icons from '@/components/Icons';
 import {
     getAllUsers,
@@ -558,8 +559,13 @@ export default function UsersManagement() {
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
 function Modal({ title, onClose, children }) {
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+    const [mounted, setMounted] = useState(false);
+    useEffect(() => setMounted(true), []);
+
+    if (!mounted) return null;
+
+    return createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
             <div className="bg-background w-full max-w-md rounded-2xl shadow-2xl border border-border overflow-hidden animate-scale-in">
                 {/* Header */}
                 <div className="flex items-center justify-between p-5 border-b border-border bg-secondary/20">
@@ -574,7 +580,8 @@ function Modal({ title, onClose, children }) {
                 {/* Body */}
                 <div className="p-5">{children}</div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
 

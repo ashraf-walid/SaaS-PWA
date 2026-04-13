@@ -42,6 +42,8 @@ export async function getProfitReport(startDateMs, endDateMs) {
             data: {
                 totalSalesAmount,
                 totalReturnsAmount,
+                totalSalesProfit,
+                totalReturnsProfitReversed,
                 grossProfit,
                 totalExpenses,
                 netProfit,

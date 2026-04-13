@@ -16,6 +16,7 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import Icons from '@/components/Icons';
 import { getAuditLogs, clearOldAuditLogs, AUDIT_ACTION } from '@/app/core/services/auditLog.service';
 import { getAllUsers } from '@/app/utils/users';
@@ -105,6 +106,11 @@ export default function AuditLogSettings() {
 
     // Detail modal
     const [selected, setSelected] = useState(null);
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     const fetchLogs = useCallback(async () => {
         setLoading(true);
@@ -330,9 +336,9 @@ export default function AuditLogSettings() {
             </div>
 
             {/* ── Detail Modal ─────────────────────────────────────────── */}
-            {selected && (
+            {selected && mounted && createPortal(
                 <div
-                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
+                    className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
                     onClick={() => setSelected(null)}
                 >
                     <div
@@ -419,7 +425,8 @@ export default function AuditLogSettings() {
                             </button>
                         </div>
                     </div>
-                </div>
+                </div>,
+                document.body
             )}
         </div>
     );

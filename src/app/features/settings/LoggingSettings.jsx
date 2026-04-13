@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import Icons from '@/components/Icons';
 import { getLogs, clearOldLogs } from '@/app/core/services/log.service';
 import { LOG_SEVERITY } from '@/constants/logSeverity';
@@ -15,6 +16,11 @@ export default function LoggingSettings() {
   const [loading, setLoading] = useState(false);
   const [filterSeverity, setFilterSeverity] = useState('ALL');
   const [selectedLog, setSelectedLog] = useState(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   /* Actions */
   const fetchLogs = async () => {
@@ -186,9 +192,9 @@ export default function LoggingSettings() {
       </div>
 
       {/* Log Details Modal */}
-      {selectedLog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-background w-full max-w-2xl rounded-2xl shadow-2xl border border-border overflow-hidden animate-scale-up">
+      {selectedLog && mounted && createPortal(
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+          <div className="bg-background w-full max-w-2xl rounded-2xl shadow-2xl border border-border overflow-hidden animate-scale-in">
             <div className="flex items-center justify-between p-4 border-b border-border bg-secondary/30">
               <div>
                 <h3 className="font-bold text-lg flex items-center gap-2">
@@ -256,7 +262,8 @@ export default function LoggingSettings() {
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

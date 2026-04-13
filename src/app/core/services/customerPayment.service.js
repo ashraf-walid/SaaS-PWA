@@ -55,6 +55,7 @@ export async function addCustomerPayment(paymentData) {
                 date: paymentData.paymentDate,
                 description: `تحصيل من العميل: ${payment.customerName}`,
                 referenceId: payment.id,
+                createdBy: payment.userId,
                 createdAt: now
             });
         }

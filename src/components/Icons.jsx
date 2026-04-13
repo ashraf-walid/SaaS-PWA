@@ -243,6 +243,65 @@ export const Inbox = ({ className, size = 24 }) => (
   <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="22 12 16 12 14 15 10 15 8 12 2 12" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></svg>
 );
 
+export const Calculator = ({ className }) => (
+  <svg 
+    xmlns="http://www.w3.org/2000/svg" 
+    width="24" 
+    height="24" 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    stroke="currentColor" 
+    strokeWidth="2" 
+    strokeLinecap="round" 
+    strokeLinejoin="round" 
+    className={className}
+  >
+    <rect width="16" height="20" x="4" y="2" rx="2" />
+    <line x1="8" y1="6" x2="16" y2="6" />
+    <line x1="8" y1="10" x2="16" y2="10" />
+    <line x1="8" y1="14" x2="8" y2="18" />
+    <line x1="12" y1="14" x2="12" y2="18" />
+    <line x1="16" y1="14" x2="16" y2="18" />
+  </svg>
+);
+
+export const DollarSign = ({ className }) => (
+  <svg 
+    xmlns="http://www.w3.org/2000/svg" 
+    width="24" 
+    height="24" 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    stroke="currentColor" 
+    strokeWidth="2" 
+    strokeLinecap="round" 
+    strokeLinejoin="round" 
+    className={className}
+  >
+    <line x1="12" y1="2" x2="12" y2="22" />
+    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H7" />
+  </svg>
+);
+
+export const Protected = ({ className }) => (
+  <svg 
+    xmlns="http://www.w3.org/2000/svg" 
+    width="24" 
+    height="24" 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    stroke="currentColor" 
+    strokeWidth="2" 
+    strokeLinecap="round" 
+    strokeLinejoin="round" 
+    className={className}
+  >
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+    <path d="M12 11v5" />
+    <path d="M12 16h.01" />
+  </svg>
+);
+
 // Compound object for backward compatibility
 const Icons = {
   Home, Settings, Lock, Check, LogOut, ChevronLeft, ArrowLeft, Languages,
@@ -252,7 +311,7 @@ const Icons = {
   FileText,
   X, Plus, Search, Edit, Eye, EyeOff, Phone, Email, TrendingUp, TrendingDown, Truck, MapPin, Printer, Share, ArrowRight, CornerUpLeft, CornerUpRight, CornerDownLeft, Trash, Database, Download, Save, AlertCircle, CheckCircle, AlertTriangle, Upload, Calendar, ChevronRight, List, RotateCcw,
   ShieldAlert, MessageCircle, CloudDownload, PlusCircle, Trash2, Activity, Maximize2, Copy, Globe, Google, CloudUpload, MessageSquare, BarChart3, Inbox,
-  UserCheck, UserX, Key
+  UserCheck, UserX, Key, Calculator, DollarSign, Protected
 };
 
 export default Icons;

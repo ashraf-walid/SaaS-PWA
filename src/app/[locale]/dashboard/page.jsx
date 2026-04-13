@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useAuth } from '@/app/contexts/AuthContext';
 import QuickActionCard from '@/app/components/dashboard/QuickActionCard';
 import StatCard from '@/app/components/dashboard/StatCard';
+import { useUser } from '@/app/contexts/UserContext';
 import { useTranslations } from 'next-intl';
 import { getItems } from '@/app/core/services/item.service';
 import { getSales } from '@/app/core/services/sale.service';
@@ -13,6 +14,7 @@ export default function Dashboard() {
     const t = useTranslations('Common');
     const dt = useTranslations('Dashboard');
     const { verified, loading, config } = useAuth();
+    const { currentUser } = useUser();
     const [stats, setStats] = useState({
         itemsCount: 0,
         todaySalesCount: 0,
@@ -20,18 +22,33 @@ export default function Dashboard() {
     });
 
     useEffect(() => {
-        if (!verified) return;
+        if (!verified || !currentUser) return;
 
         const fetchStats = async () => {
             try {
                 const items = await getItems(false);
                 const sales = await getSales();
-                const cashBalance = await getTreasuryBalance();
+
+                // Logical filtering for Treasury Balance
+                let cashBalance = 0;
+                const isAdmin = currentUser.role === 'admin';
 
                 const todayBegin = new Date();
                 todayBegin.setHours(0, 0, 0, 0);
                 const todayEnd = new Date();
                 todayEnd.setHours(23, 59, 59, 999);
+
+                if (isAdmin) {
+                    // Admins see the GLOBAL balance
+                    cashBalance = await getTreasuryBalance();
+                } else {
+                    // Non-admins see ONLY their own net movements for TODAY
+                    cashBalance = await getTreasuryBalance(
+                        currentUser.userId,
+                        todayBegin.getTime(),
+                        todayEnd.getTime()
+                    );
+                }
 
                 const todaySales = sales.filter(s => {
                     const saleDate = new Date(s.createdAt);
@@ -49,7 +66,7 @@ export default function Dashboard() {
         };
 
         fetchStats();
-    }, [verified]);
+    }, [verified, currentUser]);
 
     if (loading) return null; // Handled by Layout
     if (!verified) return null;
@@ -144,7 +161,7 @@ export default function Dashboard() {
                         icon="🚀"
                     />
                     <StatCard
-                        label={t('treasury_status')}
+                        label={currentUser?.role === 'admin' ? t('treasury_status') : t('my_daily_net')}
                         value={licenseStatus === 'ACTIVE' ? `${stats.cashBalance.toLocaleString()} ${t('currency_egp') || 'EGP'}` : '---'}
                         icon="💰"
                     />

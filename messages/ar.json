@@ -22,6 +22,8 @@
     "delete": "حذف",
     "edit": "تعديل",
     "search": "بحث",
+    "name": "الاسم",
+    "amount": "المبلغ",
     "loading": "جاري التحميل...",
     "all": "الكل",
     "business": "النشاط التجاري",
@@ -37,6 +39,7 @@
     "items_count": "عدد الأصناف",
     "today_sales": "فواتير اليوم",
     "treasury_status": "حالة الخزينة",
+    "my_daily_net": "صافي مبيعاتي اليوم",
     "pending_approval_msg": "طلبك قيد المراجعة من قبل الإدارة. سيتم تفعيل الحساب بعد الموافقة.",
     "currency_egp": "EGP",
     "day_unit": "يوم",
@@ -119,12 +122,23 @@
       "summary": "ملخص الأداء",
       "profit_margin": "هامش الربح",
       "sales_count": "حركة مبيعات",
-      "returns_count": "حركة مرتجعات"
+      "returns_count": "حركة مرتجعات",
+      "calculation_breakdown": "معادلة حساب الأرباح",
+      "total_sales_profit": "إجمالي أرباح المبيعات (+)",
+      "total_returns_profit_reversed": "استبعاد أرباح المرتجعات (-)"
     }
   },
   "Settings": {
     "title": "الإعدادات",
     "description": "التحكم في خيارات النظام والنسخ الاحتياطي والمظهر",
+    "tabs": {
+      "backup": "النسخ الاحتياطي",
+      "pricing": "التسعير",
+      "logs": "السجلات",
+      "users": "المستخدمين",
+      "permissions": "الصلاحيات",
+      "audit": "سجل التدقيق"
+    },
     "pricing": {
       "title": "قواعد التسعير",
       "description": "تحديد القواعد الافتراضية لحساب أسعار المنتجات والربحية وتغيير السلوك العام للنظام.",
@@ -475,6 +489,10 @@
     "subtitle": "تتبع المدفوعات والمقبوضات اليومية",
     "today": "اليوم",
     "sales_history": "تاريخ المبيعات",
+    "toolbar": {
+      "add_btn": "إضافة عملية",
+      "close_btn": "تقفيل الخزينة"
+    },
     "manual_transaction": "إجراء حركة يدوية",
     "global_balance": "إجمالي السيولة (الآن)",
     "daily_net": "صافي حركة اليوم",
@@ -494,7 +512,8 @@
       "sale": "مبيعات",
       "purchase": "مشتريات",
       "expense": "مصروفات",
-      "manual": "يدوي"
+      "manual": "يدوي",
+      "shift_close": "تقفيل وردية"
     },
     "view_invoice": "عرض الفاتورة المرتبطة",
     "view_purchase_invoice": "عرض فاتورة الشراء المرتبطة",

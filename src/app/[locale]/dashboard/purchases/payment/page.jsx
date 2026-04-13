@@ -6,6 +6,7 @@ import Icons from '@/components/Icons';
 import { getSuppliers } from '@/app/core/services/supplier.service';
 import { addSupplierPayment } from '@/app/core/services/supplierPayment.service';
 import { useTranslations, useLocale } from 'next-intl';
+import { useUser } from '@/app/contexts/UserContext';
 
 export default function GeneralSupplierPaymentPage() {
     const t = useTranslations('SupplierPayment');
@@ -13,6 +14,7 @@ export default function GeneralSupplierPaymentPage() {
     const isRTL = locale === 'ar';
 
     const router = useRouter();
+    const { currentUser } = useUser();
     const [suppliers, setSuppliers] = useState([]);
     const [selectedSupplierId, setSelectedSupplierId] = useState('');
     const [supplier, setSupplier] = useState(null);
@@ -83,7 +85,8 @@ export default function GeneralSupplierPaymentPage() {
                 amount: parseFloat(formData.amount),
                 paymentMethod: formData.paymentMethod,
                 paymentDate: new Date(formData.paymentDate).getTime(),
-                notes: formData.notes
+                notes: formData.notes,
+                userId: currentUser?.userId
             };
 
             // Add method specific fields

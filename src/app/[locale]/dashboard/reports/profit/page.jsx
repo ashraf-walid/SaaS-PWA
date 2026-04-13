@@ -166,7 +166,7 @@ export default function ProfitReportPage() {
                         </div>
 
                         {/* Net Profit - Highlighted */}
-                        <div className="bg-linear-to-br from-primary to-primary/80 lg:col-span-2 text-primary-foreground border rounded-2xl p-6 shadow-lg shadow-primary/20 relative overflow-hidden">
+                        <div className="bg-linear-to-br from-primary/70 to-primary/10 lg:col-span-2 text-primary-foreground border border-gray-800 rounded-2xl p-6 relative overflow-hidden">
                             <div className="absolute top-0 right-0 p-4 opacity-20 transform translate-x-4 -translate-y-4">
                                 <Icons.Activity size={100} />
                             </div>
@@ -187,7 +187,7 @@ export default function ProfitReportPage() {
 
                     {/* Meta Stats */}
                     <h3 className="text-lg font-bold text-foreground mt-4 mb-2">{t('summary')}</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
                         <div className="bg-card border border-border/50 rounded-xl p-4 flex items-center gap-4">
                             <div className="p-3 bg-blue-500/10 text-blue-500 rounded-lg">
                                 <Icons.ShoppingCart size={24} />
@@ -214,6 +214,57 @@ export default function ProfitReportPage() {
                                 <p className="text-xs text-muted-foreground">{t('total_expenses')}</p>
                                 <p className="text-lg font-black">{reportData.counts.expenses}</p>
                             </div>
+                        </div>
+                    </div>
+
+                    {/* Calculation Breakdown Table */}
+                    <div className="bg-card border border-border/50 rounded-2xl overflow-hidden shadow-sm">
+                        <div className="px-6 py-4 bg-muted/20 border-b border-border/50">
+                            <h3 className="font-bold text-foreground flex items-center gap-2">
+                                <Icons.Calculator size={18} className="text-primary" />
+                                {t('calculation_breakdown')}
+                            </h3>
+                        </div>
+                        <div className="p-0 overflow-x-auto">
+                            <table className="w-full text-sm text-right rtl">
+                                <thead className="bg-muted/30 text-muted-foreground text-xs uppercase font-black tracking-widest border-b border-border/30">
+                                    <tr>
+                                        <th className="px-6 py-3 font-bold">{ct('name') || 'Item'}</th>
+                                        <th className="px-6 py-3 font-bold">{ct('amount') || 'Amount'}</th>
+                                        <th className="px-6 py-3 font-bold text-center">+/-</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border/20">
+                                    <tr className="hover:bg-muted/10 transition-colors">
+                                        <td className="px-6 py-4 font-medium text-foreground">{t('total_sales_profit')}</td>
+                                        <td className="px-6 py-4 font-mono font-bold text-emerald-600" dir="ltr">{formatCurrency(reportData.totalSalesProfit)}</td>
+                                        <td className="px-6 py-4 text-center font-black text-emerald-500 text-lg">+</td>
+                                    </tr>
+                                    <tr className="hover:bg-muted/10 transition-colors">
+                                        <td className="px-6 py-4 font-medium text-foreground">{t('total_returns_profit_reversed')}</td>
+                                        <td className="px-6 py-4 font-mono font-bold text-rose-600" dir="ltr">{formatCurrency(reportData.totalReturnsProfitReversed)}</td>
+                                        <td className="px-6 py-4 text-center font-black text-rose-500 text-lg">-</td>
+                                    </tr>
+                                    <tr className="bg-muted/10">
+                                        <td className="px-6 py-4 font-black text-foreground">{t('gross_profit')}</td>
+                                        <td className="px-6 py-4 font-mono font-black text-foreground text-lg" dir="ltr">{formatCurrency(reportData.grossProfit)}</td>
+                                        <td className="px-6 py-4 text-center font-black text-foreground text-lg">=</td>
+                                    </tr>
+                                    <tr className="hover:bg-muted/10 transition-colors">
+                                        <td className="px-6 py-4 font-medium text-foreground">{t('total_expenses')}</td>
+                                        <td className="px-6 py-4 font-mono font-bold text-rose-600" dir="ltr">{formatCurrency(reportData.totalExpenses)}</td>
+                                        <td className="px-6 py-4 text-center font-black text-rose-500 text-lg">-</td>
+                                    </tr>
+                                    <tr className="bg-primary/5 border-primary/20">
+                                        <td className="px-6 py-5 font-black text-primary text-lg">{t('net_profit')}</td>
+                                        <td className="px-6 py-5 font-mono font-black text-primary text-2xl" dir="ltr">{formatCurrency(reportData.netProfit)}</td>
+                                        <td className="px-6 py-5 text-center font-black text-primary text-xl">=</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div className="px-6 py-3 bg-muted/5 text-[10px] text-muted-foreground italic">
+                            * {t('gross_profit')} = {t('total_sales_profit')} - {t('total_returns_profit_reversed')}
                         </div>
                     </div>
                 </div>

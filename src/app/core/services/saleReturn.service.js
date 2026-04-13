@@ -126,6 +126,7 @@ export async function addSaleReturn(rawReturn) {
                 saleReturnId: saleReturn.id,
                 amount: refundedAmount,
                 description: `مرتجع مبيعات فاتورة رقم ${saleReturn.returnNumber}`,
+                createdBy: saleReturn.userId,
                 createdAt: now
             });
         }

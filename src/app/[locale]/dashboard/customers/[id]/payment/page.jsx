@@ -11,6 +11,7 @@ import { validateCustomerPayment } from '@/app/core/validators/customerPayment.v
 import { addCustomerPayment } from '@/app/core/services/customerPayment.service';
 import { useTranslations, useLocale } from 'next-intl';
 import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
+import { useUser } from '@/app/contexts/UserContext';
 
 export default function CustomerPaymentPage({ params }) {
     const t = useTranslations('CustomerPayment');
@@ -20,6 +21,7 @@ export default function CustomerPaymentPage({ params }) {
     const paramsValues = use(params);
     const customerId = getRealIdFromUrl(paramsValues, ID_PATTERNS.customers);
     const router = useRouter();
+    const { currentUser } = useUser();
     const [customer, setCustomer] = useState(null);
     const [loading, setLoading] = useState(true);
     const [balanceLoading, setBalanceLoading] = useState(false);
@@ -126,7 +128,8 @@ export default function CustomerPaymentPage({ params }) {
             const paymentData = {
                 customerId,
                 customerName: customer.name,
-                ...form
+                ...form,
+                userId: currentUser?.userId
             };
 
             const result = await addCustomerPayment(paymentData);

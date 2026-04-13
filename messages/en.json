@@ -22,6 +22,8 @@
     "delete": "Delete",
     "edit": "Edit",
     "search": "Search",
+    "name": "Name",
+    "amount": "Amount",
     "loading": "Loading...",
     "all": "All",
     "business": "Business",
@@ -37,6 +39,7 @@
     "items_count": "Items Count",
     "today_sales": "Today's Sales",
     "treasury_status": "Treasury Status",
+    "my_daily_net": "My Daily Net",
     "pending_approval_msg": "Your request is under review. The account will be activated after approval.",
     "currency_egp": "EGP",
     "day_unit": "day",
@@ -119,12 +122,23 @@
       "summary": "Performance Summary",
       "profit_margin": "Profit Margin",
       "sales_count": "Sales Transactions",
-      "returns_count": "Return Transactions"
+      "returns_count": "Return Transactions",
+      "calculation_breakdown": "Profit Calculation Breakdown",
+      "total_sales_profit": "Gross Sales Profit (+)",
+      "total_returns_profit_reversed": "Returns Profit Adjustment (-)"
     }
   },
   "Settings": {
     "title": "Settings",
     "description": "System options, backups, and appearance control",
+    "tabs": {
+      "backup": "Backup",
+      "pricing": "Pricing",
+      "logs": "Logs",
+      "users": "Users",
+      "permissions": "Permissions",
+      "audit": "Audit Log"
+    },
     "pricing": {
       "title": "Pricing Rules",
       "description": "Set global defaults for product pricing and profit calculations.",
@@ -476,6 +490,10 @@
     "subtitle": "Track daily payments and receipts",
     "today": "Today",
     "sales_history": "Sales History",
+    "toolbar": {
+      "add_btn": "Add Transaction",
+      "close_btn": "Close Shift"
+    },
     "manual_transaction": "Manual Transaction",
     "global_balance": "Total Liquidity (Now)",
     "daily_net": "Daily Net Movement",
@@ -495,7 +513,8 @@
       "sale": "Sales",
       "purchase": "Purchases",
       "expense": "Expenses",
-      "manual": "Manual"
+      "manual": "Manual",
+      "shift_close": "Shift Closing"
     },
     "view_invoice": "View Linked Invoice",
     "view_purchase_invoice": "View Linked Purchase Invoice",

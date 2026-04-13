@@ -8,17 +8,20 @@ import Icons from '@/components/Icons';
 import { getTreasuryTransactions, addTransaction } from '@/app/core/services/treasury.service';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
+import { useUser } from '@/app/contexts/UserContext';
 
 export default function TreasuryPage() {
     const t = useTranslations('Treasury');
     const ct = useTranslations('Common');
     const locale = useLocale();
     const router = useRouter();
+    const { currentUser } = useUser();
 
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [filterType, setFilterType] = useState('all');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+    const [isClosingMode, setIsClosingMode] = useState(false);
     const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]);
     const [minDate, setMinDate] = useState('');
 
@@ -34,7 +37,13 @@ export default function TreasuryPage() {
         setLoading(true);
         try {
             const data = await getTreasuryTransactions();
-            setTransactions(data);
+            
+            // Filter by user role: Admin sees all, others see their own
+            const filteredData = currentUser?.role === 'admin'
+                ? data
+                : data.filter(tx => tx.createdBy === currentUser?.userId);
+
+            setTransactions(filteredData);
 
             // Find earliest transaction date
             if (data.length > 0) {
@@ -87,15 +96,31 @@ export default function TreasuryPage() {
         const result = await addTransaction({
             type: formData.type,
             amount: parseFloat(formData.amount),
-            category: formData.category,
-            description: formData.description
+            category: isClosingMode ? 'SHIFT_CLOSE' : formData.category,
+            description: formData.description,
+            createdBy: currentUser?.userId // Attach user ID
         });
 
         if (result.success) {
             setIsAddModalOpen(false);
+            setIsClosingMode(false);
             setFormData({ type: 'INCOME', amount: '', category: 'MANUAL', description: '' });
             loadData();
         }
+    };
+
+    const handleOpenClosingModal = () => {
+        // Calculate daily net for the user to set as default amount
+        const net = dailyTotals.income - dailyTotals.expense;
+        
+        setIsClosingMode(true);
+        setFormData({
+            type: 'EXPENSE', // Handing over cash is an expense from user's custody
+            amount: Math.max(0, net).toString(),
+            category: 'SHIFT_CLOSE',
+            description: isRTL ? `تقفيل وردية - ${new Date().toLocaleDateString('ar-EG')}` : `Shift Closing - ${new Date().toLocaleDateString()}`
+        });
+        setIsAddModalOpen(true);
     };
 
     const navigateDate = (days) => {
@@ -160,14 +185,23 @@ export default function TreasuryPage() {
                         </button>
                     </div>
 
-                    <button
-                        onClick={() => setIsAddModalOpen(true)}
-                        className="px-6 py-4 bg-primary hover:bg-primary/90 text-white rounded-2xl font-black transition-all shadow-lg shadow-primary/25 flex items-center gap-2"
-                    >
-                        <Icons.Plus className="w-6 h-6" />
-                        {t('manual_transaction')}
-                    </button>
-                </div>
+                        <div className="flex gap-3">
+                            <button
+                                onClick={handleOpenClosingModal}
+                                className="flex items-center gap-2 px-6 py-3 bg-amber-500 hover:bg-amber-600 text-white font-black rounded-2xl transition-all shadow-xl shadow-amber-500/20 active:scale-95 text-xs whitespace-nowrap"
+                            >
+                                <Icons.Lock className="w-4 h-4" />
+                                {t('toolbar.close_btn')}
+                            </button>
+                            <button
+                                onClick={() => { setIsClosingMode(false); setIsAddModalOpen(true); setFormData({ type: 'INCOME', amount: '', category: 'MANUAL', description: '' }); }}
+                                className="flex items-center gap-2 px-6 py-3 bg-primary hover:bg-primary/90 text-white font-black rounded-2xl transition-all shadow-xl shadow-primary/20 active:scale-95 text-xs whitespace-nowrap"
+                            >
+                                <Icons.Plus className="w-4 h-4" />
+                                {t('toolbar.add_btn')}
+                            </button>
+                        </div>
+                    </div>
 
                 {/* Statistics Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -274,7 +308,8 @@ export default function TreasuryPage() {
                                                 <span className="px-2 py-0.5 rounded bg-secondary/50 dark:bg-white/5 text-[10px] text-muted-foreground font-bold border border-border/50 dark:border-white/5">
                                                     {tx.category === 'SALE' ? t('categories.sale') :
                                                         tx.category === 'PURCHASE' ? t('categories.purchase') :
-                                                            tx.category === 'EXPENSE' ? t('categories.expense') : t('categories.manual')}
+                                                            tx.category === 'EXPENSE' ? t('categories.expense') : 
+                                                                tx.category === 'SHIFT_CLOSE' ? t('categories.shift_close') : t('categories.manual')}
                                                 </span>
                                             </td>
                                             <td className="px-6 py-4">
@@ -310,29 +345,40 @@ export default function TreasuryPage() {
                         </button>
 
                         <div className="flex items-center gap-3 mb-8">
-                            <div className="w-10 h-10 bg-primary/20 rounded-xl flex items-center justify-center">
-                                <Icons.Plus className="text-primary w-5 h-5" />
+                            <div className={`w-10 h-10 ${isClosingMode ? 'bg-amber-500/20' : 'bg-primary/20'} rounded-xl flex items-center justify-center`}>
+                                {isClosingMode ? <Icons.Lock className="text-amber-500 w-5 h-5" /> : <Icons.Plus className="text-primary w-5 h-5" />}
                             </div>
-                            <h2 className="text-2xl font-black text-foreground tracking-tight">{t('modal.title')}</h2>
+                            <h2 className="text-2xl font-black text-foreground tracking-tight">
+                                {isClosingMode ? (isRTL ? 'تقفيل الخزينة وتسليم عهدة' : 'Treasury Closing') : t('modal.title')}
+                            </h2>
                         </div>
 
                         <form onSubmit={handleAddTransaction} className="space-y-6">
-                            <div className="flex bg-secondary/50 dark:bg-white/5 p-1 rounded-xl">
-                                <button
-                                    type="button"
-                                    onClick={() => setFormData({ ...formData, type: 'INCOME' })}
-                                    className={`flex-1 py-3 rounded-lg text-sm font-black transition-all ${formData.type === 'INCOME' ? 'bg-green-500 text-white shadow-lg shadow-green-500/20' : 'text-muted-foreground hover:text-foreground'}`}
-                                >
-                                    {t('modal.type_income')}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setFormData({ ...formData, type: 'EXPENSE' })}
-                                    className={`flex-1 py-3 rounded-lg text-sm font-black transition-all ${formData.type === 'EXPENSE' ? 'bg-red-500 text-white shadow-lg shadow-red-500/20' : 'text-muted-foreground hover:text-foreground'}`}
-                                >
-                                    {t('modal.type_expense')}
-                                </button>
-                            </div>
+                            {!isClosingMode && (
+                                <div className="flex bg-secondary/50 dark:bg-white/5 p-1 rounded-xl">
+                                    <button
+                                        type="button"
+                                        onClick={() => setFormData({ ...formData, type: 'INCOME' })}
+                                        className={`flex-1 py-3 rounded-lg text-sm font-black transition-all ${formData.type === 'INCOME' ? 'bg-green-500 text-white shadow-lg shadow-green-500/20' : 'text-muted-foreground hover:text-foreground'}`}
+                                    >
+                                        {t('modal.type_income')}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setFormData({ ...formData, type: 'EXPENSE' })}
+                                        className={`flex-1 py-3 rounded-lg text-sm font-black transition-all ${formData.type === 'EXPENSE' ? 'bg-red-500 text-white shadow-lg shadow-red-500/20' : 'text-muted-foreground hover:text-foreground'}`}
+                                    >
+                                        {t('modal.type_expense')}
+                                    </button>
+                                </div>
+                            )}
+
+                            {isClosingMode && (
+                                <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4 mb-4">
+                                    <p className="text-xs font-bold text-amber-600 mb-1">{isRTL ? 'الرصيد المتوقع في درجك:' : 'Expected balance in drawer:'}</p>
+                                    <p className="text-2xl font-black text-amber-500 font-mono">{dailyTotals.income - dailyTotals.expense} {ct('currency_egp')}</p>
+                                </div>
+                            )}
 
                             <div>
                                 <label className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-2 block mx-1">{t('modal.amount_label')}</label>

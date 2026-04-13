@@ -13,12 +13,14 @@ import { getItems } from "@/app/core/services/item.service";
 import { getLocations } from "@/app/core/services/location.service";
 import { getStock } from "@/app/core/services/stock.service";
 import { useTranslations, useLocale } from 'next-intl';
+import { useUser } from '@/app/contexts/UserContext';
 
 export default function PurchaseReturn() {
     const t = useTranslations('Purchases');
     const ct = useTranslations('Common');
     const locale = useLocale();
     const router = useRouter();
+    const { currentUser } = useUser();
     const searchParams = useSearchParams();
     const preSelectedPurchaseId = searchParams.get('purchaseId');
 
@@ -280,7 +282,8 @@ export default function PurchaseReturn() {
                 refundedAmount: parseFloat(formData.refundedAmount) || 0,
                 remainingAmount: stats.remaining,
                 discount: parseFloat(formData.discount) || 0,
-                tax: parseFloat(formData.tax) || 0
+                tax: parseFloat(formData.tax) || 0,
+                userId: currentUser?.userId // Track who made the return
             };
 
             const result = await addPurchaseReturn(returnData);

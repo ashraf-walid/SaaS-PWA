@@ -7,6 +7,7 @@ import { getSupplierById } from '@/app/core/services/supplier.service';
 import { addSupplierPayment } from '@/app/core/services/supplierPayment.service';
 import { useTranslations, useLocale } from 'next-intl';
 import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
+import { useUser } from '@/app/contexts/UserContext';
 
 export default function SupplierPaymentPage({ params }) {
     const t = useTranslations('SupplierPayment');
@@ -15,6 +16,7 @@ export default function SupplierPaymentPage({ params }) {
     const paramsValues = use(params);
     const supplierId = getRealIdFromUrl(paramsValues, ID_PATTERNS.suppliers);
     const router = useRouter();
+    const { currentUser } = useUser();
 
     const [supplier, setSupplier] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -78,7 +80,8 @@ export default function SupplierPaymentPage({ params }) {
                 amount: parseFloat(formData.amount),
                 paymentMethod: formData.paymentMethod,
                 paymentDate: new Date(formData.paymentDate).getTime(),
-                notes: formData.notes
+                notes: formData.notes,
+                userId: currentUser?.userId
             };
 
             // Add method specific fields
