@@ -137,7 +137,26 @@
       "logs": "Logs",
       "users": "Users",
       "permissions": "Permissions",
-      "audit": "Audit Log"
+      "audit": "Audit Log",
+      "system": "System Info"
+    },
+    "system": {
+      "title": "System Information",
+      "description": "Technical data about local database status and application version.",
+      "sequence": "Sequence Number",
+      "sequence_desc": "An incrementing number on every data change, used for sync and tracking.",
+      "last_update": "Last Data Update",
+      "device_id": "Device ID",
+      "status": "License Status",
+      "last_verified": "Last Server Verification",
+      "db_version": "Database Version (IndexedDB)",
+      "technical_warning": "This information is technical and primarily used when contacting support or resolving sync issues. Please do not attempt to modify it manually if tools are available for that.",
+      "business_title": "Business Activity Data",
+      "owner_name": "Owner Name",
+      "email": "Email",
+      "phone": "Phone Number",
+      "plan": "Current Plan",
+      "currency": "Currency"
     },
     "pricing": {
       "title": "Pricing Rules",
@@ -656,6 +675,10 @@
   "RestoreModal": {
     "title": "Warning: Restore Data",
     "description": "You are about to restore data from an external file. This action will permanently delete all current data and replace it with data from the file. This action cannot be undone.",
+    "warning_older": "Important Warning: The file you are trying to restore is older than your current data (Data Sequence is lower). Restoring this file will lead to losing updates made since that backup.",
+    "warning_mismatch": "Security Warning: The business data in this file (Name, Email, or Phone) does not match your current account. Are you sure you want to restore data belonging to another account?",
+    "accept_mismatch": "I acknowledge that I am restoring data belonging to a different account and assume responsibility.",
+    "accept_older": "I acknowledge that this backup is older and agree to lose recent updates.",
     "confirm": "Yes, Replace Now",
     "cancel": "Cancel Operation"
   },

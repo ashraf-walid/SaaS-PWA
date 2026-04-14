@@ -8,6 +8,7 @@ import LoggingSettings from '@/app/features/settings/LoggingSettings';
 import UsersManagement from '@/app/features/settings/UsersManagement';
 import AuditLogSettings from '@/app/features/settings/AuditLogSettings';
 import PermissionsMatrix from '@/app/features/settings/PermissionsMatrix';
+import SystemInfo from '@/app/features/settings/SystemInfo';
 import ProtectedAction from '@/components/ProtectedAction';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import Icons from '@/components/Icons';
@@ -24,6 +25,7 @@ export default function SettingsPage() {
     { id: 'users', label: t('tabs.users'), icon: Icons.Users, protected: true },
     { id: 'permissions', label: t('tabs.permissions'), icon: Icons.ShieldAlert, protected: true },
     { id: 'audit', label: t('tabs.audit'), icon: Icons.Eye, protected: true },
+    { id: 'system', label: t('tabs.system'), icon: Icons.Info },
   ];
 
   const renderTabContent = () => {
@@ -40,6 +42,8 @@ export default function SettingsPage() {
         return <PermissionsMatrix />;
       case 'audit':
         return <AuditLogSettings />;
+      case 'system':
+        return <SystemInfo />;
       default:
         return <BackupSettings />;
     }

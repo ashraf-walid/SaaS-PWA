@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import Icons from '@/components/Icons';
 import { exportBackup, isValidBackup, restoreBackup, getLastBackupDate, setCheckBackupDate } from '@/app/core/services/backup.service';
 import { googleDriveService } from '@/app/core/services/googleDrive.service';
-import { getLastDataChange } from '@/app/utils/db';
+import { getLastDataChange, getSequenceValue, getConfig } from '@/app/utils/db';
 import RestoreConfirmationModal from '@/app/components/RestoreConfirmationModal';
 import { useTranslations, useLocale } from 'next-intl';
 import { checkTimeSkew } from '@/app/utils/timeSync';
@@ -25,6 +25,8 @@ export default function BackupSettings() {
   const [hasListed, setHasListed] = useState(false);
   const [lastDataUpdate, setLastDataUpdate] = useState(null);
   const [timeSkew, setTimeSkew] = useState(null);
+  const [isOlderBackup, setIsOlderBackup] = useState(false);
+  const [isMismatchBackup, setIsMismatchBackup] = useState(false);
 
   useEffect(() => {
     const date = getLastBackupDate();
@@ -156,6 +158,23 @@ export default function BackupSettings() {
       const validation = isValidBackup(content);
 
       if (validation.valid) {
+        // 1. Compare business identity to warn if it belongs to another account (Security Priority)
+        const currentConfig = await getConfig();
+        const backupConfig = content.data?.['app-config']?.find(c => c.id === 'config') || {};
+        const currentBiz = currentConfig?.businessData || {};
+        const backupBiz = backupConfig?.businessData || {};
+        const isMismatch = 
+          (backupBiz.businessName && backupBiz.businessName !== currentBiz.businessName) ||
+          (backupBiz.email && backupBiz.email !== currentBiz.email) ||
+          (backupBiz.phone && backupBiz.phone !== currentBiz.phone) ||
+          (backupBiz.ownerName && backupBiz.ownerName !== currentBiz.ownerName);
+        setIsMismatchBackup(isMismatch);
+
+        // 2. Compare sequences to warn if backup is older (Version Priority)
+        const currentSeq = await getSequenceValue();
+        const backupSeq = content.meta?.sequence || 0;
+        setIsOlderBackup(backupSeq < currentSeq);
+
         setPendingBackupData(content);
         setShowConfirm(true);
       } else {
@@ -183,6 +202,25 @@ export default function BackupSettings() {
         const validation = isValidBackup(content);
 
         if (validation.valid) {
+          // 1. Compare business identity to warn if it belongs to another account (Security Priority)
+          const currentConfig = await getConfig();
+          const backupConfig = content.data?.['app-config']?.find(c => c.id === 'config') || {};
+          
+          const currentBiz = currentConfig?.businessData || {};
+          const backupBiz = backupConfig?.businessData || {};
+          const isMismatch = 
+            (backupBiz.businessName && backupBiz.businessName !== currentBiz.businessName) ||
+            (backupBiz.email && backupBiz.email !== currentBiz.email) ||
+            (backupBiz.phone && backupBiz.phone !== currentBiz.phone) ||
+            (backupBiz.ownerName && backupBiz.ownerName !== currentBiz.ownerName);
+          
+          setIsMismatchBackup(isMismatch);
+
+          // 2. Compare sequences to warn if backup is older (Version Priority)
+          const currentSeq = await getSequenceValue();
+          const backupSeq = content.meta?.sequence || 0;
+          setIsOlderBackup(backupSeq < currentSeq);
+
           setPendingBackupData(content);
           setShowConfirm(true);
         } else {
@@ -201,6 +239,8 @@ export default function BackupSettings() {
     setShowConfirm(false);
     setIsRestoring(true);
     setError(null);
+    setIsOlderBackup(false);
+    setIsMismatchBackup(false);
 
     try {
       const result = await restoreBackup(pendingBackupData);
@@ -420,9 +460,13 @@ export default function BackupSettings() {
       {showConfirm && (
         <RestoreConfirmationModal
           onConfirm={confirmRestore}
+          isOlder={isOlderBackup}
+          isMismatch={isMismatchBackup}
           onCancel={() => {
             setShowConfirm(false);
             setPendingBackupData(null);
+            setIsOlderBackup(false);
+            setIsMismatchBackup(false);
           }}
         />
       )}
