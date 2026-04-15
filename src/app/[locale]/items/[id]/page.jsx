@@ -8,6 +8,7 @@ import { getItemById } from '@/app/core/services/item.service';
 import { getItemStock, getStockMovements } from '@/app/core/services/stock.service';
 import { getLocations } from '@/app/core/services/location.service';
 import { getItemPriceHistory, getItemPriceStats, compareItemPricesByLocation } from '@/app/core/services/priceHistory.service';
+import { RECONCILIATION_REASONS } from '@/app/core/constants/reconciliationReasons';
 import { useTranslations, useLocale } from 'next-intl';
 import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
 import { useUser } from '@/app/contexts/UserContext';
@@ -115,9 +116,26 @@ export default function ItemDetailsPage({ params }) {
             'PURCHASE': t('ledger.types.PURCHASE'),
             'TRANSFER': t('ledger.types.TRANSFER'),
             'ADJUSTMENT': t('ledger.types.ADJUSTMENT'),
-            'RETURN': t('ledger.types.RETURN')
+            'RETURN': t('ledger.types.RETURN'),
+            'SALE_RETURN': t('ledger.types.SALE_RETURN'),
+            'PURCHASE_RETURN': t('ledger.types.PURCHASE_RETURN'),
+            'INITIAL': t('ledger.types.INITIAL')
         };
         return types[type] || type;
+    };
+
+    const translateDescription = (description) => {
+        if (!description) return '';
+
+        // Check if description contains a reconciliation reason
+        for (const reason of RECONCILIATION_REASONS) {
+            if (description.includes(reason.value)) {
+                const translatedReason = locale === 'ar' ? reason.labelAr : reason.labelEn;
+                return description.replace(reason.value, translatedReason);
+            }
+        }
+
+        return description;
     };
 
     return (
@@ -140,6 +158,9 @@ export default function ItemDetailsPage({ params }) {
                             <div className="flex items-center gap-3">
                                 <span className="bg-secondary/50 dark:bg-white/10 px-3 py-1 rounded-lg text-xs font-mono font-bold tracking-wider text-muted-foreground uppercase">SKU: {item.sku}</span>
                                 <span className="text-primary font-black text-sm uppercase flex items-center gap-1.5"><div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>{item.unit}</span>
+                                <span className="bg-primary/10 text-primary px-3 py-1 rounded-lg text-sm font-black border border-primary/20">
+                                    {item.sellPrice?.toLocaleString()} EGP
+                                </span>
                             </div>
                             {item.description && (
                                 <p className="mt-4 text-muted-foreground text-sm leading-relaxed max-w-2xl bg-background/40 p-4 rounded-xl border border-border/20 italic">
@@ -257,9 +278,11 @@ export default function ItemDetailsPage({ params }) {
                                                     </td>
                                                     <td className="px-6 py-4">
                                                         <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${move.type === 'SALE' ? 'bg-red-500/10 text-red-500 border border-red-500/20' :
-                                                            move.type === 'PURCHASE' ? 'bg-green-500/10 text-green-500 border border-green-500/20' :
+                                                            ['PURCHASE', 'SALE_RETURN', 'INITIAL'].includes(move.type) ? 'bg-green-500/10 text-green-500 border border-green-500/20' :
                                                                 move.type === 'TRANSFER' ? 'bg-blue-500/10 text-blue-500 border border-blue-500/20' :
-                                                                    'bg-muted text-muted-foreground font-bold border border-border/50'
+                                                                    move.type === 'PURCHASE_RETURN' ? 'bg-orange-500/10 text-orange-500 border border-orange-500/20' :
+                                                                        move.type === 'ADJUSTMENT' ? 'bg-purple-500/10 text-purple-500 border border-purple-500/20' :
+                                                                            'bg-muted text-muted-foreground font-bold border border-border/50'
                                                             }`}>
                                                             {getMovementTypeLabel(move.type)}
                                                         </span>
@@ -270,10 +293,17 @@ export default function ItemDetailsPage({ params }) {
                                                             {isRTL ? <Icons.ArrowLeft className="w-3 h-3 text-muted-foreground/30" /> : <Icons.ArrowRight className="w-3 h-3 text-muted-foreground/30" />}
                                                             <span className="text-primary">{move.toLocationId ? allLocations.find(l => l.id === move.toLocationId)?.name || t('ledger.warehouse') : '---'}</span>
                                                         </div>
-                                                        <p className="text-[10px] text-muted-foreground mt-1 font-bold italic line-clamp-1">{move.description}</p>
+                                                        <p className="text-[10px] text-muted-foreground mt-1 font-bold italic line-clamp-1">{translateDescription(move.description)}</p>
                                                     </td>
-                                                    <td className={`px-6 py-4 font-black font-mono text-base ${isRTL ? 'text-left' : 'text-right'} ${['SALE', 'TRANSFER'].includes(move.type) && move.fromLocationId ? 'text-red-500' : 'text-green-500'}`} dir="ltr">
-                                                        {['SALE', 'TRANSFER'].includes(move.type) && move.fromLocationId ? '-' : '+'}{move.quantity}
+                                                    <td className={`px-6 py-4 font-black font-mono text-base ${isRTL ? 'text-left' : 'text-right'} ${(['SALE', 'PURCHASE_RETURN'].includes(move.type) && move.fromLocationId) ||
+                                                        (move.type === 'TRANSFER' && move.fromLocationId) ||
+                                                        (move.type === 'ADJUSTMENT' && move.fromLocationId)
+                                                        ? 'text-red-500' : 'text-green-500'
+                                                        }`} dir="ltr">
+                                                        {(['SALE', 'PURCHASE_RETURN'].includes(move.type) && move.fromLocationId) ||
+                                                            (move.type === 'TRANSFER' && move.fromLocationId) ||
+                                                            (move.type === 'ADJUSTMENT' && move.fromLocationId)
+                                                            ? '-' : '+'}{move.quantity}
                                                     </td>
                                                 </tr>
                                             ))}
@@ -347,14 +377,13 @@ export default function ItemDetailsPage({ params }) {
                                                     <tr key={record.id} className="hover:bg-primary/5 transition-colors">
                                                         <td className="px-6 py-4 font-mono text-xs opacity-70" dir="ltr">{new Date(record.date).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US')}</td>
                                                         <td className="px-6 py-4">
-                                                            <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${
-                                                                record.source === 'INITIAL' ? 'bg-amber-500/10 text-amber-500' : 
+                                                            <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${record.source === 'INITIAL' ? 'bg-amber-500/10 text-amber-500' :
                                                                 record.source === 'ADJUSTMENT' ? 'bg-indigo-500/10 text-indigo-500' :
-                                                                'bg-blue-500/10 text-blue-500'
-                                                            }`}>
-                                                                {record.source === 'INITIAL' ? t('pricing.history.initial') : 
-                                                                 record.source === 'ADJUSTMENT' ? t('pricing.history.adjustment') :
-                                                                 t('pricing.history.purchase')}
+                                                                    'bg-blue-500/10 text-blue-500'
+                                                                }`}>
+                                                                {record.source === 'INITIAL' ? t('pricing.history.initial') :
+                                                                    record.source === 'ADJUSTMENT' ? t('pricing.history.adjustment') :
+                                                                        t('pricing.history.purchase')}
                                                             </span>
                                                         </td>
                                                         <td className="px-6 py-4 text-center font-bold">{record.quantity}</td>

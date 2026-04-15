@@ -35,13 +35,13 @@ export default function SideMenu({ isOperationLocked, isNavigationLocked, licens
 
     const progressColor = daysRemaining === null ? 'bg-muted' :
         daysRemaining <= 3 ? 'bg-red-500' :
-        daysRemaining <= 7 ? 'bg-amber-500' :
-        daysRemaining <= 14 ? 'bg-yellow-400' :
-        'bg-emerald-500';
+            daysRemaining <= 7 ? 'bg-amber-500' :
+                daysRemaining <= 14 ? 'bg-yellow-400' :
+                    'bg-emerald-500';
 
     const statusColor = licenseStatus === 'ACTIVE' ? 'text-emerald-500' :
         licenseStatus === 'EXPIRED' ? 'text-red-500' :
-        'text-amber-500';
+            'text-amber-500';
 
     const rawMenuItems = [
         { icon: Icons.Home, label: t('home'), href: '/dashboard', locked: false, opLocked: false, resource: 'dashboard' },
@@ -52,6 +52,7 @@ export default function SideMenu({ isOperationLocked, isNavigationLocked, licens
         { icon: Icons.CornerUpRight, label: t('purchases_return'), href: '/dashboard/purchases/return', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'purchases' },
         { icon: Icons.Package, label: t('items'), href: '/items', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'items' },
         { icon: Icons.Truck, label: t('stock_transfer'), href: '/inventory/transfer', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'locations' },
+        { icon: Icons.ClipboardList, label: t('reconciliation'), href: '/inventory/reconciliation', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'locations' },
         { divider: true },
         { icon: Icons.MapPin, label: t('locations'), href: '/locations', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'locations' },
         { icon: Icons.Users, label: t('customers'), href: '/customers', locked: isNavigationLocked, opLocked: isOperationLocked, resource: 'customers' },
@@ -145,8 +146,8 @@ export default function SideMenu({ isOperationLocked, isNavigationLocked, licens
                         </div>
                         <span className={`text-[10px] font-black uppercase ${statusColor}`}>
                             {licenseStatus === 'ACTIVE' ? t('active_license') :
-                             licenseStatus === 'EXPIRED' ? t('expired_license') :
-                             t('pending_approval')}
+                                licenseStatus === 'EXPIRED' ? t('expired_license') :
+                                    t('pending_approval')}
                         </span>
                     </div>
 

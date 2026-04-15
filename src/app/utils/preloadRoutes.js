@@ -1,7 +1,7 @@
 /**
  * Auto-generated routes list for precaching
- * Generated on: 2026-04-12T12:27:55.410Z
- * Total routes: 37
+ * Generated on: 2026-04-15T17:39:23.124Z
+ * Total routes: 38
  * 
  * DO NOT EDIT MANUALLY - Run 'node scripts/generateRoutes.js' to regenerate
  */
@@ -53,10 +53,11 @@ export const ROUTES = [
     "/[locale]/locations",
     "/[locale]/locations/[id]/inventory",
 
-    // Other (5)
+    // Other (6)
     "/[locale]",
     "/[locale]/expenses",
     "/[locale]/settings",
     "/[locale]/treasury",
+    "/[locale]/inventory/reconciliation",
     "/[locale]/inventory/transfer",
 ];

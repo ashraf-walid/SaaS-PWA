@@ -2,20 +2,24 @@
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "@/i18n/navigation";
-import { useTranslations, useLocale } from 'next-intl';
-import { validateEmail, validatePhone, validateName } from "@/app/utils/validation";
+import { useTranslations, useLocale } from "next-intl";
+import {
+  validateEmail,
+  validatePhone,
+  validateName,
+} from "@/app/utils/validation";
 import Icons from "@/components/Icons";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import LanguageToggle from "@/components/LanguageToggle";
 
 export default function InitializationPage() {
-  const ct = useTranslations('Common');
-  const t = useTranslations('Onboarding');
+  const ct = useTranslations("Common");
+  const t = useTranslations("Onboarding");
   const locale = useLocale();
   const router = useRouter();
-  const { checkBootstrap } = (function() {
+  const { checkBootstrap } = (function () {
     try {
-      const { useUser } = require('@/app/contexts/UserContext');
+      const { useUser } = require("@/app/contexts/UserContext");
       return useUser();
     } catch {
       return { checkBootstrap: null };
@@ -38,7 +42,10 @@ export default function InitializationPage() {
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+      window.removeEventListener(
+        "beforeinstallprompt",
+        handleBeforeInstallPrompt,
+      );
     };
   }, []);
 
@@ -54,9 +61,9 @@ export default function InitializationPage() {
 
   const showError = (message, title = null) => {
     setError({
-      title: title || t('important_note'),
+      title: title || t("important_note"),
       message: message,
-      type: 'error'
+      type: "error",
     });
   };
 
@@ -64,8 +71,8 @@ export default function InitializationPage() {
     if (!deferredPrompt) return;
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      console.log('✅ User accepted the install prompt');
+    if (outcome === "accepted") {
+      console.log("✅ User accepted the install prompt");
     }
     setDeferredPrompt(null);
   };
@@ -102,8 +109,9 @@ export default function InitializationPage() {
             if (config.status === "ACTIVE" || config.status === "EXPIRED") {
               // Trigger Pre-caching with UI feedback
               setPreloading(true);
-              sessionStorage.setItem('precached_session', 'true'); // Set flag BEFORE to prevent double-trigger in DashboardLayout
-              const { triggerPrecaching } = await import("@/app/utils/precache");
+              sessionStorage.setItem("precached_session", "true"); // Set flag BEFORE to prevent double-trigger in DashboardLayout
+              const { triggerPrecaching } =
+                await import("@/app/utils/precache");
               await triggerPrecaching(router, locale);
               setCachingComplete(true);
             } else {
@@ -142,7 +150,11 @@ export default function InitializationPage() {
   };
 
   const [showRestore, setShowRestore] = useState(false);
-  const [restoreData, setRestoreData] = useState({ email: "", phone: "", password: "" });
+  const [restoreData, setRestoreData] = useState({
+    email: "",
+    phone: "",
+    password: "",
+  });
 
   const isStepValid = () => {
     if (currentStep === 1) return validateName(formData.businessName);
@@ -192,16 +204,20 @@ export default function InitializationPage() {
 
         if (!response.ok) {
           // Handle specific error codes or use the server message
-          const errorMessage = result.message || ct('errors.general_desc');
-          showError(errorMessage, ct('errors.general_title'));
+          const errorMessage = result.message || ct("errors.general_desc");
+          showError(errorMessage, ct("errors.general_title"));
           setLoading(false);
           return;
         }
 
         // 1. Success (Restored OR Auto-Activated Trial)
         if (result.licenseToken) {
-          console.log(result.restored ? "Welcome back! Restoring active session..." : "Trial auto-activated! Redirecting...");
-          
+          console.log(
+            result.restored
+              ? "Welcome back! Restoring active session..."
+              : "Trial auto-activated! Redirecting...",
+          );
+
           const baseConfig = {
             businessData: result.data.businessData,
             createdAt: result.data.createdAt || new Date().toISOString(),
@@ -225,7 +241,7 @@ export default function InitializationPage() {
 
           // Precache and Feedback
           setPreloading(true);
-          sessionStorage.setItem('precached_session', 'true'); // Set flag BEFORE to prevent double-trigger in DashboardLayout
+          sessionStorage.setItem("precached_session", "true"); // Set flag BEFORE to prevent double-trigger in DashboardLayout
           const { triggerPrecaching } = await import("@/app/utils/precache");
           await triggerPrecaching(router, locale);
           setCachingComplete(true);
@@ -235,7 +251,7 @@ export default function InitializationPage() {
         // 2. New Registration (Pending Approval)
         // Save to IndexedDB only (source of truth)
         const finalData = {
-          id: 'config',
+          id: "config",
           ...initializationData,
           deviceId: result.data.deviceId,
         };
@@ -249,13 +265,16 @@ export default function InitializationPage() {
 
         // Redirect
         router.replace("/waiting-approval");
-        sessionStorage.setItem('precached_session', 'true'); // Set flag BEFORE to prevent double-trigger in DashboardLayout
+        sessionStorage.setItem("precached_session", "true"); // Set flag BEFORE to prevent double-trigger in DashboardLayout
         const { triggerPrecaching } = await import("@/app/utils/precache");
         await triggerPrecaching(router, locale);
         setCachingComplete(true);
       } catch (err) {
         console.error("Submission Error:", err);
-        showError(err.message || ct('errors.general_desc'), ct('errors.general_title'));
+        showError(
+          err.message || ct("errors.general_desc"),
+          ct("errors.general_title"),
+        );
       } finally {
         setLoading(false);
       }
@@ -265,107 +284,112 @@ export default function InitializationPage() {
   return (
     <div
       className="min-h-screen w-full bg-background text-foreground flex items-center justify-center p-4 sm:p-8 transition-colors duration-500"
-      dir={locale === 'ar' ? 'rtl' : 'ltr'}
+      dir={locale === "ar" ? "rtl" : "ltr"}
     >
       {/* Background Ambience */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute top-[-10%] right-[20%] w-125 h-125 bg-primary/10 rounded-full blur-[120px] mix-blend-screen" />
-        <div className="absolute bottom-[-10%] left-[20%] w-100 h-100 bg-blue-600/10 rounded-full blur-[100px] mix-blend-screen" />
+        <div className="absolute top-[-10%] right-[20%] w-60 h-60 sm:w-125 sm:h-125 bg-primary/10 rounded-full blur-[120px] mix-blend-screen" />
+        <div className="absolute bottom-[-10%] left-[20%] w-48 h-48 sm:w-100 sm:h-100 bg-blue-600/10 rounded-full blur-[100px] mix-blend-screen" />
       </div>
 
-      <div className="relative w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 z-10">
+      <div className="relative w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 z-10">
         {/* Progress & Info Panel */}
-        <div className={`lg:col-span-4 flex flex-col justify-between space-y-8 animate-fade-in ${locale === 'ar' ? 'order-1' : 'order-1'}`}>
+        <div
+          className={`lg:col-span-4 flex flex-col justify-between space-y-4 sm:space-y-8 animate-fade-in ${locale === "ar" ? "order-1" : "order-1"}`}
+        >
           <div>
-            <h1 className="text-4xl font-bold tracking-tight mb-2 bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text text-transparent">
-              {t('welcome')}
+            <h1 className="text-2xl sm:text-4xl font-bold tracking-tight mb-2 bg-gradient-to-r from-foreground to-muted-foreground bg-clip-text text-transparent">
+              {t("welcome")}
             </h1>
-            <p className="text-muted-foreground leading-relaxed text-lg">
-              {t('description')}
+            <p className="text-muted-foreground leading-relaxed text-base sm:text-lg">
+              {t("description")}
             </p>
           </div>
 
           {/* Stepper */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             <StepIndicator
               step={1}
               current={currentStep}
               icon={Icons.Building}
-              title={t('step_business')}
-              subtitle={t('step_business_subtitle')}
+              title={t("step_business")}
+              subtitle={t("step_business_subtitle")}
               locale={locale}
             />
             <div
-              className={`w-0.5 h-8 ${locale === 'ar' ? 'mr-6' : 'ml-6'} transition-colors duration-500 ${currentStep > 1 ? "bg-primary" : "bg-border"
-                }`}
+              className={`w-0.5 h-8 ${locale === "ar" ? "mr-3 sm:mr-6" : "ml-3 sm:ml-6"} transition-colors duration-500 ${currentStep > 1 ? "bg-primary" : "bg-border"}`}
             />
             <StepIndicator
               step={2}
               current={currentStep}
               icon={Icons.User}
-              title={t('step_owner')}
-              subtitle={t('step_owner_subtitle')}
+              title={t("step_owner")}
+              subtitle={t("step_owner_subtitle")}
               locale={locale}
             />
             <div
-              className={`w-0.5 h-8 ${locale === 'ar' ? 'mr-6' : 'ml-6'} transition-colors duration-500 ${currentStep > 2 ? "bg-primary" : "bg-border"
-                }`}
+              className={`w-0.5 h-8 ${locale === "ar" ? "mr-3 sm:mr-6" : "ml-3 sm:ml-6"} transition-colors duration-500 ${currentStep > 2 ? "bg-primary" : "bg-border"}`}
             />
             <StepIndicator
               step={3}
               current={currentStep}
               icon={Icons.CreditCard}
-              title={t('step_plan')}
-              subtitle={t('step_plan_subtitle')}
+              title={t("step_plan")}
+              subtitle={t("step_plan_subtitle")}
               locale={locale}
             />
             <div
-              className={`w-0.5 h-8 ${locale === 'ar' ? 'mr-6' : 'ml-6'} transition-colors duration-500 ${currentStep > 3 ? "bg-primary" : "bg-border"
-                }`}
+              className={`w-0.5 h-8 ${locale === "ar" ? "mr-3 sm:mr-6" : "ml-3 sm:ml-6"} transition-colors duration-500 ${currentStep > 3 ? "bg-primary" : "bg-border"}`}
             />
             <StepIndicator
               step={4}
               current={currentStep}
               icon={Icons.FileText}
-              title={t('step_review')}
-              subtitle={t('step_review_subtitle')}
+              title={t("step_review")}
+              subtitle={t("step_review_subtitle")}
               locale={locale}
             />
           </div>
 
           <div className="hidden lg:block text-xs text-muted-foreground">
-            <p>{t('footer_offline')}</p>
-            <p className="mt-1">{t('footer_version')}: {version}</p>
+            <p>{t("footer_offline")}</p>
+            <p className="mt-1">
+              {t("footer_version")}: {version}
+            </p>
           </div>
         </div>
 
         {/* Form Panel */}
-        <div className={`lg:col-span-8 ${locale === 'ar' ? 'order-2' : 'order-2'} relative`}>
+        <div
+          className={`lg:col-span-8 ${locale === "ar" ? "order-2" : "order-2"} relative`}
+        >
           {/* Header Actions */}
-          <div className={`absolute -top-2 w-full flex items-center justify-between p-4 z-20 `}>
+          <div
+            className={`absolute -top-2 w-full flex flex-wrap items-center justify-between gap-2 p-2 sm:p-4 z-20`}
+          >
             <div className="flex items-center gap-3">
               <ThemeToggle />
               <LanguageToggle />
             </div>
             <button
               onClick={() => setShowRestore(true)}
-              className="text-sm text-muted-foreground hover:text-primary transition-colors underline decoration-dotted underline-offset-4"
+              className="text-xs sm:text-sm text-muted-foreground hover:text-primary transition-colors underline decoration-dotted underline-offset-4"
             >
-              {t('already_have_account')}
+              {t("already_have_account")}
             </button>
           </div>
 
-          <div className="bg-card border border-border p-6 sm:p-10 sm:pt-14 rounded-2xl min-h-125 flex flex-col justify-between animate-fade-in delay-100 shadow-xl">
+          <div className="bg-card border border-border p-4 sm:pt-8 sm:px-6 md:pt-14 md:px-8 pt-10 sm:pt-14 rounded-2xl min-h-[350px] sm:min-h-125 flex flex-col justify-between animate-fade-in delay-100 shadow-xl">
             <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
-              <div className="mb-8 flex justify-between items-center border-b border-border pb-4">
-                <h2 className="text-2xl font-bold text-foreground">
-                  {currentStep === 1 && t('business_data_title')}
-                  {currentStep === 2 && t('owner_info_title')}
-                  {currentStep === 3 && t('plan_selection_title')}
-                  {currentStep === 4 && t('review_data_title')}
+              <div className="mb-6 sm:mb-8 flex justify-between items-center border-b border-border pb-4">
+                <h2 className="text-xl sm:text-2xl font-bold text-foreground">
+                  {currentStep === 1 && t("business_data_title")}
+                  {currentStep === 2 && t("owner_info_title")}
+                  {currentStep === 3 && t("plan_selection_title")}
+                  {currentStep === 4 && t("review_data_title")}
                 </h2>
                 <span className="text-sm text-muted-foreground font-medium whitespace-nowrap">
-                  {t('step_label', { current: currentStep })}
+                  {t("step_label", { current: currentStep })}
                 </span>
               </div>
 
@@ -374,12 +398,14 @@ export default function InitializationPage() {
                 {currentStep === 1 && (
                   <div className="space-y-5 animate-fade-in">
                     <div>
-                      <label className="label-text">{t('business_name_label')}</label>
+                      <label className="label-text">
+                        {t("business_name_label")}
+                      </label>
                       <input
                         type="text"
                         name="businessName"
-                        placeholder={t('business_name_placeholder')}
-                        className={`input-field ${locale === 'ar' ? 'text-right' : 'text-left'}`}
+                        placeholder={t("business_name_placeholder")}
+                        className={`input-field ${locale === "ar" ? "text-right" : "text-left"}`}
                         value={formData.businessName}
                         onChange={handleChange}
                         autoFocus
@@ -387,11 +413,13 @@ export default function InitializationPage() {
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                       <div>
-                        <label className="label-text">{t('currency_label')}</label>
+                        <label className="label-text">
+                          {t("currency_label")}
+                        </label>
                         <div className="relative">
                           <input
                             type="text"
-                            value={t('currency_egp_full')}
+                            value={t("currency_egp_full")}
                             disabled
                             className="input-field text-muted-foreground bg-secondary/50 cursor-not-allowed border-border"
                           />
@@ -405,39 +433,43 @@ export default function InitializationPage() {
                 {currentStep === 2 && (
                   <div className="space-y-5 animate-fade-in">
                     <div>
-                      <label className="label-text">{t('full_name_label')}</label>
+                      <label className="label-text">
+                        {t("full_name_label")}
+                      </label>
                       <input
                         type="text"
                         name="ownerName"
-                        placeholder={t('full_name_placeholder')}
-                        className={`input-field ${locale === 'ar' ? 'text-right' : 'text-left'}`}
+                        placeholder={t("full_name_placeholder")}
+                        className={`input-field ${locale === "ar" ? "text-right" : "text-left"}`}
                         value={formData.ownerName}
                         onChange={handleChange}
                         autoFocus
                       />
                     </div>
                     <div>
-                      <label className="label-text">{t('email_label')}</label>
+                      <label className="label-text">{t("email_label")}</label>
                       <input
                         type="email"
                         name="email"
                         placeholder="ahmed@example.com"
-                        className={`input-field ${locale === 'ar' ? 'text-right' : 'text-left'}`}
+                        className={`input-field ${locale === "ar" ? "text-right" : "text-left"}`}
                         dir="ltr"
                         value={formData.email}
                         onChange={handleChange}
                       />
-                      <p className={`text-xs text-gray-500 mt-1 ${locale === 'ar' ? 'mr-1 text-right' : 'ml-1 text-left'}`}>
-                        {t('email_hint')}
+                      <p
+                        className={`text-xs text-gray-500 mt-1 ${locale === "ar" ? "mr-1 text-right" : "ml-1 text-left"}`}
+                      >
+                        {t("email_hint")}
                       </p>
                     </div>
                     <div>
-                      <label className="label-text">{t('phone_label')}</label>
+                      <label className="label-text">{t("phone_label")}</label>
                       <input
                         type="tel"
                         name="phone"
                         placeholder="01000000000"
-                        className={`input-field ${locale === 'ar' ? 'text-right' : 'text-left'}`}
+                        className={`input-field ${locale === "ar" ? "text-right" : "text-left"}`}
                         dir="ltr"
                         value={formData.phone}
                         onChange={handleChange}
@@ -452,80 +484,96 @@ export default function InitializationPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <PlanCard
                         id="monthly"
-                        title={t('plan_monthly')}
-                        price={`699 ${ct('currency_egp')}`}
-                        period={t('plan_period_month')}
+                        title={t("plan_monthly")}
+                        price={`699 ${ct("currency_egp")}`}
+                        period={t("plan_period_month")}
                         selected={formData.plan === "monthly"}
                         onClick={() => handlePlanSelect("monthly")}
                       />
                       <PlanCard
                         id="yearly"
-                        title={t('plan_yearly')}
-                        price={`6999 ${ct('currency_egp')}`}
-                        period={t('plan_period_year')}
-                        badge={t('plan_badge_save')}
+                        title={t("plan_yearly")}
+                        price={`6999 ${ct("currency_egp")}`}
+                        period={t("plan_period_year")}
+                        badge={t("plan_badge_save")}
                         selected={formData.plan === "yearly"}
                         onClick={() => handlePlanSelect("yearly")}
                       />
                     </div>
                     <PlanCard
                       id="trial"
-                      title={t('plan_trial')}
-                      price={t('plan_free')}
-                      period={t('plan_period_trial')}
+                      title={t("plan_trial")}
+                      price={t("plan_free")}
+                      period={t("plan_period_trial")}
                       selected={formData.plan === "trial"}
                       onClick={() => handlePlanSelect("trial")}
                     />
 
                     <p className="text-sm text-muted-foreground text-center mt-6 bg-yellow-500/10 border border-yellow-500/20 p-3 rounded-lg">
                       <span className="block font-bold text-yellow-500 mb-1">
-                        {t('important_note')}
+                        {t("important_note")}
                       </span>
-                      {t('approval_notice')}
+                      {t("approval_notice")}
                     </p>
                   </div>
                 )}
 
                 {/* Step 4: Review */}
                 {currentStep === 4 && (
-                  <div className="space-y-6 animate-fade-in">
+                  <div className="space-y-4 sm:space-y-6 animate-fade-in">
                     <div className="bg-secondary/20 p-4 rounded-xl border border-border space-y-3">
                       <h3 className="text-lg font-bold text-primary border-b border-border pb-2 mb-2">
-                        {t('business_info_section')}
+                        {t("business_info_section")}
                       </h3>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">{t('business_name_label')}:</span>
-                        <span className="font-medium">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-muted-foreground text-sm sm:text-base">
+                          {t("business_name_label")}:
+                        </span>
+                        <span className="font-medium text-sm sm:text-base text-right">
                           {formData.businessName}
                         </span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">{t('currency_label')}:</span>
-                        <span className="font-medium text-foreground">{t('currency_egp_full')}</span>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-muted-foreground text-sm sm:text-base">
+                          {t("currency_label")}:
+                        </span>
+                        <span className="font-medium text-foreground text-sm sm:text-base">
+                          {t("currency_egp_full")}
+                        </span>
                       </div>
                     </div>
 
                     <div className="bg-secondary/20 p-4 rounded-xl border border-border space-y-3">
                       <h3 className="text-lg font-bold text-primary border-b border-border pb-2 mb-2">
-                        {t('owner_info_section')}
+                        {t("owner_info_section")}
                       </h3>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">{t('full_name_label')}:</span>
-                        <span className="font-medium text-foreground">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-muted-foreground text-sm sm:text-base">
+                          {t("full_name_label")}:
+                        </span>
+                        <span className="font-medium text-foreground text-sm sm:text-base text-right">
                           {formData.ownerName}
                         </span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">
-                          {t('email_label')}:
+                      <div className="flex justify-between gap-2">
+                        <span className="text-muted-foreground text-sm sm:text-base">
+                          {t("email_label")}:
                         </span>
-                        <span className="font-medium text-foreground" dir="ltr">
+                        <span
+                          className="font-medium text-foreground text-sm sm:text-base"
+                          dir="ltr"
+                        >
                           {formData.email}
                         </span>
                       </div>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">{t('phone_label')}:</span>
-                        <span className="font-medium text-foreground" dir="ltr">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-muted-foreground text-sm sm:text-base">
+                          {t("phone_label")}:
+                        </span>
+                        <span
+                          className="font-medium text-foreground text-sm sm:text-base"
+                          dir="ltr"
+                        >
                           {formData.phone}
                         </span>
                       </div>
@@ -533,14 +581,16 @@ export default function InitializationPage() {
 
                     <div className="bg-secondary/20 p-4 rounded-xl border border-border space-y-3">
                       <h3 className="text-lg font-bold text-primary border-b border-border pb-2 mb-2">
-                        {t('plan_section')}
+                        {t("plan_section")}
                       </h3>
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">{t('plan_section')}:</span>
-                        <span className="font-medium text-foreground">
-                          {formData.plan === "monthly" && t('plan_monthly')}
-                          {formData.plan === "yearly" && t('plan_yearly')}
-                          {formData.plan === "trial" && t('plan_trial')}
+                      <div className="flex justify-between gap-2">
+                        <span className="text-muted-foreground text-sm sm:text-base">
+                          {t("plan_section")}:
+                        </span>
+                        <span className="font-medium text-foreground text-sm sm:text-base">
+                          {formData.plan === "monthly" && t("plan_monthly")}
+                          {formData.plan === "yearly" && t("plan_yearly")}
+                          {formData.plan === "trial" && t("plan_trial")}
                         </span>
                       </div>
                     </div>
@@ -576,7 +626,7 @@ export default function InitializationPage() {
                         htmlFor="confirm-checkbox"
                         className="text-sm text-muted-foreground cursor-pointer select-none"
                       >
-                        {t('confirm_statement')}
+                        {t("confirm_statement")}
                       </label>
                     </div>
                   </div>
@@ -587,17 +637,18 @@ export default function InitializationPage() {
               {/* Space for inline error if needed, but we use Toast now */}
 
               {/* Navigation Buttons */}
-              <div className="mt-8 flex justify-between pt-6 border-t border-border">
+              <div className="mt-6 sm:mt-8 flex justify-between gap-2 pt-4 sm:pt-6 border-t border-border">
                 <button
                   type="button"
                   onClick={prevStep}
                   disabled={currentStep === 1 || loading}
-                  className={`px-6 py-2.5 rounded-lg text-base font-medium transition-colors ${currentStep === 1 || loading
-                    ? "text-muted-foreground/50 cursor-not-allowed"
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary"
-                    }`}
+                  className={`px-6 py-2.5 rounded-lg text-base font-medium transition-colors ${
+                    currentStep === 1 || loading
+                      ? "text-muted-foreground/50 cursor-not-allowed"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                  }`}
                 >
-                  {t('back_btn')}
+                  {t("back_btn")}
                 </button>
 
                 {currentStep < 4 ? (
@@ -606,13 +657,14 @@ export default function InitializationPage() {
                     onClick={nextStep}
                     disabled={!isStepValid()}
                     className={`group flex items-center gap-2 px-8 py-2.5 rounded-lg text-base font-bold shadow-lg transition-all 
-                      ${!isStepValid()
-                        ? "bg-secondary text-muted-foreground cursor-not-allowed shadow-none"
-                        : "bg-primary hover:bg-primary/90 text-white shadow-primary/25 active:scale-95"
+                      ${
+                        !isStepValid()
+                          ? "bg-secondary text-muted-foreground cursor-not-allowed shadow-none"
+                          : "bg-primary hover:bg-primary/90 text-white shadow-primary/25 active:scale-95"
                       }`}
                   >
-                    {t('next_btn')}
-                    {locale === 'ar' ? (
+                    {t("next_btn")}
+                    {locale === "ar" ? (
                       <Icons.ChevronLeft
                         className={`w-5 h-5 transition-transform ${isStepValid() ? "group-hover:-translate-x-1" : ""}`}
                       />
@@ -627,12 +679,13 @@ export default function InitializationPage() {
                     type="submit"
                     disabled={!isStepValid() || loading}
                     className={`group flex items-center gap-2 px-8 py-2.5 rounded-lg text-base font-bold cursor-pointer shadow-lg transition-all
-                      ${!isStepValid() || loading
-                        ? "bg-secondary text-muted-foreground cursor-not-allowed shadow-none"
-                        : "bg-primary text-white hover:bg-primary/90 shadow-primary/20 active:scale-95"
+                      ${
+                        !isStepValid() || loading
+                          ? "bg-secondary text-muted-foreground cursor-not-allowed shadow-none"
+                          : "bg-primary text-white hover:bg-primary/90 shadow-primary/20 active:scale-95"
                       }`}
                   >
-                    {loading ? t('sending_btn') : t('finish_btn')}
+                    {loading ? t("sending_btn") : t("finish_btn")}
                     {!loading && <Icons.Check className="w-5 h-5" />}
                   </button>
                 )}
@@ -646,30 +699,30 @@ export default function InitializationPage() {
       {showRestore && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
-          dir={locale === 'ar' ? 'rtl' : 'ltr'}
+          dir={locale === "ar" ? "rtl" : "ltr"}
         >
-          <div className="glass-panel w-full max-w-md p-8 rounded-2xl border border-border/50 dark:border-white/10 shadow-2xl relative">
+          <div className="glass-panel w-full max-w-md p-5 sm:p-8 rounded-2xl border border-border/50 dark:border-white/10 shadow-2xl relative">
             <button
               onClick={() => setShowRestore(false)}
-              className={`absolute top-4 ${locale === 'ar' ? 'right-4' : 'left-4'} text-muted-foreground hover:text-foreground`}
+              className={`absolute top-4 ${locale === "ar" ? "right-4" : "left-4"} text-muted-foreground hover:text-foreground`}
             >
               <Icons.X />
             </button>
 
-            <h2 className="text-2xl font-bold text-foreground mb-2 text-center">
-              {t('restore_modal_title')}
+            <h2 className="text-xl sm:text-2xl font-bold text-foreground mb-2 text-center">
+              {t("restore_modal_title")}
             </h2>
             <p className="text-muted-foreground text-center mb-6 text-sm">
-              {t('restore_modal_desc')}
+              {t("restore_modal_desc")}
             </p>
 
             <div className="space-y-4">
               <div>
-                <label className="label-text">{t('email_label')}</label>
+                <label className="label-text">{t("email_label")}</label>
                 <input
                   type="email"
                   placeholder="ahmed@example.com"
-                  className={`input-field ${locale === 'ar' ? 'text-right' : 'text-left'}`}
+                  className={`input-field ${locale === "ar" ? "text-right" : "text-left"}`}
                   dir="ltr"
                   value={restoreData.email}
                   onChange={(e) =>
@@ -681,11 +734,11 @@ export default function InitializationPage() {
                 />
               </div>
               <div>
-                <label className="label-text">{t('phone_label')}</label>
+                <label className="label-text">{t("phone_label")}</label>
                 <input
                   type="tel"
                   placeholder="01234567890"
-                  className={`input-field ${locale === 'ar' ? 'text-right' : 'text-left'}`}
+                  className={`input-field ${locale === "ar" ? "text-right" : "text-left"}`}
                   dir="ltr"
                   value={restoreData.phone}
                   onChange={(e) =>
@@ -698,7 +751,9 @@ export default function InitializationPage() {
               </div>
 
               <div>
-                <label className="label-text">{t('restore_password_label')}</label>
+                <label className="label-text">
+                  {t("restore_password_label")}
+                </label>
                 <input
                   type="text"
                   placeholder="XXXXXXXX"
@@ -715,7 +770,9 @@ export default function InitializationPage() {
               </div>
 
               {error && (
-                <p className="text-destructive text-xs text-center animate-shake">{error.message}</p>
+                <p className="text-destructive text-xs text-center animate-shake">
+                  {error.message}
+                </p>
               )}
 
               <button
@@ -748,7 +805,8 @@ export default function InitializationPage() {
                         status: "ACTIVE",
                         id: "config",
                       };
-                      const { createSecureConfig } = await import("@/app/utils/security");
+                      const { createSecureConfig } =
+                        await import("@/app/utils/security");
                       const secureConfig = await createSecureConfig(baseConfig);
                       const { saveConfig } = await import("@/app/utils/db");
                       await saveConfig(secureConfig);
@@ -759,26 +817,35 @@ export default function InitializationPage() {
                       localStorage.setItem("app_session", "active");
                       setPreloading(true);
                       setShowRestore(false);
-                      const { triggerPrecaching } = await import("@/app/utils/precache");
+                      const { triggerPrecaching } =
+                        await import("@/app/utils/precache");
                       await triggerPrecaching(router, locale);
                       setCachingComplete(true);
                     } else {
                       if (!response.ok) {
-                        showError(result.message || t('restore_fail'), t('important_note'));
+                        showError(
+                          result.message || t("restore_fail"),
+                          t("important_note"),
+                        );
                         return;
                       }
-                      showError(t('restore_not_found'));
+                      showError(t("restore_not_found"));
                     }
                   } catch (e) {
-                    showError(t('restore_fail'));
+                    showError(t("restore_fail"));
                   } finally {
                     setLoading(false);
                   }
                 }}
-                disabled={loading || !restoreData.email || !restoreData.phone || !restoreData.password}
+                disabled={
+                  loading ||
+                  !restoreData.email ||
+                  !restoreData.phone ||
+                  !restoreData.password
+                }
                 className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-primary/25 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? t('searching_btn') : t('restore_btn')}
+                {loading ? t("searching_btn") : t("restore_btn")}
               </button>
             </div>
           </div>
@@ -787,7 +854,10 @@ export default function InitializationPage() {
 
       {/* Preloading Overlay */}
       {preloading && (
-        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/90 backdrop-blur-md animate-fade-in" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+        <div
+          className="fixed inset-0 z-100 flex items-center justify-center bg-black/90 backdrop-blur-md animate-fade-in"
+          dir={locale === "ar" ? "rtl" : "ltr"}
+        >
           <div className="flex flex-col items-center text-center space-y-6 max-w-sm px-6">
             <div className="relative">
               <div className="w-24 h-24 border-4 border-primary/20 rounded-full animate-spin border-t-primary" />
@@ -797,10 +867,12 @@ export default function InitializationPage() {
             </div>
 
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold text-white">{t('login_success')}</h2>
+              <h2 className="text-2xl font-bold text-white">
+                {t("login_success")}
+              </h2>
               <p className="text-gray-400 text-sm leading-relaxed">
-                {t('preparing_offline')}
-                <span className="block mt-1">{t('wait_moments')}</span>
+                {t("preparing_offline")}
+                <span className="block mt-1">{t("wait_moments")}</span>
               </p>
             </div>
 
@@ -808,13 +880,15 @@ export default function InitializationPage() {
             <div className="w-full space-y-4">
               {deferredPrompt ? (
                 <div className="p-4 bg-primary/10 border border-primary/20 rounded-2xl animate-scale-in">
-                  <p className="text-xs text-primary mb-3 font-bold">{t('install_tip')}</p>
+                  <p className="text-xs text-primary mb-3 font-bold">
+                    {t("install_tip")}
+                  </p>
                   <button
                     onClick={handleInstallApp}
                     className="w-full bg-primary hover:bg-primary/90 text-white font-bold py-3 px-6 rounded-xl transition-all shadow-lg shadow-primary/20 flex items-center justify-center gap-2 active:scale-95"
                   >
                     <Icons.Download className="w-5 h-5" />
-                    {t('install_btn')}
+                    {t("install_btn")}
                   </button>
                 </div>
               ) : (
@@ -822,7 +896,9 @@ export default function InitializationPage() {
                   <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
                     <div className="h-full bg-primary animate-[loading-progress_2s_ease-in-out_infinite]" />
                   </div>
-                  <p className="text-[10px] text-gray-500 text-center animate-pulse">{t('preparing_local')}</p>
+                  <p className="text-[10px] text-gray-500 text-center animate-pulse">
+                    {t("preparing_local")}
+                  </p>
                 </div>
               )}
 
@@ -830,8 +906,8 @@ export default function InitializationPage() {
                 onClick={() => router.replace("/dashboard")}
                 className="w-full text-xs text-gray-400 hover:text-primary transition-all py-2 border border-white/5 rounded-xl hover:bg-white/5 flex items-center justify-center gap-2"
               >
-                {t('continue_to_dashboard')}
-                {locale === 'ar' ? (
+                {t("continue_to_dashboard")}
+                {locale === "ar" ? (
                   <Icons.ChevronLeft className="w-4 h-4" />
                 ) : (
                   <Icons.ChevronRight className="w-4 h-4" />
@@ -844,9 +920,9 @@ export default function InitializationPage() {
 
       {/* Global Premium Toast */}
       {error && (
-        <div 
+        <div
           className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[200] w-[calc(100%-2rem)] max-w-md animate-in fade-in slide-in-from-bottom-5 duration-300"
-          dir={locale === 'ar' ? 'rtl' : 'ltr'}
+          dir={locale === "ar" ? "rtl" : "ltr"}
         >
           <div className="glass-panel overflow-hidden rounded-2xl border border-red-500/20 shadow-2xl shadow-red-500/10 flex items-stretch">
             <div className="w-1.5 bg-red-500" />
@@ -862,7 +938,7 @@ export default function InitializationPage() {
                   {error.message}
                 </p>
               </div>
-              <button 
+              <button
                 onClick={() => setError(null)}
                 className="p-1 hover:bg-red-500/10 rounded-lg transition-colors text-muted-foreground"
               >
@@ -884,21 +960,29 @@ function StepIndicator({ step, current, icon: Icon, title, subtitle, locale }) {
 
   return (
     <div
-      className={`flex items-center gap-4 transition-opacity duration-300 ${isActive || isCompleted ? "opacity-100" : "opacity-40"
-        }`}
+      className={`flex items-center gap-2 sm:gap-4 transition-opacity duration-300 ${
+        isActive || isCompleted ? "opacity-100" : "opacity-40"
+      }`}
     >
       <div
-        className={`w-12 h-12 rounded-xl border flex items-center justify-center transition-all duration-500 shadow-lg ${isCompleted
-          ? "bg-primary border-primary text-white shadow-primary/20 scale-110"
-          : isActive
-            ? "bg-primary/10 border-primary text-primary shadow-primary/10 scale-110"
-            : "bg-secondary/50 border-border text-muted-foreground"
-          }`}
+        className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl border flex items-center justify-center transition-all duration-500 shadow-lg ${
+          isCompleted
+            ? "bg-primary border-primary text-white shadow-primary/20 scale-110"
+            : isActive
+              ? "bg-primary/10 border-primary text-primary shadow-primary/10 scale-110"
+              : "bg-secondary/50 border-border text-muted-foreground"
+        }`}
       >
-        {isCompleted ? <Icons.Check className="w-6 h-6" /> : <Icon className="w-6 h-6" />}
+        {isCompleted ? (
+          <Icons.Check className="w-5 h-5 sm:w-6 sm:h-6" />
+        ) : (
+          <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
+        )}
       </div>
       <div className="hidden sm:block">
-        <p className={`text-sm font-bold tracking-tight ${isActive ? "text-primary" : "text-muted-foreground"}`}>
+        <p
+          className={`text-sm font-bold tracking-tight ${isActive ? "text-primary" : "text-muted-foreground"}`}
+        >
           {title}
         </p>
         <p className="text-xs text-gray-600 font-medium">{subtitle}</p>
@@ -912,24 +996,31 @@ function PlanCard({ id, title, price, period, badge, selected, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`relative p-5 rounded-2xl border transition-all duration-300 flex flex-col items-center gap-2 group overflow-hidden ${selected
-        ? "bg-primary/10 border-primary shadow-lg shadow-primary/10"
-        : "bg-secondary/20 dark:bg-white/5 border-border dark:border-white/10 hover:border-border/80 dark:hover:border-white/20 hover:bg-secondary/30 dark:hover:bg-white/[0.07]"
-        }`}
+      className={`relative p-3 sm:p-5 rounded-2xl border transition-all duration-300 flex flex-col items-center gap-2 group overflow-hidden ${
+        selected
+          ? "bg-primary/10 border-primary shadow-lg shadow-primary/10"
+          : "bg-secondary/20 dark:bg-white/5 border-border dark:border-white/10 hover:border-border/80 dark:hover:border-white/20 hover:bg-secondary/30 dark:hover:bg-white/[0.07]"
+      }`}
     >
       {badge && (
         <span className="absolute top-0 right-0 bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl shadow-md">
           {badge}
         </span>
       )}
-      <p className={`text-xs font-bold uppercase tracking-widest ${selected ? "text-primary" : "text-gray-500"}`}>
+      <p
+        className={`text-xs font-bold uppercase tracking-widest ${selected ? "text-primary" : "text-gray-500"}`}
+      >
         {title}
       </p>
       <div className="flex items-baseline gap-1">
-        <span className="text-2xl font-black text-foreground">{price}</span>
+        <span className="text-lg sm:text-2xl font-black text-foreground">
+          {price}
+        </span>
         <span className="text-xs text-gray-500 font-medium">{period}</span>
       </div>
-      <div className={`mt-2 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${selected ? "bg-primary border-primary" : "border-gray-700"}`}>
+      <div
+        className={`mt-2 w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${selected ? "bg-primary border-primary" : "border-gray-700"}`}
+      >
         {selected && <Icons.Check className="w-3.5 h-3.5 text-white" />}
       </div>
     </button>

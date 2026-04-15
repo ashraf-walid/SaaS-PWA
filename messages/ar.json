@@ -15,6 +15,7 @@
     "treasury": "الخزينة",
     "locations": "المخازن",
     "stock_transfer": "تحويل مخزني",
+    "reconciliation": "تسوية المخزون",
     "settings": "الإعدادات",
     "add": "إضافة",
     "save": "حفظ",
@@ -219,7 +220,71 @@
     "confirm_clear": "هل أنت متأكد من حذف السجلات الأقدم من 30 يوم؟",
     "log_details": "تفاصيل السجل",
     "close": "إغلاق",
-    "copy_json": "نسخ JSON"
+    "copy_json": "نسخ JSON",
+    "log_severities": {
+      "INFO": "معلومات",
+      "WARNING": "تحذير",
+      "ERROR": "خطأ",
+      "CRITICAL": "حرج"
+    },
+    "log_types": {
+      "SALE_CREATED": "إنشاء بيع",
+      "SALE_CREATE_FAILED": "فشل إنشاء بيع",
+      "SALE_UPDATED": "تعديل بيع",
+      "SALE_DELETED": "حذف بيع",
+      "SALE_RETURN_CREATED": "مرتجع مبيعات",
+      "PURCHASE_CREATED": "إنشاء شراء",
+      "PURCHASE_CREATE_FAILED": "فشل إنشاء شراء",
+      "PURCHASE_RETURN_CREATED": "مرتجع مشتريات",
+      "CUSTOMER_CREATED": "إضافة عميل",
+      "CUSTOMER_UPDATED": "تعديل عميل",
+      "CUSTOMER_PAYMENT_CREATED": "تحصيل من عميل",
+      "SUPPLIER_CREATED": "إضافة مورد",
+      "SUPPLIER_UPDATED": "تعديل مورد",
+      "SUPPLIER_PAYMENT_CREATED": "سداد لمورد",
+      "ITEM_CREATED": "إضافة صنف",
+      "ITEM_UPDATED": "تعديل صنف",
+      "ITEM_DELETED": "حذف صنف",
+      "ITEM_IMPORT_SUCCESS": "استيراد أصناف ناجح",
+      "CATEGORY_CREATED": "إضافة فئة",
+      "CATEGORY_UPDATED": "تعديل فئة",
+      "LOCATION_CREATED": "إضافة مخزن",
+      "LOCATION_UPDATED": "تعديل مخزن",
+      "LOCATION_DELETED": "حذف مخزن",
+      "STOCK_DECREASED": "سحب مخزني",
+      "STOCK_INCREASED": "إضافة مخزنية",
+      "STOCK_UPDATE_FAILED": "فشل تحديث المخزن",
+      "STOCK_MISMATCH_DETECTED": "اكتشاف تباين مخزني",
+      "CASH_IN": "إيداع نقدي",
+      "CASH_OUT": "سحب نقدي",
+      "CASH_OPERATION_FAILED": "فشل عملية نقدية",
+      "APP_WENT_OFFLINE": "النظام في وضع الأوفلاين",
+      "APP_WENT_ONLINE": "النظام متصل بالإنترنت",
+      "SYNC_STARTED": "بدء مزامنة",
+      "SYNC_COMPLETED": "تمت المزامنة",
+      "SYNC_FAILED": "فشل المزامنة",
+      "LICENSE_EXPIRED": "انتهاء الترخيص",
+      "LICENSE_INVALID": "ترخيص غير صالح",
+      "ACTION_BLOCKED_LICENSE": "إجراء محظور (الترخيص)",
+      "SYSTEM_ERROR": "خطأ نظام",
+      "DATABASE_INIT": "تشغيل القاعدة",
+      "OFFLINE_MODE": "الوضع الأوفلاين"
+    },
+    "log_sources": {
+      "system": "النظام",
+      "sales": "المبيعات",
+      "stock": "المخزون",
+      "purchases": "المشتريات",
+      "auth": "الأمان",
+      "locations": "المخازن",
+      "items": "الأصناف",
+      "item": "الأصناف",
+      "expenses": "المصاريف",
+      "expense": "المصاريف",
+      "customers": "العملاء",
+      "suppliers": "الموردين",
+      "treasury": "الخزينة"
+    }
   },
   "Expenses": {
     "title": "إدارة المصاريف",
@@ -1386,9 +1451,12 @@
       "types": {
         "SALE": "بيع",
         "PURCHASE": "شراء",
-        "TRANSFER": "نقل",
-        "ADJUSTMENT": "تسويه",
-        "RETURN": "مرتجع"
+        "TRANSFER": "تحويل",
+        "ADJUSTMENT": "تسوية",
+        "RETURN": "مرتجع",
+        "SALE_RETURN": "مرتجع مبيعات",
+        "PURCHASE_RETURN": "مرتجع مشتريات",
+        "INITIAL": "رصيد أول مدة"
       }
     },
     "tabs": {
@@ -1641,5 +1709,46 @@
     "first_login_title": "أهلاً بك في نظامك الجديد!",
     "first_login_hint": "بما أن هذا هو دخولك الأول كمدير، كلمة المرور الافتراضية هي:",
     "can_change_later": "* يمكنك تغيير كلمة المرور في أي وقت من الإعدادات."
+  },
+  "Reconciliation": {
+    "title": "تسوية المخزون",
+    "subtitle": "تسوية فروقات أرصدة الأصناف وتسجيل الأسباب",
+    "tabs": {
+      "items": "الأصناف",
+      "history": "سجل التسويات"
+    },
+    "search_placeholder": "ابحث عن صنف...",
+    "all_locations": "جميع المخازن",
+    "no_items": "لا توجد أصناف بحركات",
+    "no_history": "لا يوجد سجل تسويات",
+    "table": {
+      "item": "الصنف",
+      "location": "المخزن",
+      "quantity": "الكمية",
+      "movements": "الحركات",
+      "movement": "حركة",
+      "actions": "الإجراءات"
+    },
+    "actions": {
+      "reconcile": "تسوية"
+    },
+    "history": {
+      "system_qty": "كمية النظام",
+      "physical_qty": "الكمية الفعلية",
+      "reason": "السبب",
+      "value": "القيمة",
+      "notes": "ملاحظات"
+    },
+    "modal": {
+      "title": "تسوية رصيد الصنف",
+      "system_quantity": "الكمية في النظام",
+      "physical_quantity": "الكمية الفعلية",
+      "reason": "سبب الفرق",
+      "select_reason": "اختر السبب...",
+      "notes": "ملاحظات إضافية",
+      "notes_placeholder": "اكتب أي ملاحظات توضيحية...",
+      "difference": "الفرق",
+      "apply": "تطبيق التسوية"
+    }
   }
 }

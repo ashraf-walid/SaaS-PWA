@@ -77,6 +77,33 @@ export default function LoggingSettings() {
     }
   };
 
+  const getSeverityLabel = (s) => {
+    try { return t(`log_severities.${s}`); } 
+    catch { return s; }
+  };
+
+  const getTypeLabel = (type) => {
+    try {
+      const key = `log_types.${type}`;
+      const translated = t(key);
+      return translated === `Settings.${key}` ? type : translated;
+    } catch {
+      return type;
+    }
+  };
+
+  const getSourceLabel = (src) => {
+    if (!src) return 'SYSTEM';
+    try {
+      const s = src.toLowerCase();
+      const key = `log_sources.${s}`;
+      const translated = t(key);
+      return translated === `Settings.${key}` ? src.toUpperCase() : translated;
+    } catch {
+      return src.toUpperCase();
+    }
+  };
+
   return (
     <div className="space-y-6 animate-fade-in mt-10">
       {/* ... Header and Controls ... */}
@@ -100,7 +127,7 @@ export default function LoggingSettings() {
           >
             <option value="ALL">{t('all_severities')}</option>
             {Object.values(LOG_SEVERITY).map(s => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>{getSeverityLabel(s)}</option>
             ))}
           </select>
           <button
@@ -152,15 +179,15 @@ export default function LoggingSettings() {
                       {format(log.timestamp, 'yyyy-MM-dd HH:mm:ss')}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-xs font-semibold uppercase text-muted-foreground">
-                      {log.source || 'SYSTEM'}
+                      {getSourceLabel(log.source)}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${getSeverityColor(log.severity)}`}>
-                        {log.severity}
+                        {getSeverityLabel(log.severity)}
                       </span>
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap font-medium">
-                      {log.type}
+                    <td className="px-4 py-3 whitespace-nowrap font-medium text-xs">
+                      {getTypeLabel(log.type)}
                     </td>
                     <td
                       className="px-4 py-3 text-xs text-muted-foreground font-mono max-w-xs truncate cursor-pointer hover:text-primary transition-colors"
@@ -204,9 +231,9 @@ export default function LoggingSettings() {
                 <div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
                   <span>{format(selectedLog.timestamp, 'yyyy-MM-dd HH:mm:ss')}</span>
                   <span>•</span>
-                  <span className={getSeverityColor(selectedLog.severity)}>{selectedLog.severity}</span>
+                  <span className={getSeverityColor(selectedLog.severity)}>{getSeverityLabel(selectedLog.severity)}</span>
                   <span>•</span>
-                  <span className="uppercase">{selectedLog.source}</span>
+                  <span className="uppercase text-[10px]">{getSourceLabel(selectedLog.source)}</span>
                 </div>
               </div>
               <button
@@ -220,8 +247,9 @@ export default function LoggingSettings() {
             <div className="p-6 overflow-y-auto max-h-[60vh] space-y-4">
               <div>
                 <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 block">{t('type')}</label>
-                <div className="bg-secondary/30 p-3 rounded-lg border border-border/50 font-mono text-sm">
-                  {selectedLog.type}
+                <div className="bg-secondary/30 p-3 rounded-lg border border-border/50 font-bold text-sm text-primary">
+                  {getTypeLabel(selectedLog.type)}
+                  <span className="text-[10px] text-muted-foreground font-mono ml-2 opacity-50">({selectedLog.type})</span>
                 </div>
               </div>
 

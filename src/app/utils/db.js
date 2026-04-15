@@ -65,7 +65,7 @@ export const getSequenceValue = async () => {
 };
 
 export const initDB = async () => {
-    return openDB(DB_NAME, 22, {
+    return openDB(DB_NAME, 23, {
         upgrade(db, oldVersion, newVersion, transaction) {
             if (!db.objectStoreNames.contains('system_settings')) {
                 db.createObjectStore('system_settings', { keyPath: 'id' });
@@ -202,6 +202,14 @@ export const initDB = async () => {
                 auditStore.createIndex('timestamp', 'timestamp', { unique: false });
                 auditStore.createIndex('resource', 'resource', { unique: false });
                 auditStore.createIndex('action', 'action', { unique: false });
+            }
+
+            // Version 23: Reconciliations - Track inventory adjustments
+            if (!db.objectStoreNames.contains('reconciliations')) {
+                const reconciliationStore = db.createObjectStore('reconciliations', { keyPath: 'id' });
+                reconciliationStore.createIndex('itemId', 'itemId', { unique: false });
+                reconciliationStore.createIndex('locationId', 'locationId', { unique: false });
+                reconciliationStore.createIndex('createdAt', 'createdAt', { unique: false });
             }
         },
     });

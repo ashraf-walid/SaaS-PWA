@@ -29,12 +29,12 @@ export async function POST(req) {
             return NextResponse.json({ success: false, message: 'Business data is required' }, { status: 400 });
         }
 
-        const email = businessData.email?.trim().toLowerCase();
+        const email = businessData.email?.trim()?.toLowerCase();
         const phone = businessData.phone?.trim();
         const businessName = businessData.businessName?.trim();
         const ownerName = businessData.ownerName?.trim();
         const plan = businessData.plan;
-        const restorePassword = businessData.restorePassword?.trim().toUpperCase();
+        const restorePassword = businessData.restorePassword?.trim()?.toUpperCase();
 
         // Validate fields strictly on server side
         if (!validateName(businessName)) {
@@ -75,7 +75,7 @@ export async function POST(req) {
             // Verify Password match
             // REQUIRE password for explicit restores now
             if (isExplicitRestore) {
-                if (!restorePassword || restorePassword.toUpperCase() !== existingSub.restorePassword?.toUpperCase()) {
+                if (!restorePassword || restorePassword !== existingSub.restorePassword?.toUpperCase()) {
                     return NextResponse.json({ success: false, message: 'Invalid Restore Password' }, { status: 401 });
                 }
             }
@@ -124,7 +124,7 @@ export async function POST(req) {
         const isTrial = plan === 'trial';
 
         try {
-            const adminResponse = await fetch(`${ADMIN_PANEL_URL}/api/init`, {
+            const adminResponse = await fetch(`${ADMIN_PANEL_URL.replace(/\/$/, '')}/api/init`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ businessData, deviceId })
@@ -139,7 +139,7 @@ export async function POST(req) {
                     const newRestorePassword = Math.random().toString(36).substring(2, 10).toUpperCase();
 
                     // Update local record to ACTIVE
-                    await Subscription.findOneAndUpdate(
+                    const updatedSub = await Subscription.findOneAndUpdate(
                         { deviceId },
                         { status: 'ACTIVE', restorePassword: newRestorePassword },
                         { upsert: true, new: true }
@@ -147,7 +147,7 @@ export async function POST(req) {
 
                     await License.create({
                         licenseId: crypto.randomUUID(),
-                        subscriptionId: (await Subscription.findOne({ deviceId }))._id,
+                        subscriptionId: updatedSub._id,
                         linkedUser: ownerName,
                         plan: 'trial',
                         expiryDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),

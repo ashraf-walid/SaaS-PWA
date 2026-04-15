@@ -15,6 +15,7 @@
     "treasury": "Treasury",
     "locations": "Locations",
     "stock_transfer": "Stock Transfer",
+    "reconciliation": "Inventory Reconciliation",
     "settings": "Settings",
     "add": "Add",
     "save": "Save",
@@ -1641,5 +1642,46 @@
     "first_login_title": "Welcome to your new system!",
     "first_login_hint": "Since this is your first login as Admin, the default password is:",
     "can_change_later": "* You can change your password anytime from settings."
+  },
+  "Reconciliation": {
+    "title": "Inventory Reconciliation",
+    "subtitle": "Reconcile item balance discrepancies and record reasons",
+    "tabs": {
+      "items": "Items",
+      "history": "Reconciliation History"
+    },
+    "search_placeholder": "Search for item...",
+    "all_locations": "All Locations",
+    "no_items": "No items with movements",
+    "no_history": "No reconciliation history",
+    "table": {
+      "item": "Item",
+      "location": "Location",
+      "quantity": "Quantity",
+      "movements": "Movements",
+      "movement": "movement",
+      "actions": "Actions"
+    },
+    "actions": {
+      "reconcile": "Reconcile"
+    },
+    "history": {
+      "system_qty": "System Quantity",
+      "physical_qty": "Physical Quantity",
+      "reason": "Reason",
+      "value": "Value",
+      "notes": "Notes"
+    },
+    "modal": {
+      "title": "Reconcile Item Balance",
+      "system_quantity": "System Quantity",
+      "physical_quantity": "Physical Quantity",
+      "reason": "Reason for Difference",
+      "select_reason": "Select reason...",
+      "notes": "Additional Notes",
+      "notes_placeholder": "Write any clarifying notes...",
+      "difference": "Difference",
+      "apply": "Apply Reconciliation"
+    }
   }
 }
