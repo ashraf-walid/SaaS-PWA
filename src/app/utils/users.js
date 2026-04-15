@@ -92,7 +92,7 @@ export const createUser = async ({ username, password, name, role }) => {
  * @param {string} defaultPassword - Initial password for the admin (shown to the manager)
  * @returns {Promise<object|null>} - Created admin user or null if users already exist
  */
-export const bootstrapAdminFromConfig = async (config, defaultPassword = '123456') => {
+export const bootstrapAdminFromConfig = async (config, defaultPassword = 'admin123') => {
     const db = await initDB();
     const userCount = await db.count(STORE);
 

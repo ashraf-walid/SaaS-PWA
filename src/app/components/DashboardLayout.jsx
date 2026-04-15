@@ -81,6 +81,7 @@ export default function DashboardLayout({ children }) {
         <div className="min-h-screen bg-background text-foreground transition-colors duration-300" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
             {/* User login screen — shown as full overlay when no active session */}
             {needsUserLogin && <UserLoginScreen />}
+
             {/* Top Status Bar */}
             <TopStatusBar
                 licenseStatus={licenseStatus}

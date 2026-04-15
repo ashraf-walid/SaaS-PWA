@@ -13,6 +13,14 @@ export default function InitializationPage() {
   const t = useTranslations('Onboarding');
   const locale = useLocale();
   const router = useRouter();
+  const { checkBootstrap } = (function() {
+    try {
+      const { useUser } = require('@/app/contexts/UserContext');
+      return useUser();
+    } catch {
+      return { checkBootstrap: null };
+    }
+  })();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -190,9 +198,10 @@ export default function InitializationPage() {
           return;
         }
 
-        // Case 1: Restored License (Smart Restore)
-        if (result.restored && result.licenseToken) {
-          console.log("Welcome back! Restoring active session...");
+        // 1. Success (Restored OR Auto-Activated Trial)
+        if (result.licenseToken) {
+          console.log(result.restored ? "Welcome back! Restoring active session..." : "Trial auto-activated! Redirecting...");
+          
           const baseConfig = {
             businessData: result.data.businessData,
             createdAt: result.data.createdAt || new Date().toISOString(),
@@ -208,6 +217,9 @@ export default function InitializationPage() {
           const { saveConfig } = await import("@/app/utils/db");
           await saveConfig(secureConfig);
 
+          // Force UserContext to re-check for bootstrap now that config is ACTIVE
+          if (checkBootstrap) await checkBootstrap();
+
           // Set lightweight session flag
           localStorage.setItem("app_session", "active");
 
@@ -220,7 +232,7 @@ export default function InitializationPage() {
           return;
         }
 
-        // Case 2: New Registration
+        // 2. New Registration (Pending Approval)
         // Save to IndexedDB only (source of truth)
         const finalData = {
           id: 'config',
@@ -233,7 +245,7 @@ export default function InitializationPage() {
 
         // Set lightweight session flag for pending approval
         localStorage.setItem("app_session", "pending");
-        console.log("Initialization Complete:", finalData);
+        console.log("Initialization Complete (Pending):", finalData);
 
         // Redirect
         router.replace("/waiting-approval");
@@ -740,6 +752,9 @@ export default function InitializationPage() {
                       const secureConfig = await createSecureConfig(baseConfig);
                       const { saveConfig } = await import("@/app/utils/db");
                       await saveConfig(secureConfig);
+
+                      // Force UserContext to re-check for bootstrap after restoration
+                      if (checkBootstrap) await checkBootstrap();
 
                       localStorage.setItem("app_session", "active");
                       setPreloading(true);

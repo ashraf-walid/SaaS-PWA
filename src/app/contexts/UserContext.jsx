@@ -79,27 +79,36 @@ export function UserProvider({ children }) {
     const [isUserLoading, setIsUserLoading] = useState(true);
     const [isBootstrapped, setIsBootstrapped] = useState(false); // ≥1 user in IDB
 
+    const checkBootstrap = useCallback(async () => {
+        try {
+            const { hasUsers, bootstrapAdminFromConfig } = await import('@/app/utils/users');
+            const usersExist = await hasUsers();
+
+            if (!usersExist) {
+                const { getConfig } = await import('@/app/utils/db');
+                const config = await getConfig();
+
+                if (config?.status === 'ACTIVE' || config?.status === 'EXPIRED') {
+                    await bootstrapAdminFromConfig(config, 'admin123');
+                    setIsBootstrapped(true);
+                    return true;
+                }
+            } else {
+                setIsBootstrapped(true);
+                return true;
+            }
+        } catch (err) {
+            console.error('[UserContext] checkBootstrap error:', err);
+        }
+        return false;
+    }, []);
+
     // ── Mount: restore session & bootstrap ──────────────────────
     useEffect(() => {
         const init = async () => {
             try {
-                // 1. Check if users table has been populated
-                const { hasUsers, bootstrapAdminFromConfig } = await import('@/app/utils/users');
-                const usersExist = await hasUsers();
-
-                if (!usersExist) {
-                    // First time: create admin from the existing SaaS config
-                    const { getConfig } = await import('@/app/utils/db');
-                    const config = await getConfig();
-
-                    if (config?.status === 'ACTIVE' || config?.status === 'EXPIRED') {
-                        await bootstrapAdminFromConfig(config, 'admin123');
-                        setIsBootstrapped(true);
-                    }
-                    // If no active config yet (pending approval), skip — auth will redirect
-                } else {
-                    setIsBootstrapped(true);
-                }
+                // 1. Run bootstrap check
+                await checkBootstrap();
 
                 // 2. Restore existing session from localStorage
                 const session = readSession();
@@ -114,7 +123,7 @@ export function UserProvider({ children }) {
         };
 
         init();
-    }, []);
+    }, [checkBootstrap]);
 
     // ── Login ────────────────────────────────────────────────────
     const login = useCallback(async (username, password) => {
@@ -126,7 +135,6 @@ export function UserProvider({ children }) {
             username: user.username,
             name:     user.name,
             role:     user.role,
-            mustChangePassword: user.mustChangePassword || false,
         };
 
         const savedSession = writeSession(session);
@@ -147,6 +155,22 @@ export function UserProvider({ children }) {
         setCurrentUser(null);
     }, [currentUser]);
 
+    // ── Refresh session ──────────────────────────────────────────
+    const refreshCurrentUser = useCallback(async () => {
+        if (!currentUser?.userId) return;
+        const { getUserById } = await import('@/app/utils/users');
+        const user = await getUserById(currentUser.userId);
+        if (user) {
+            const session = {
+                ...currentUser,
+                name:     user.name,
+                role:     user.role,
+            };
+            const savedSession = writeSession(session);
+            setCurrentUser(savedSession);
+        }
+    }, [currentUser]);
+
     // ── Permission shortcut ──────────────────────────────────────
     /**
      * can('sales', 'delete') → checks current user's role against PERMISSIONS matrix
@@ -163,6 +187,8 @@ export function UserProvider({ children }) {
         isBootstrapped,
         login,
         logout,
+        refreshCurrentUser,
+        checkBootstrap,
         can,
     };
 

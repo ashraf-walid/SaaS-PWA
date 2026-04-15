@@ -1,14 +1,23 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+import { createPortal } from 'react-dom';
+import { useTranslations, useLocale } from 'next-intl';
+import { useRouter } from "@/i18n/navigation";
 import { getConfig } from '@/app/utils/db';
 import Icons from '@/components/Icons';
 
 export default function SystemInfo() {
     const t = useTranslations('Settings.system');
+    const locale = useLocale();
+    const router = useRouter();
     const [config, setConfig] = useState(null);
     const [loading, setLoading] = useState(true);
+
+    // Reset States
+    const [showResetModal, setShowResetModal] = useState(false);
+    const [confirmChecked, setConfirmChecked] = useState(false);
+    const [isResetting, setIsResetting] = useState(false);
 
     useEffect(() => {
         async function loadConfig() {
@@ -77,6 +86,36 @@ export default function SystemInfo() {
         { label: t('currency'), value: businessData.currency, icon: Icons.DollarSign },
     ];
 
+    const handleReset = async () => {
+        if (!confirmChecked) return;
+        setIsResetting(true);
+
+        try {
+            // 1. Clear LocalStorage
+            localStorage.clear();
+            sessionStorage.clear();
+
+            // 2. Delete IndexedDB (app-db)
+            const databases = await window.indexedDB.databases();
+            for (const db of databases) {
+                window.indexedDB.deleteDatabase(db.name);
+            }
+
+            // 3. Clear Service Worker caches (optional but good for a full reset)
+            if ('caches' in window) {
+                const cacheNames = await caches.keys();
+                await Promise.all(cacheNames.map(name => caches.delete(name)));
+            }
+
+            // 4. Redirect to home
+            window.location.href = '/';
+        } catch (error) {
+            console.error("Reset failed:", error);
+            setIsResetting(false);
+            alert("حدث خطأ أثناء إعادة التعيين. يرجى محاولة مسح بيانات المتصفح يدوياً.");
+        }
+    };
+
     return (
         <div className="space-y-8 animate-fade-in">
             {/* Business Data Section */}
@@ -143,6 +182,40 @@ export default function SystemInfo() {
                 </div>
             </div>
 
+            {/* Danger Zone */}
+            <div className="pt-6 border-t border-border/50">
+                <div className="bg-red-500/5 border border-red-500/20 rounded-3xl p-8 space-y-6">
+                    <div className="flex items-center gap-4">
+                        <div className="p-3 bg-red-500/20 rounded-2xl text-red-500">
+                            <Icons.AlertTriangle className="w-8 h-8" />
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-black text-red-600 dark:text-red-400">
+                                {t('reset_system')}
+                            </h3>
+                            <p className="text-muted-foreground">
+                                {t('reset_desc')}
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex items-start gap-3">
+                        <Icons.AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                        <div className="text-sm text-red-700 dark:text-red-300 leading-relaxed font-bold">
+                            {t('reset_warning')}
+                        </div>
+                    </div>
+
+                    <button
+                        onClick={() => setShowResetModal(true)}
+                        className="w-full sm:w-auto px-8 py-4 bg-red-600 hover:bg-red-500 text-white font-black rounded-2xl transition-all shadow-lg shadow-red-600/20 flex items-center justify-center gap-3 active:scale-95 group"
+                    >
+                        <Icons.RefreshCw className="w-5 h-5 group-hover:rotate-180 transition-transform duration-500" />
+                        {t('reset_btn')}
+                    </button>
+                </div>
+            </div>
+
             {/* Extra Technical Section */}
             <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl flex items-start gap-3">
                 <Icons.AlertTriangle className="w-5 h-5 text-yellow-500 shrink-0 mt-0.5" />
@@ -150,6 +223,69 @@ export default function SystemInfo() {
                     {t('technical_warning')}
                 </div>
             </div>
+
+            {/* Confirmation Modal */}
+            {showResetModal && createPortal(
+                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+                    {/* Backdrop */}
+                    <div 
+                        className="fixed inset-0 bg-black/80 backdrop-blur-sm animate-fade-in"
+                        onClick={() => !isResetting && setShowResetModal(false)}
+                    ></div>
+
+                    {/* Modal Content */}
+                    <div className="relative glass-panel w-full max-w-xl bg-zinc-900 border border-red-500/30 rounded-4xl p-8 shadow-2xl shadow-red-500/20 animate-scale-in" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+                        <div className="flex flex-col items-center text-center">
+                            <div className="flex items-center justify-center gap-4 mb-6">
+                                <div className="w-12 h-12 bg-red-500/20 rounded-full flex items-center justify-center animate-pulse">
+                                    <Icons.AlertTriangle className="text-red-500 w-6 h-6" />
+                                </div>
+                                <h3 className="text-2xl font-black text-white tracking-tight">{t('reset_confirm_title')}</h3>
+                            </div>
+
+                            <p className="text-gray-400 mb-8 leading-relaxed">
+                                {t('reset_confirm_desc')}
+                            </p>
+
+                            <div className="w-full mb-8 p-4 bg-red-500/10 border border-red-500/30 rounded-2xl flex flex-col gap-3 text-red-500 shadow-lg shadow-red-500/10 text-right">
+                                <label className="flex items-center gap-3 cursor-pointer p-3 bg-red-500/20 rounded-xl hover:bg-red-500/30 transition-colors border border-red-500/30">
+                                    <input 
+                                        type="checkbox" 
+                                        className="w-5 h-5 accent-red-600 rounded text-red-600 shrink-0" 
+                                        checked={confirmChecked} 
+                                        onChange={(e) => setConfirmChecked(e.target.checked)} 
+                                    />
+                                    <span className="text-xs font-bold text-white select-none">{t('reset_confirm_check')}</span>
+                                </label>
+                            </div>
+
+                            <div className="flex flex-col gap-3 w-full">
+                                <button
+                                    onClick={handleReset}
+                                    disabled={!confirmChecked || isResetting}
+                                    className={`w-full text-white font-black py-4 rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2 active:scale-95 ${confirmChecked && !isResetting ? 'bg-red-600 hover:bg-red-500 shadow-red-600/30' : 'bg-red-600/50 cursor-not-allowed opacity-50'}`}
+                                >
+                                    {isResetting ? (
+                                        <Icons.RefreshCw className="w-6 h-6 animate-spin" />
+                                    ) : (
+                                        <Icons.Check className="w-6 h-6" />
+                                    )}
+                                    {isResetting ? 'جارٍ مسح البيانات...' : t('reset_btn')}
+                                </button>
+                                <button
+                                    onClick={() => setShowResetModal(false)}
+                                    disabled={isResetting}
+                                    className="w-full bg-white/5 hover:bg-white/10 text-gray-300 font-bold py-4 rounded-2xl transition-all border border-white/5 active:scale-95 disabled:opacity-50"
+                                >
+                                    إلغاء
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>,
+                document.body
+            )}
         </div>
     );
 }
+

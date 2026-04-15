@@ -249,15 +249,40 @@ export default function UserLoginScreen() {
 
                         {/* Lockout banner */}
                         {isLocked && (
-                            <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-3 text-center">
-                                <p className="text-red-500 text-sm font-semibold">
-                                    {t('too_many_attempts', { seconds: countdown })}
+                            <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 flex items-center gap-3 text-red-600 dark:text-red-400 animate-pulse">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5 shrink-0" fill="none"
+                                    viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                    <path strokeLinecap="round" strokeLinejoin="round"
+                                        d="M12 15v2m0 0v2m0-2h2m-2 0H10m11-3V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z" />
+                                </svg>
+                                <p className="text-xs font-bold leading-relaxed">
+                                    {t('max_attempts_reached', { seconds: countdown })}
                                 </p>
                             </div>
                         )}
 
-                        {/* Password form */}
-                        <form onSubmit={handleSubmit} className="space-y-4">
+                        {/* First-time login hint for Admin */}
+                        {selected.role === 'admin' && selected.lastLogin === null && !isLocked && (
+                            <div className="bg-primary/10 border border-primary/20 rounded-xl p-4 space-y-2 animate-fade-in">
+                                <div className="flex items-center gap-2 text-primary">
+                                    <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                                        <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <p className="text-sm font-bold">{t('first_login_title')}</p>
+                                </div>
+                                <p className="text-xs text-muted-foreground leading-relaxed">
+                                    {t('first_login_hint')}
+                                    <br />
+                                    <span className="font-mono font-black text-primary select-all">admin123</span>
+                                    <br />
+                                    <span className="text-[10px] mt-1 block italic text-muted-foreground/80">
+                                        {t('can_change_later')}
+                                    </span>
+                                </p>
+                            </div>
+                        )}
+
+                        <form onSubmit={handleSubmit} className="space-y-5">
                             <div>
                                 <label className="label-text">{t('password')}</label>
                                 <div className="relative">

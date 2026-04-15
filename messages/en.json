@@ -156,7 +156,15 @@
       "email": "Email",
       "phone": "Phone Number",
       "plan": "Current Plan",
-      "currency": "Currency"
+      "currency": "Currency",
+      "reset_system": "Reset System",
+      "reset_desc": "Clear all data and return to registration page",
+      "reset_warning": "Warning: This action will permanently delete all local data (sales, purchases, inventory, customers, and users)!",
+      "reset_confirm_title": "Confirm System Reset?",
+      "reset_confirm_desc": "All app data will be cleared from this browser and you will be redirected to the registration page. This action cannot be undone.",
+      "reset_confirm_check": "Yes, I understand that all my data will be permanently deleted",
+      "reset_btn": "Reset System",
+      "reset_success": "Data cleared successfully"
     },
     "pricing": {
       "title": "Pricing Rules",
@@ -1629,6 +1637,9 @@
       "accountant": "Accountant",
       "cashier": "Cashier",
       "warehouse": "Warehouse"
-    }
+    },
+    "first_login_title": "Welcome to your new system!",
+    "first_login_hint": "Since this is your first login as Admin, the default password is:",
+    "can_change_later": "* You can change your password anytime from settings."
   }
 }
