@@ -25,9 +25,12 @@ import { getAllUsers } from '@/app/utils/users';
 const MAX_ATTEMPTS  = 3;
 const LOCKOUT_SECS  = 60;
 
-// Simple avatar initials helper
-const getInitials = (name = '') =>
-    name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+// Simple avatar initials helper - uses a single letter for better Arabic support
+const getInitials = (name = '') => {
+    const trimmed = name.trim();
+    if (!trimmed) return '';
+    return trimmed.charAt(0).toUpperCase();
+};
 
 // Hue per role for avatar background
 const ROLE_HUE = {
@@ -200,10 +203,13 @@ export default function UserLoginScreen() {
                                     >
                                         {/* Avatar */}
                                         <div
-                                            className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-inner transition-transform group-hover:scale-105"
-                                            style={{ background: `hsl(${ROLE_HUE[user.role] || '262'}, 70%, 50%)` }}
+                                            className="relative w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg ring-2 ring-white/20 transition-all duration-300 group-hover:scale-110 group-hover:shadow-xl group-hover:ring-white/50 overflow-hidden"
+                                            style={{
+                                                background: `linear-gradient(135deg, hsl(${ROLE_HUE[user.role] || '262'}, 80%, 65%), hsl(${ROLE_HUE[user.role] || '262'}, 70%, 45%))`
+                                            }}
                                         >
-                                            {getInitials(user.name)}
+                                            <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                                            <span className="drop-shadow-md z-10">{getInitials(user.name)}</span>
                                         </div>
                                         <div className="text-center">
                                             <p className="text-sm font-semibold text-foreground truncate max-w-25">{user.name}</p>
@@ -235,10 +241,13 @@ export default function UserLoginScreen() {
 
                             <div className="flex items-center gap-3 flex-1">
                                 <div
-                                    className="w-11 h-11 rounded-full flex items-center justify-center text-white font-bold shadow-inner shrink-0"
-                                    style={{ background: `hsl(${ROLE_HUE[selected.role] || '262'}, 70%, 50%)` }}
+                                    className="relative w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg ring-2 ring-foreground/10 dark:ring-white/30 shrink-0 overflow-hidden"
+                                    style={{
+                                        background: `linear-gradient(135deg, hsl(${ROLE_HUE[selected.role] || '262'}, 80%, 65%), hsl(${ROLE_HUE[selected.role] || '262'}, 70%, 45%))`
+                                    }}
                                 >
-                                    {getInitials(selected.name)}
+                                    <div className="absolute inset-0 bg-white/10"></div>
+                                    <span className="drop-shadow-md z-10">{getInitials(selected.name)}</span>
                                 </div>
                                 <div>
                                     <p className="font-semibold text-foreground leading-tight">{selected.name}</p>

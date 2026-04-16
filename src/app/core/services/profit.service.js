@@ -3,6 +3,7 @@
 import { getSales } from "./sale.service";
 import { getSaleReturns } from "./saleReturn.service";
 import { getExpenses } from "./expense.service";
+import { getReconciliationHistory } from "./reconciliation.service";
 
 /**
  * Get profit report details for a specific date range
@@ -11,14 +12,18 @@ import { getExpenses } from "./expense.service";
  */
 export async function getProfitReport(startDateMs, endDateMs) {
     try {
-        const rawSales = await getSales();
-        const rawReturns = await getSaleReturns();
-        const rawExpenses = await getExpenses();
+        const [rawSales, rawReturns, rawExpenses, rawReconciliations] = await Promise.all([
+            getSales(),
+            getSaleReturns(),
+            getExpenses(),
+            getReconciliationHistory()
+        ]);
 
-        // Filter out by Date
+        // Filter by Date
         const sales = rawSales.filter(s => s.createdAt >= startDateMs && s.createdAt <= endDateMs);
         const returns = rawReturns.filter(r => r.createdAt >= startDateMs && r.createdAt <= endDateMs);
         const expenses = rawExpenses.filter(e => e.date >= startDateMs && e.date <= endDateMs);
+        const reconciliations = rawReconciliations.filter(r => r.createdAt >= startDateMs && r.createdAt <= endDateMs);
 
         // 1. Gross Profit from Sales
         const totalSalesProfit = sales.reduce((sum, sale) => sum + (parseFloat(sale.totalProfit) || 0), 0);
@@ -31,11 +36,23 @@ export async function getProfitReport(startDateMs, endDateMs) {
         // 3. Gross Profit
         const grossProfit = totalSalesProfit - totalReturnsProfitReversed;
 
-        // 4. Expenses
+        // 4. Reconciliation Impact
+        // Losses: negative difference = stock shrinkage (cost is a loss)
+        const reconciliationLosses = reconciliations
+            .filter(r => r.difference < 0)
+            .reduce((sum, r) => sum + (parseFloat(r.totalValue) || 0), 0);
+        // Gains: positive difference = stock surplus (cost value added back)
+        const reconciliationGains = reconciliations
+            .filter(r => r.difference > 0)
+            .reduce((sum, r) => sum + (parseFloat(r.totalValue) || 0), 0);
+        // Net: gains - losses (negative = net loss, positive = net gain)
+        const reconciliationNetImpact = reconciliationGains - reconciliationLosses;
+
+        // 5. Expenses
         const totalExpenses = expenses.reduce((sum, exp) => sum + (parseFloat(exp.amount) || 0), 0);
 
-        // 5. Net Profit
-        const netProfit = grossProfit - totalExpenses;
+        // 6. Net Profit
+        const netProfit = grossProfit + reconciliationNetImpact - totalExpenses;
 
         return {
             success: true,
@@ -45,12 +62,16 @@ export async function getProfitReport(startDateMs, endDateMs) {
                 totalSalesProfit,
                 totalReturnsProfitReversed,
                 grossProfit,
+                reconciliationLosses,
+                reconciliationGains,
+                reconciliationNetImpact,
                 totalExpenses,
                 netProfit,
                 counts: {
                     sales: sales.length,
                     returns: returns.length,
-                    expenses: expenses.length
+                    expenses: expenses.length,
+                    reconciliations: reconciliations.length
                 }
             }
         };

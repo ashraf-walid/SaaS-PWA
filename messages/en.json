@@ -126,7 +126,9 @@
       "returns_count": "Return Transactions",
       "calculation_breakdown": "Profit Calculation Breakdown",
       "total_sales_profit": "Gross Sales Profit (+)",
-      "total_returns_profit_reversed": "Returns Profit Adjustment (-)"
+      "total_returns_profit_reversed": "Returns Profit Adjustment (-)",
+      "reconciliation_impact": "Inventory Reconciliation",
+      "reconciliation_count_unit": "adjustment"
     }
   },
   "Settings": {
@@ -221,7 +223,10 @@
     "confirm_clear": "Are you sure you want to delete logs older than 30 days?",
     "log_details": "Log Details",
     "close": "Close",
-    "copy_json": "Copy JSON"
+    "copy_json": "Copy JSON",
+    "log_sources": {
+      "inventory": "Inventory"
+    }
   },
   "Expenses": {
     "title": "Expenses Management",
@@ -463,6 +468,7 @@
     "no_customers": "No customers found matching your search",
     "add_first_now": "Add first customer now",
     "no_address": "No address",
+    "import": "Import Customers",
     "debit_label": "Debit (Owes)",
     "credit_label": "Credit (Has)",
     "settled_label": "Settled",
@@ -1363,6 +1369,54 @@
       "failed_label": "Failed to Add",
       "failed_items": "items",
       "errors_title": "Import Errors",
+      "import_another": "Import Another File"
+    }
+  },
+  "ImportCustomers": {
+    "title": "Import Customers",
+    "subtitle": "Upload customer data from Excel file",
+    "guide": {
+      "title": "Quick Column Guide",
+      "column": "Column",
+      "required": "Required",
+      "notes": "Notes",
+      "yes": "Yes",
+      "no": "No",
+      "note_name": "Full customer name (Unique)",
+      "note_phone": "Contact phone number (Unique)",
+      "note_email": "Email address",
+      "note_address": "Detailed address",
+      "note_opening_balance": "Opening balance (Number)",
+      "note_balance_type": "DEBIT or CREDIT"
+    },
+    "upload": {
+      "choose_file": "Choose Excel File",
+      "description": "Please ensure column names match the guide above for successful import.",
+      "button": "Upload File"
+    },
+    "preview": {
+      "title": "Customer Preview",
+      "items_count": "customers",
+      "confirm_import": "Confirm Import",
+      "importing": "Processing...",
+      "showing_first": "... Showing first 50 records out of",
+      "debit": "Debit",
+      "credit": "Credit",
+      "table": {
+        "name": "Name",
+        "phone": "Phone",
+        "email": "Email",
+        "address": "Address",
+        "opening_balance": "Balance",
+        "balance_type": "Type"
+      }
+    },
+    "results": {
+      "new_label": "New Customers",
+      "updated_label": "Updated",
+      "failed_label": "Failed Imports",
+      "errors_title": "Error Log",
+      "go_to_customers": "Go to Customers",
       "import_another": "Import Another File"
     }
   },

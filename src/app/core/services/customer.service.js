@@ -115,3 +115,64 @@ export async function toggleCustomerStatus(id) {
 
     return updateCustomer(id, { isActive: !customer.isActive });
 }
+
+/**
+ * Import customer (Smart Upsert)
+ * If customer exists (by phone or name), update their data.
+ * If not, create a new customer.
+ */
+export async function importCustomer(rawCustomer) {
+    try {
+        const db = await initDB();
+        const allCustomers = await db.getAll(STORE_NAME);
+        const now = Date.now();
+
+        const safeName = rawCustomer.name ? String(rawCustomer.name).trim() : '';
+        const safePhone = rawCustomer.phone ? String(rawCustomer.phone).trim() : '';
+
+        // Try to find existing customer by phone first, then by name
+        let existing = null;
+        if (safePhone) {
+            existing = allCustomers.find(c => c.phone && c.phone.trim() === safePhone);
+        }
+        if (!existing && safeName) {
+            existing = allCustomers.find(c => c.name.trim().toLowerCase() === safeName.toLowerCase());
+        }
+
+        if (existing) {
+            // Update existing customer (preserve currentBalance, only update info fields)
+            const updated = {
+                ...existing,
+                name: safeName || existing.name,
+                phone: safePhone || existing.phone,
+                email: rawCustomer.email ? String(rawCustomer.email).trim() : existing.email,
+                address: rawCustomer.address ? String(rawCustomer.address).trim() : existing.address,
+                updatedAt: now
+            };
+
+            const validation = validateCustomer(updated);
+            if (!validation.isValid) {
+                return { success: false, errors: validation.errors };
+            }
+
+            await db.put(STORE_NAME, updated);
+            await trackDataChange();
+            return { success: true, data: updated, isUpdate: true };
+        }
+
+        // Create new customer
+        return addCustomer({
+            name: safeName,
+            phone: safePhone,
+            email: rawCustomer.email ? String(rawCustomer.email).trim() : '',
+            address: rawCustomer.address ? String(rawCustomer.address).trim() : '',
+            openingBalance: parseFloat(rawCustomer.openingBalance) || 0,
+            balanceType: ['DEBIT', 'CREDIT'].includes(rawCustomer.balanceType)
+                ? rawCustomer.balanceType
+                : 'DEBIT'
+        });
+    } catch (error) {
+        console.error("Import Customer Error:", error);
+        return { success: false, errors: ["حدث خطأ أثناء استيراد العميل"] };
+    }
+}

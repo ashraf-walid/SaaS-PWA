@@ -3,11 +3,10 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Icons from '@/components/Icons';
-import { getLogs, clearOldLogs } from '@/app/core/services/log.service';
+import { getLogs, clearOldestLogs, getLogCount } from '@/app/core/services/log.service';
 import { LOG_SEVERITY } from '@/constants/logSeverity';
 import { useTranslations } from 'next-intl';
 import { format } from 'date-fns';
-import { ar, enUS } from 'date-fns/locale';
 
 export default function LoggingSettings() {
   const t = useTranslations('Settings');
@@ -16,6 +15,7 @@ export default function LoggingSettings() {
   const [loading, setLoading] = useState(false);
   const [filterSeverity, setFilterSeverity] = useState('ALL');
   const [selectedLog, setSelectedLog] = useState(null);
+  const [totalCount, setTotalCount] = useState(0);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -28,6 +28,8 @@ export default function LoggingSettings() {
     try {
       const data = await getLogs({ limit: 200, severity: filterSeverity === 'ALL' ? null : filterSeverity });
       setLogs(data);
+      const count = await getLogCount();
+      setTotalCount(count);
     } catch (error) {
       console.error(error);
     } finally {
@@ -62,8 +64,8 @@ export default function LoggingSettings() {
   };
 
   const handleClearOld = async () => {
-    if (confirm(t('confirm_clear'))) {
-      await clearOldLogs(30);
+    if (confirm('هل أنت متأكد من حذف أقدم 10 سجلات؟')) {
+      await clearOldestLogs(10);
       fetchLogs();
     }
   };
@@ -78,7 +80,7 @@ export default function LoggingSettings() {
   };
 
   const getSeverityLabel = (s) => {
-    try { return t(`log_severities.${s}`); } 
+    try { return t(`log_severities.${s}`); }
     catch { return s; }
   };
 
@@ -112,7 +114,12 @@ export default function LoggingSettings() {
           <Icons.Activity className="text-purple-500 w-6 h-6" />
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-foreground">{t('logs_title')}</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-2xl font-bold text-foreground">{t('logs_title')}</h2>
+            <span className="bg-secondary px-2 py-0.5 rounded text-[10px] font-bold text-muted-foreground border border-border/50">
+              {totalCount.toLocaleString()} سجل
+            </span>
+          </div>
           <p className="text-sm text-muted-foreground">{t('logs_desc')}</p>
         </div>
       </div>
@@ -144,7 +151,7 @@ export default function LoggingSettings() {
             onClick={handleClearOld}
             className="px-4 py-2 text-xs font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
           >
-            {t('clear_old')}
+            حذف أقدم 10 سجلات
           </button>
           <button
             onClick={handleExportCSV}

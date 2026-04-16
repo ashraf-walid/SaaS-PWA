@@ -126,7 +126,9 @@
       "returns_count": "حركة مرتجعات",
       "calculation_breakdown": "معادلة حساب الأرباح",
       "total_sales_profit": "إجمالي أرباح المبيعات (+)",
-      "total_returns_profit_reversed": "استبعاد أرباح المرتجعات (-)"
+      "total_returns_profit_reversed": "استبعاد أرباح المرتجعات (-)",
+      "reconciliation_impact": "تسويات المخزون",
+      "reconciliation_count_unit": "تسوية"
     }
   },
   "Settings": {
@@ -279,6 +281,7 @@
       "locations": "المخازن",
       "items": "الأصناف",
       "item": "الأصناف",
+      "inventory": "الجرد",
       "expenses": "المصاريف",
       "expense": "المصاريف",
       "customers": "العملاء",
@@ -526,6 +529,7 @@
     "no_customers": "لا يوجد عملاء يطابقون بحثك",
     "add_first_now": "إضافة عميل جديد الآن",
     "no_address": "لا يوجد عنوان",
+    "import": "استيراد عملاء",
     "debit_label": "مدين (عليه)",
     "credit_label": "دائن (له)",
     "settled_label": "خالص",
@@ -1428,6 +1432,54 @@
       "failed_items": "صنف",
       "errors_title": "أخطاء الاستيراد",
       "import_another": "استيراد ملف آخر"
+    }
+  },
+  "ImportCustomers": {
+    "title": "استيراد عملاء",
+    "subtitle": "رفع بيانات العملاء من ملف Excel",
+    "guide": {
+      "title": "دليل أعمدة الملف المختصر",
+      "column": "العمود",
+      "required": "إلزامي",
+      "notes": "ملاحظات",
+      "yes": "نعم",
+      "no": "لا",
+      "note_name": "اسم العميل الكامل (فريد)",
+      "note_phone": "رقم الهاتف للتواصل (فريد)",
+      "note_email": "البريد الإلكتروني",
+      "note_address": "العنوان بالتفصيل",
+      "note_opening_balance": "الرصيد الافتتاحي (رقم)",
+      "note_balance_type": "DEBIT (عليه) أو CREDIT (له)"
+    },
+    "upload": {
+      "choose_file": "اختر ملف Excel",
+      "description": "يرجى التأكد من تطابق أسماء الأعمدة في الصف الأول مع الدليل أعلاه لضمان نجاح الاستيراد.",
+      "button": "رفع ملف"
+    },
+    "preview": {
+      "title": "معاينة العملاء",
+      "items_count": "عميل",
+      "confirm_import": "تأكيد الاستيراد",
+      "importing": "جاري المعالجة...",
+      "showing_first": "... إظهار أول 50 سجل فقط من",
+      "debit": "مدين (عليه)",
+      "credit": "دائن (له)",
+      "table": {
+        "name": "الاسم",
+        "phone": "الهاتف",
+        "email": "البريد",
+        "address": "العنوان",
+        "opening_balance": "الرصيد",
+        "balance_type": "النوع"
+      }
+    },
+    "results": {
+      "new_label": "عملاء جدد",
+      "updated_label": "تم تحديثهم",
+      "failed_label": "فشل الاستيراد",
+      "errors_title": "سجل الأخطاء",
+      "go_to_customers": "الذهاب لقائمة العملاء",
+      "import_another": "استيراد ملف جديد"
     }
   },
   "ItemDetails": {

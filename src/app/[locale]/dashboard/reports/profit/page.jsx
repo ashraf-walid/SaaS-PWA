@@ -215,6 +215,25 @@ export default function ProfitReportPage() {
                                 <p className="text-lg font-black">{reportData.counts.expenses}</p>
                             </div>
                         </div>
+                        {reportData.counts.reconciliations > 0 && (
+                            <div className="bg-card border border-border/50 rounded-xl p-4 flex items-center gap-4 sm:col-span-3">
+                                <div className={`p-3 rounded-lg ${reportData.reconciliationNetImpact >= 0 ? 'bg-emerald-500/10 text-emerald-500' : 'bg-amber-500/10 text-amber-500'}`}>
+                                    <Icons.ClipboardList size={24} />
+                                </div>
+                                <div className="flex-1">
+                                    <p className="text-xs text-muted-foreground">{t('reconciliation_impact')}</p>
+                                    <p className="text-lg font-black">{reportData.counts.reconciliations} {t('reconciliation_count_unit')}</p>
+                                </div>
+                                <div className="text-right" dir="ltr">
+                                    <p className={`text-sm font-black ${reportData.reconciliationNetImpact >= 0 ? 'text-emerald-500' : 'text-amber-500'}`}>
+                                        {reportData.reconciliationNetImpact >= 0 ? '+' : ''}{formatCurrency(reportData.reconciliationNetImpact)}
+                                    </p>
+                                    <p className="text-[10px] text-muted-foreground">
+                                        +{formatCurrency(reportData.reconciliationGains)} / -{formatCurrency(reportData.reconciliationLosses)}
+                                    </p>
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     {/* Calculation Breakdown Table */}
@@ -255,6 +274,22 @@ export default function ProfitReportPage() {
                                         <td className="px-6 py-4 font-mono font-bold text-rose-600" dir="ltr">{formatCurrency(reportData.totalExpenses)}</td>
                                         <td className="px-6 py-4 text-center font-black text-rose-500 text-lg">-</td>
                                     </tr>
+                                    {reportData.reconciliationNetImpact !== 0 && (
+                                        <tr className="hover:bg-muted/10 transition-colors">
+                                            <td className="px-6 py-4 font-medium text-foreground">
+                                                {t('reconciliation_impact')}
+                                                <span className="ms-2 text-[10px] text-muted-foreground font-normal">
+                                                    (+{formatCurrency(reportData.reconciliationGains)} / -{formatCurrency(reportData.reconciliationLosses)})
+                                                </span>
+                                            </td>
+                                            <td className={`px-6 py-4 font-mono font-bold ${reportData.reconciliationNetImpact >= 0 ? 'text-emerald-600' : 'text-amber-600'}`} dir="ltr">
+                                                {formatCurrency(Math.abs(reportData.reconciliationNetImpact))}
+                                            </td>
+                                            <td className={`px-6 py-4 text-center font-black text-lg ${reportData.reconciliationNetImpact >= 0 ? 'text-emerald-500' : 'text-amber-500'}`}>
+                                                {reportData.reconciliationNetImpact >= 0 ? '+' : '-'}
+                                            </td>
+                                        </tr>
+                                    )}
                                     <tr className="bg-primary/5 border-primary/20">
                                         <td className="px-6 py-5 font-black text-primary text-lg">{t('net_profit')}</td>
                                         <td className="px-6 py-5 font-mono font-black text-primary text-2xl" dir="ltr">{formatCurrency(reportData.netProfit)}</td>
@@ -265,6 +300,9 @@ export default function ProfitReportPage() {
                         </div>
                         <div className="px-6 py-3 bg-muted/5 text-[10px] text-muted-foreground italic">
                             * {t('gross_profit')} = {t('total_sales_profit')} - {t('total_returns_profit_reversed')}
+                            {reportData.reconciliationNetImpact !== 0 && (
+                                <span> &nbsp;|&nbsp; {t('net_profit')} = {t('gross_profit')} {reportData.reconciliationNetImpact >= 0 ? '+' : '-'} {t('reconciliation_impact')} - {t('total_expenses')}</span>
+                            )}
                         </div>
                     </div>
                 </div>

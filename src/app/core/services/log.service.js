@@ -99,30 +99,40 @@ export async function getLogs({ limit = 100, type = null, severity = null, start
 }
 
 /**
- * Cleanup old logs to prevent DB bloat
- * @param {number} daysToKeep - Default 30 days
+ * Purge the oldest N log entries.
+ * @param {number} limit
  */
-export async function clearOldLogs(daysToKeep = 30) {
+export async function clearOldestLogs(limit = 10) {
     try {
         const db = await initDB();
-        const cutoffDate = Date.now() - (daysToKeep * 24 * 60 * 60 * 1000);
-        const range = IDBKeyRange.upperBound(cutoffDate);
-        
         const tx = db.transaction(STORE_LOGS, 'readwrite');
         const store = tx.objectStore(STORE_LOGS);
         const index = store.index('timestamp');
 
-        // Iterate over keys that match the range (older than cutoff) and delete them
-        let cursor = await index.openKeyCursor(range);
-        while (cursor) {
-            await store.delete(cursor.primaryKey);
-            cursor = await cursor.continue();
+        // null range means all records, limit to oldest {limit} entries
+        const keysToDelete = await index.getAllKeys(null, limit);
+        
+        for (const key of keysToDelete) {
+            store.delete(key);
         }
         
         await tx.done;
-        return { success: true };
+        return { success: true, deletedCount: keysToDelete.length };
     } catch (error) {
-        console.error("Failed to clear old logs:", error);
+        console.error("Failed to clear oldest logs:", error);
         return { success: false, error };
+    }
+}
+
+/**
+ * Get total count of system logs.
+ */
+export async function getLogCount() {
+    try {
+        const db = await initDB();
+        return await db.count(STORE_LOGS);
+    } catch (error) {
+        console.error("Failed to get log count:", error);
+        return 0;
     }
 }

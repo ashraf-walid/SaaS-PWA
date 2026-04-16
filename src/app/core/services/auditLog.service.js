@@ -154,29 +154,42 @@ export const getAuditLogs = async ({
 };
 
 /**
- * Purge audit entries older than N days.
- * @param {number} daysToKeep
+ * Purge the oldest N audit entries.
+ * @param {number} limit
  */
-export const clearOldAuditLogs = async (daysToKeep = 90) => {
+export const clearOldestLogs = async (limit = 10) => {
     try {
         const db = await initDB();
-        const cutoff = Date.now() - daysToKeep * 24 * 60 * 60 * 1000;
-        const range = IDBKeyRange.upperBound(cutoff);
-
         const tx = db.transaction(STORE, 'readwrite');
         const store = tx.objectStore(STORE);
         const index = store.index('timestamp');
 
-        let cursor = await index.openKeyCursor(range);
-        while (cursor) {
-            await store.delete(cursor.primaryKey);
-            cursor = await cursor.continue();
+        // null means no range, get the first {limit} keys.
+        // since the index is on timestamp, this gets the oldest records.
+        const keysToDelete = await index.getAllKeys(null, limit);
+
+        for (const key of keysToDelete) {
+            store.delete(key); 
         }
 
         await tx.done;
-        return { success: true };
+        return { success: true, deletedCount: keysToDelete.length };
     } catch (err) {
-        console.error('[auditLog] Failed to clear old entries:', err);
+        console.error('[auditLog] Failed to clear oldest entries:', err);
         return { success: false, err };
     }
 };
+
+/**
+ * Get total count of audit logs.
+ */
+export const getAuditLogCount = async () => {
+    try {
+        const db = await initDB();
+        return await db.count(STORE);
+    } catch (err) {
+        console.error('[auditLog] Failed to get count:', err);
+        return 0;
+    }
+};
+
