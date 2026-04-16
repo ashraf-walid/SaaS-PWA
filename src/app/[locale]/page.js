@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useTranslations, useLocale } from "next-intl";
+import { useUser } from "@/app/contexts/UserContext";
 import {
   validateEmail,
   validatePhone,
@@ -17,14 +18,7 @@ export default function InitializationPage() {
   const t = useTranslations("Onboarding");
   const locale = useLocale();
   const router = useRouter();
-  const { checkBootstrap } = (function () {
-    try {
-      const { useUser } = require("@/app/contexts/UserContext");
-      return useUser();
-    } catch {
-      return { checkBootstrap: null };
-    }
-  })();
+  const { checkBootstrap } = useUser();
 
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);

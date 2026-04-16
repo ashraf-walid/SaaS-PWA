@@ -1,7 +1,7 @@
 /**
  * Auto-generated routes list for precaching
- * Generated on: 2026-04-15T17:39:23.124Z
- * Total routes: 38
+ * Generated on: 2026-04-16T18:34:46.499Z
+ * Total routes: 39
  * 
  * DO NOT EDIT MANUALLY - Run 'node scripts/generateRoutes.js' to regenerate
  */
@@ -12,10 +12,11 @@ export const ROUTES = [
     "/[locale]/waiting-approval",
     "/[locale]/dashboard/reports/profit",
 
-    // Customers (5)
+    // Customers (6)
     "/[locale]/customers",
     "/[locale]/customers/[id]",
     "/[locale]/customers/add",
+    "/[locale]/customers/import",
     "/[locale]/customers/[id]/edit",
     "/[locale]/dashboard/customers/[id]/payment",
 
