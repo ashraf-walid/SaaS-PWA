@@ -1,7 +1,7 @@
 // A unique cache name per build. Using Date.now() forces a fresh cache
 // every time you deploy a new version of the app.
 
-const CACHE_VERSION = "v1.6.4";
+const CACHE_VERSION = "v1.6.5";
 const CACHE_NAME = `erp-cache-${CACHE_VERSION}`;
 
 // A minimal offline fallback page that MUST exist in /public/offline.html
@@ -204,7 +204,17 @@ self.addEventListener("fetch", (event) => {
           const shouldCacheNavigation =
             !dynamicMatch || dynamicCacheAllowedBases.has(dynamicMatch.base);
           if (shouldCacheNavigation) {
-            cache.put(event.request, networkResponse.clone());
+            // Normalize URL: strip trailing slash to prevent duplicate cache entries
+            // e.g. /ar/ and /ar both resolve to the same page — cache only /ar
+            const normalizedPath =
+              url.pathname !== "/" && url.pathname.endsWith("/")
+                ? url.pathname.slice(0, -1)
+                : url.pathname;
+            const cacheKey =
+              normalizedPath !== url.pathname
+                ? new Request(`${url.origin}${normalizedPath}`)
+                : event.request;
+            cache.put(cacheKey, networkResponse.clone());
           }
 
           return networkResponse;
@@ -212,6 +222,17 @@ self.addEventListener("fetch", (event) => {
           // Fallback 1: Try exact match (including query params)
           let cachedResponse = await caches.match(event.request);
           if (cachedResponse) return cachedResponse;
+
+          // Fallback 1b: Try normalized URL (strip trailing slash)
+          // Handles cases where user navigates to /ar/ but cache key is /ar
+          if (url.pathname !== "/" && url.pathname.endsWith("/")) {
+            const normalizedUrl = `${url.origin}${url.pathname.slice(0, -1)}`;
+            cachedResponse = await caches.match(normalizedUrl);
+            if (cachedResponse) {
+              console.log(`⚡ Serving normalized cached page: ${url.pathname} → ${url.pathname.slice(0, -1)}`);
+              return cachedResponse;
+            }
+          }
 
           // Fallback 2: Try matching without query parameters
           // This is crucial for pages like /dashboard/sales/return?saleId=123
