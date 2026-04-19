@@ -1,12 +1,9 @@
 // src/app/components/ClientWrapper.js
 "use client";
 
-import { useEffect, useState } from "react";
-// import UpdateNotification from "./UpdateNotification";
+import { useEffect } from "react";
 
 export default function ClientWrapper({ children }) {
-  // const [updateAvailable, setUpdateAvailable] = useState(false);
-  // const [updateInfo, setUpdateInfo] = useState(null);
 
   useEffect(() => {
     // Don't register service worker in development
@@ -61,12 +58,6 @@ export default function ClientWrapper({ children }) {
 
   return (
     <>
-      {/* {updateAvailable && updateInfo && (
-        <UpdateNotification
-          updateInfo={updateInfo}
-          onDismiss={() => setUpdateAvailable(false)}
-        />
-      )} */}
       {children}
     </>
   );

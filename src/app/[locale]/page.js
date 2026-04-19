@@ -12,6 +12,7 @@ import {
 import Icons from "@/components/Icons";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import LanguageToggle from "@/components/LanguageToggle";
+import CachingProgress from "@/components/CachingProgress";
 
 export default function InitializationPage() {
   const ct = useTranslations("Common");
@@ -364,7 +365,6 @@ export default function InitializationPage() {
             <div className="flex items-center gap-3">
               <ThemeToggle />
               <LanguageToggle />
-              for tasting
             </div>
             <button
               onClick={() => setShowRestore(true)}
@@ -847,18 +847,20 @@ export default function InitializationPage() {
         </div>
       )}
 
-      {/* Preloading Overlay */}
-      {preloading && (
+      {/* Preloading & Caching Progress */}
+      {preloading && !cachingComplete && (
+        <CachingProgress onComplete={() => setCachingComplete(true)} />
+      )}
+
+      {/* Success & Final Redirection Overlay (Shown after CachingProgress completes) */}
+      {preloading && cachingComplete && (
         <div
           className="fixed inset-0 z-100 flex items-center justify-center bg-black/90 backdrop-blur-md animate-fade-in"
           dir={locale === "ar" ? "rtl" : "ltr"}
         >
           <div className="flex flex-col items-center text-center space-y-6 max-w-sm px-6">
-            <div className="relative">
-              <div className="w-24 h-24 border-4 border-primary/20 rounded-full animate-spin border-t-primary" />
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Icons.Check className="w-10 h-10 text-primary animate-pulse" />
-              </div>
+            <div className="w-24 h-24 bg-primary/20 rounded-full flex items-center justify-center animate-bounce">
+              <Icons.Check className="w-12 h-12 text-primary" />
             </div>
 
             <div className="space-y-2">
@@ -871,9 +873,8 @@ export default function InitializationPage() {
               </p>
             </div>
 
-            {/* Unified Install & Navigation Section */}
             <div className="w-full space-y-4">
-              {deferredPrompt ? (
+              {deferredPrompt && (
                 <div className="p-4 bg-primary/10 border border-primary/20 rounded-2xl animate-scale-in">
                   <p className="text-xs text-primary mb-3 font-bold">
                     {t("install_tip")}
@@ -885,15 +886,6 @@ export default function InitializationPage() {
                     <Icons.Download className="w-5 h-5" />
                     {t("install_btn")}
                   </button>
-                </div>
-              ) : (
-                <div className="w-full space-y-3">
-                  <div className="w-full h-1 bg-white/5 rounded-full overflow-hidden">
-                    <div className="h-full bg-primary animate-[loading-progress_2s_ease-in-out_infinite]" />
-                  </div>
-                  <p className="text-[10px] text-gray-500 text-center animate-pulse">
-                    {t("preparing_local")}
-                  </p>
                 </div>
               )}
 

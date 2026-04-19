@@ -1,6 +1,6 @@
 /**
  * Auto-generated routes list for precaching
- * Generated on: 2026-04-16T18:34:46.499Z
+ * Generated on: 2026-04-19T06:15:30.293Z
  * Total routes: 39
  * 
  * DO NOT EDIT MANUALLY - Run 'node scripts/generateRoutes.js' to regenerate
