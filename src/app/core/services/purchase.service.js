@@ -4,8 +4,8 @@ import { initDB, trackDataChange } from "../../utils/db";
 import PurchaseSchema from "../schemas/purchase.schema";
 import { validatePurchase } from "../validators/purchase.validator";
 import { addLog } from "./log.service";
-import { EVENT_TYPES } from "../../../constants/eventTypes";
-import { LOG_SEVERITY } from "../../../constants/logSeverity";
+import { EVENT_TYPES } from "../constants/eventTypes";
+import { LOG_SEVERITY } from "../constants/logSeverity";
 
 const STORE_PURCHASES = "purchases";
 const STORE_SUPPLIERS = "suppliers";

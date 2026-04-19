@@ -1,5 +1,5 @@
 import { initDB } from "../../utils/db";
-import { LOG_SEVERITY } from "../../../constants/logSeverity";
+import { LOG_SEVERITY } from "../constants/logSeverity";
 
 const STORE_LOGS = "event_logs";
 
@@ -13,9 +13,9 @@ const STORE_LOGS = "event_logs";
 export async function addLog(type, details = {}, severity = LOG_SEVERITY.INFO, source = 'system') {
     try {
         const db = await initDB();
-        
+
         // Optimize storage: Only save userAgent for errors
-        const userAgent = (severity === LOG_SEVERITY.ERROR || severity === LOG_SEVERITY.CRITICAL) 
+        const userAgent = (severity === LOG_SEVERITY.ERROR || severity === LOG_SEVERITY.CRITICAL)
             ? (typeof navigator !== 'undefined' ? navigator.userAgent : 'Server/Unknown')
             : undefined;
 
@@ -45,7 +45,7 @@ export async function addLog(type, details = {}, severity = LOG_SEVERITY.INFO, s
         };
 
         await db.add(STORE_LOGS, logEntry);
-        
+
         // Console reflection for development
         if (severity === LOG_SEVERITY.ERROR || severity === LOG_SEVERITY.CRITICAL) {
             console.error(`[${source}:${type}]`, details);
@@ -111,11 +111,11 @@ export async function clearOldestLogs(limit = 10) {
 
         // null range means all records, limit to oldest {limit} entries
         const keysToDelete = await index.getAllKeys(null, limit);
-        
+
         for (const key of keysToDelete) {
             store.delete(key);
         }
-        
+
         await tx.done;
         return { success: true, deletedCount: keysToDelete.length };
     } catch (error) {

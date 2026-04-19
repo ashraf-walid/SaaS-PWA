@@ -4,8 +4,8 @@ import { initDB, trackDataChange } from "../../utils/db";
 import StockSchema from "../schemas/stock.schema";
 import StockMovementSchema from "../schemas/stockMovement.schema";
 import { addLog } from "./log.service";
-import { EVENT_TYPES } from "../../../constants/eventTypes";
-import { LOG_SEVERITY } from "../../../constants/logSeverity";
+import { EVENT_TYPES } from "../constants/eventTypes";
+import { LOG_SEVERITY } from "../constants/logSeverity";
 
 const STORE_STOCKS = "stocks";
 const STORE_MOVEMENTS = "stock_movements";

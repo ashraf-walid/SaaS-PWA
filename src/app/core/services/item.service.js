@@ -6,8 +6,8 @@ import { validateStock } from "../validators/stock.validator";
 import ItemSchema from "../schemas/item.schema";
 import StockSchema from "../schemas/stock.schema";
 import { addLog } from "./log.service";
-import { EVENT_TYPES } from "../../../constants/eventTypes";
-import { LOG_SEVERITY } from "../../../constants/logSeverity";
+import { EVENT_TYPES } from "../constants/eventTypes";
+import { LOG_SEVERITY } from "../constants/logSeverity";
 import { recordMovement } from "./stock.service";
 import { STORES } from "../constants/database";
 
@@ -50,7 +50,7 @@ export async function addItem(rawItem) {
     // If sellPrice is provided but profitMargin is not, calculate margin from it
     if (sellPrice > 0 && initialCostPrice > 0 && !rawItem.profitMargin) {
       profitMargin = Math.round(((sellPrice / initialCostPrice) - 1) * 100 * 100) / 100;
-    } 
+    }
     // Else if we only have costPrice, auto-calculate sellPrice
     else if (initialCostPrice > 0 && sellPrice <= 0) {
       sellPrice = Math.round(initialCostPrice * (1 + profitMargin / 100) * 100) / 100;
@@ -216,7 +216,7 @@ export async function toggleItemStatus(itemId) {
 
 export async function updateItem(itemId, updates) {
   const db = await initDB();
-  
+
   // Pre-fetch async logic that might break transaction flow
   const { getLatestCostPrice, addPriceHistory } = await import("./priceHistory.service");
   let latestCost = 0;
@@ -318,7 +318,7 @@ export async function updateItem(itemId, updates) {
 
     if (updates.costPrice !== undefined && parseFloat(updates.costPrice) !== stock.costPrice) {
       stock.costPrice = parseFloat(updates.costPrice);
-      
+
       // Record in price history as ADJUSTMENT so stats are updated
       await addPriceHistory({
         itemId: itemId,
@@ -553,16 +553,16 @@ export async function getItemUsageStatus(itemId) {
   try {
     const db = await initDB();
     const movements = await db.getAllFromIndex('stock_movements', 'itemId', itemId);
-    
+
     // 'INITIAL' is the movement created when the item is first added
     const realMovements = movements.filter(m => m.type !== 'INITIAL');
-    
+
     const isUsedInInvoices = movements.some(m => ['SALE', 'PURCHASE', 'SALE_RETURN', 'PURCHASE_RETURN'].includes(m.type));
     const isUsedInInventory = realMovements.length > 0;
-    
+
     // In this system, Invoice use implies Accounting use as well
     // Check treasury for any direct links? (Usually linked through sales/purchases)
-    const isLinkedToAccounting = isUsedInInvoices; 
+    const isLinkedToAccounting = isUsedInInvoices;
 
     return {
       isUsedInInvoices,

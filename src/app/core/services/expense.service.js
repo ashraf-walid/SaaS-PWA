@@ -2,8 +2,8 @@
 
 import { initDB, trackDataChange } from "../../utils/db";
 import { addLog } from "./log.service";
-import { EVENT_TYPES } from "../../../constants/eventTypes";
-import { LOG_SEVERITY } from "../../../constants/logSeverity";
+import { EVENT_TYPES } from "../constants/eventTypes";
+import { LOG_SEVERITY } from "../constants/logSeverity";
 
 const STORE_EXPENSES = "expenses";
 const STORE_EXP_CATS = "expense_categories";
@@ -67,16 +67,16 @@ export async function getExpenses() {
  */
 function isCreatedToday(createdAt) {
     if (!createdAt) return false;
-    
+
     const now = new Date();
     const created = new Date(createdAt);
-    
+
     // Basic calendar day check
-    const isSameDay = 
+    const isSameDay =
         now.getFullYear() === created.getFullYear() &&
         now.getMonth() === created.getMonth() &&
         now.getDate() === created.getDate();
-        
+
     if (!isSameDay) return false;
 
     // Clock Manipulation Check: 
@@ -202,7 +202,7 @@ export async function updateExpense(id, updates) {
 export async function deleteExpense(id) {
     try {
         const db = await initDB();
-        
+
         // 1. Fetch current record
         const currentExpense = await db.get(STORE_EXPENSES, id);
         if (!currentExpense) {
@@ -224,7 +224,7 @@ export async function deleteExpense(id) {
         // 4. Delete Treasury Entry
         const treasuryEntries = await treasuryStore.getAll();
         const treasuryEntry = treasuryEntries.find(e => e.expenseId === id);
-        
+
         if (treasuryEntry) {
             await treasuryStore.delete(treasuryEntry.id);
         }

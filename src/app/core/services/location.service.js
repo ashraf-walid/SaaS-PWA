@@ -3,8 +3,8 @@
 import { initDB, trackDataChange } from "../../utils/db";
 import LocationSchema from "../schemas/location.schema";
 import { addLog } from "./log.service";
-import { EVENT_TYPES } from "../../../constants/eventTypes";
-import { LOG_SEVERITY } from "../../../constants/logSeverity";
+import { EVENT_TYPES } from "../constants/eventTypes";
+import { LOG_SEVERITY } from "../constants/logSeverity";
 
 const STORE_LOCATIONS = "locations";
 

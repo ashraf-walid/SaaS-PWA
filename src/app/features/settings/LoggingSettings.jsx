@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Icons from '@/components/Icons';
 import { getLogs, clearOldestLogs, getLogCount } from '@/app/core/services/log.service';
-import { LOG_SEVERITY } from '@/constants/logSeverity';
+import { LOG_SEVERITY } from '@/app/core/constants/logSeverity';
 import { useTranslations } from 'next-intl';
 import { format } from 'date-fns';
 

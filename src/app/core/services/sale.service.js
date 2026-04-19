@@ -4,8 +4,8 @@ import { initDB, trackDataChange } from "../../utils/db";
 import SaleSchema from "../schemas/sale.schema";
 import { validateSale } from "../validators/sale.validator";
 import { addLog } from "./log.service";
-import { EVENT_TYPES } from "../../../constants/eventTypes";
-import { LOG_SEVERITY } from "../../../constants/logSeverity";
+import { EVENT_TYPES } from "../constants/eventTypes";
+import { LOG_SEVERITY } from "../constants/logSeverity";
 
 const STORE_SALES = "sales";
 const STORE_CUSTOMERS = "customers";
@@ -105,10 +105,10 @@ export async function addSale(rawSale) {
             // Profit Calculation
             const currentItemCost = parseFloat(stock.costPrice) || 0;
             sItem.costPriceSnapshot = currentItemCost;
-            
+
             const itemPrice = parseFloat(sItem.unitPrice) || 0;
             const itemProfit = (itemPrice - currentItemCost) * saleQty;
-            
+
             totalCost += (currentItemCost * saleQty);
             totalProfit += itemProfit;
 

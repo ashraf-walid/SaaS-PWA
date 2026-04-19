@@ -4,8 +4,8 @@ import { initDB, trackDataChange } from "../../utils/db";
 import SupplierSchema from "../schemas/supplier.schema";
 import { validateSupplier } from "../validators/supplier.validator";
 import { addLog } from "./log.service";
-import { EVENT_TYPES } from "../../../constants/eventTypes";
-import { LOG_SEVERITY } from "../../../constants/logSeverity";
+import { EVENT_TYPES } from "../constants/eventTypes";
+import { LOG_SEVERITY } from "../constants/logSeverity";
 
 const STORE_NAME = "suppliers";
 

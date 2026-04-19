@@ -3,8 +3,8 @@
 import { initDB, trackDataChange } from "../../utils/db";
 import SaleReturnSchema from "../schemas/saleReturn.schema";
 import { addLog } from "./log.service";
-import { EVENT_TYPES } from "../../../constants/eventTypes";
-import { LOG_SEVERITY } from "../../../constants/logSeverity";
+import { EVENT_TYPES } from "../constants/eventTypes";
+import { LOG_SEVERITY } from "../constants/logSeverity";
 
 const STORE_RETURNS = "sale_returns";
 const STORE_SALES = "sales";
@@ -80,10 +80,10 @@ export async function addSaleReturn(rawReturn) {
             const saleItem = originalSale?.items?.find(i => i.itemId === rItem.itemId);
             const originalCost = saleItem?.costPriceSnapshot || 0;
             const originalPrice = saleItem?.unitPrice || parseFloat(rItem.unitPrice) || 0;
-            
+
             rItem.costPriceSnapshot = originalCost;
             const profitReversed = (originalPrice - originalCost) * returnQty;
-            
+
             totalCostReversed += (originalCost * returnQty);
             totalProfitReversed += profitReversed;
 

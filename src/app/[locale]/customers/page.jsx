@@ -25,6 +25,7 @@ export default function CustomersPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [filterStatus, setFilterStatus] = useState("all"); // all, active, inactive
   const [filterBalance, setFilterBalance] = useState("all"); // all, debt, credit, zero
+  const [filterPayment, setFilterPayment] = useState("all"); // all, no_payment_week
   const [sortBy, setSortBy] = useState("name"); // name, balance
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -195,7 +196,16 @@ export default function CustomersPage() {
         matchesBalance = net !== undefined ? net === 0 : c.currentBalance === 0;
       }
 
-      return matchesSearch && matchesStatus && matchesBalance;
+      // Payment activity filter — customers with no payment in the last 7 days
+      let matchesPayment = true;
+      if (filterPayment === "no_payment_week") {
+        const oneWeekAgo = new Date();
+        oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+        const lastPmt = lastPaymentsByCustomer[c.id];
+        matchesPayment = !lastPmt || lastPmt.date < oneWeekAgo;
+      }
+
+      return matchesSearch && matchesStatus && matchesBalance && matchesPayment;
     })
     .sort((a, b) => {
       if (sortBy === "name")
@@ -300,9 +310,9 @@ export default function CustomersPage() {
 
         {/* ② Control Bar */}
         <div className="content-card p-5 rounded-xl">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
             {/* Search */}
-            <div className="md:col-span-2">
+            <div className="md:col-span-2 lg:col-span-2">
               <label className="text-xs text-muted-foreground mb-2 block mx-1">
                 {ct("search")}
               </label>
@@ -350,6 +360,21 @@ export default function CustomersPage() {
                 <option value="debt">{t("debt")}</option>
                 <option value="credit">{t("credit")}</option>
                 <option value="zero">{t("zero_balance")}</option>
+              </select>
+            </div>
+
+            {/* Filter Payment Activity */}
+            <div>
+              <label className="text-xs text-muted-foreground mb-2 block mx-1">
+                {t("payment_activity_label")}
+              </label>
+              <select
+                value={filterPayment}
+                onChange={(e) => setFilterPayment(e.target.value)}
+                className="w-full bg-background dark:bg-black/30 border border-border dark:border-white/10 rounded-lg px-4 py-2.5 text-foreground outline-none focus:border-primary/50"
+              >
+                <option value="all">{t("all_payment_activity")}</option>
+                <option value="no_payment_week">{t("no_payment_week")}</option>
               </select>
             </div>
           </div>

@@ -1,8 +1,8 @@
 import { initDB, trackDataChange } from "../../utils/db";
 import { CustomerPaymentSchema } from "../schemas/customerPayment.schema";
 import { addLog } from "./log.service";
-import { EVENT_TYPES } from "../../../constants/eventTypes";
-import { LOG_SEVERITY } from "../../../constants/logSeverity";
+import { EVENT_TYPES } from "../constants/eventTypes";
+import { LOG_SEVERITY } from "../constants/logSeverity";
 
 const STORE_PAYMENTS = 'customer_payments';
 const STORE_CUSTOMERS = 'customers';

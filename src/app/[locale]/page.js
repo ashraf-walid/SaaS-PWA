@@ -12,7 +12,6 @@ import {
 import Icons from "@/components/Icons";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import LanguageToggle from "@/components/LanguageToggle";
-import CachingProgress from "@/components/CachingProgress";
 
 export default function InitializationPage() {
   const ct = useTranslations("Common");
@@ -847,12 +846,7 @@ export default function InitializationPage() {
         </div>
       )}
 
-      {/* Preloading & Caching Progress */}
-      {preloading && !cachingComplete && (
-        <CachingProgress onComplete={() => setCachingComplete(true)} />
-      )}
-
-      {/* Success & Final Redirection Overlay (Shown after CachingProgress completes) */}
+      {/* Success & Final Redirection Overlay */}
       {preloading && cachingComplete && (
         <div
           className="fixed inset-0 z-100 flex items-center justify-center bg-black/90 backdrop-blur-md animate-fade-in"

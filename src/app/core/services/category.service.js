@@ -3,8 +3,8 @@
 import { initDB, trackDataChange } from "../../utils/db";
 import CategorySchema from "../schemas/category.schema";
 import { addLog } from "./log.service";
-import { EVENT_TYPES } from "../../../constants/eventTypes";
-import { LOG_SEVERITY } from "../../../constants/logSeverity";
+import { EVENT_TYPES } from "../constants/eventTypes";
+import { LOG_SEVERITY } from "../constants/logSeverity";
 
 import { STORES } from "../constants/database";
 
@@ -21,7 +21,7 @@ export async function addCategory(rawCategory) {
         };
 
         const db = await initDB();
-    await db.put(STORES.CATEGORIES, category);
+        await db.put(STORES.CATEGORIES, category);
         await trackDataChange();
 
         await addLog(EVENT_TYPES.CATEGORY_CREATED, {

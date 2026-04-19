@@ -4,8 +4,8 @@ import { initDB, trackDataChange } from "../../utils/db";
 import CustomerSchema from "../schemas/customer.schema";
 import { validateCustomer } from "../validators/customer.validator";
 import { addLog } from "./log.service";
-import { EVENT_TYPES } from "../../../constants/eventTypes";
-import { LOG_SEVERITY } from "../../../constants/logSeverity";
+import { EVENT_TYPES } from "../constants/eventTypes";
+import { LOG_SEVERITY } from "../constants/logSeverity";
 
 const STORE_NAME = "customers";
 
