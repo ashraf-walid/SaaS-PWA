@@ -287,6 +287,12 @@ export default function InitializationPage() {
       </div>
 
       <div className="relative w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 z-10">
+        <button
+          onClick={() => setShowRestore(true)}
+          className="mb-10 text-sm text-muted-foreground hover:text-primary transition-colors underline decoration-dotted underline-offset-4 sm:hidden"
+        >
+          {t("already_have_account")}
+        </button>
         {/* Progress & Info Panel */}
         <div
           className={`lg:col-span-4 flex flex-col justify-between space-y-4 sm:space-y-8 animate-fade-in ${locale === "ar" ? "order-1" : "order-1"}`}
@@ -301,7 +307,7 @@ export default function InitializationPage() {
           </div>
 
           {/* Stepper */}
-          <div className="space-y-4 sm:space-y-6">
+          <div className="space-y-4 sm:space-y-6 max-sm:hidden">
             <StepIndicator
               step={1}
               current={currentStep}
@@ -367,7 +373,7 @@ export default function InitializationPage() {
             </div>
             <button
               onClick={() => setShowRestore(true)}
-              className="text-xs sm:text-sm text-muted-foreground hover:text-primary transition-colors underline decoration-dotted underline-offset-4"
+              className="text-xs sm:text-sm text-muted-foreground hover:text-primary transition-colors underline decoration-dotted underline-offset-4 max-sm:hidden"
             >
               {t("already_have_account")}
             </button>

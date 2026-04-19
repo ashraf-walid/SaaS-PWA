@@ -176,7 +176,7 @@ export default function TopStatusBar({
     <div className="relative" ref={salesMenuRef}>
       <button
         onClick={() => setIsSalesMenuOpen(!isSalesMenuOpen)}
-        className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 border border-transparent ${isSalesMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
+        className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200 border border-transparent ${isSalesMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
       >
         <ShoppingCart className="w-5 h-5" />
         <span className="text-sm font-bold hidden sm:inline-block">
@@ -292,7 +292,7 @@ export default function TopStatusBar({
     <div className="relative" ref={purchasesMenuRef}>
       <button
         onClick={() => setIsPurchasesMenuOpen(!isPurchasesMenuOpen)}
-        className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 border border-transparent ${isPurchasesMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
+        className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200 border border-transparent ${isPurchasesMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
       >
         <Truck className="w-5 h-5" />
         <span className="text-sm font-bold hidden sm:inline-block">
@@ -406,7 +406,7 @@ export default function TopStatusBar({
     <div className="relative" ref={itemsMenuRef}>
       <button
         onClick={() => setIsItemsMenuOpen(!isItemsMenuOpen)}
-        className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 border border-transparent ${isItemsMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
+        className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200 border border-transparent ${isItemsMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
       >
         <Package className="w-5 h-5" />
         <span className="text-sm font-bold hidden sm:inline-block">
@@ -504,7 +504,7 @@ export default function TopStatusBar({
     <div className="relative" ref={customersMenuRef}>
       <button
         onClick={() => setIsCustomersMenuOpen(!isCustomersMenuOpen)}
-        className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 border border-transparent ${isCustomersMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
+        className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200 border border-transparent ${isCustomersMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
       >
         <Users className="w-5 h-5" />
         <span className="text-sm font-bold hidden sm:inline-block">
@@ -576,7 +576,7 @@ export default function TopStatusBar({
     <div className="relative" ref={suppliersMenuRef}>
       <button
         onClick={() => setIsSuppliersMenuOpen(!isSuppliersMenuOpen)}
-        className={`flex items-center gap-2 px-4 py-2 rounded-xl transition-all duration-200 border border-transparent ${isSuppliersMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
+        className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200 border border-transparent ${isSuppliersMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
       >
         <Factory className="w-5 h-5" />
         <span className="text-sm font-bold hidden sm:inline-block">
@@ -710,17 +710,17 @@ export default function TopStatusBar({
           <div
             className={`flex items-center gap-1.5 md:gap-2 ${locale === "ar" ? "md:pr-6 md:border-r" : "md:pl-6 md:border-l"} md:border-border/50 md:dark:border-white/10`}
           >
-            <span className="text-xl md:text-2xl">🏪</span>
+            <span className="text-xl">🏪</span>
             <span className="text-sm font-bold text-foreground truncate max-w-[130px] md:max-w-none">
               {businessName}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1 md:gap-2">
+        <div className="flex items-center gap-1">
           {/* Quick-access menus — desktop only (all available via Side Menu on mobile) */}
           {(licenseStatus === "ACTIVE" || licenseStatus === "EXPIRED") && (
-            <div className="hidden md:flex items-center gap-1">
+            <div className="hidden md:flex items-center">
               <SalesMenu />
               <PurchasesMenu />
               <ItemsMenu />
