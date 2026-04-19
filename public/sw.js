@@ -343,7 +343,12 @@ self.addEventListener("message", (event) => {
         let deepCacheCount = 0;
 
         await Promise.all(
-          urlsToCache.map(async (url) => {
+          urlsToCache.map(async (rawUrl) => {
+            // Normalize: strip trailing slash before caching (except root '/')
+            const url =
+              rawUrl !== "/" && rawUrl.endsWith("/")
+                ? rawUrl.slice(0, -1)
+                : rawUrl;
             try {
               const response = await fetch(url);
               if (response.ok) {

@@ -40,9 +40,13 @@ export async function triggerPrecaching(router, locale = 'ar', onProgress = null
     // Build URLs by removing locale prefix (Next.js router adds it automatically)
     const processedRoutes = ROUTES.map(route => {
         // Remove /[locale] prefix - router handles localization automatically
+        // When route IS just '/[locale]', replace produces '' → use '/' for Next.js router
         let path = route.replace('/[locale]', '') || '/';
         // Replace dynamic segments with placeholder
-        return path.replace(/\[.*?\]/g, 'OFFLINE_CACHE');
+        path = path.replace(/\[.*?\]/g, 'OFFLINE_CACHE');
+        // Normalize: strip trailing slash (except root '/')
+        if (path !== '/' && path.endsWith('/')) path = path.slice(0, -1);
+        return path;
     });
 
     // Add critical static routes (without locale - router adds it)
@@ -84,7 +88,12 @@ export async function triggerPrecaching(router, locale = 'ar', onProgress = null
                 return url;
             }
             // Add locale prefix for SW
-            return `/${locale}${url}`;
+            // For root route '/' → '/${locale}' (not '/${locale}/' to avoid trailing slash)
+            const withLocale = url === '/'
+                ? `/${locale}`
+                : `/${locale}${url}`;
+            // Final safety check: strip trailing slash
+            return withLocale.endsWith('/') ? withLocale.slice(0, -1) : withLocale;
         });
 
         // Send message and wait for response

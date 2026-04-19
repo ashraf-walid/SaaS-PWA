@@ -364,6 +364,7 @@ export default function InitializationPage() {
             <div className="flex items-center gap-3">
               <ThemeToggle />
               <LanguageToggle />
+              for tasting
             </div>
             <button
               onClick={() => setShowRestore(true)}
