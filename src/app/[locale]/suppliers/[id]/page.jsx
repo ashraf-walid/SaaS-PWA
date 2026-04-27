@@ -108,7 +108,13 @@ export default function SupplierTransactionsPage({ params }) {
                 const directPaymentsTotal = allPayments.reduce((sum, p) => sum + (parseFloat(p.amount) || 0), 0);
 
                 const totalPaid = (paidOnPurchases - refundedOnReturns) + directPaymentsTotal;
-                const totalRemaining = totalPurchasesValue - totalPaid;
+                let totalRemaining = totalPurchasesValue - totalPaid;
+                
+                if (supData.balanceType === 'CREDIT') {
+                    totalRemaining += (parseFloat(supData.openingBalance) || 0);
+                } else if (supData.balanceType === 'DEBIT') {
+                    totalRemaining -= (parseFloat(supData.openingBalance) || 0);
+                }
 
                 setStats({
                     totalPurchases: totalPurchasesValue, // Net

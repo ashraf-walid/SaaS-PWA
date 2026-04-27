@@ -272,6 +272,7 @@
     "invoice_number": "Invoice Number",
     "date": "Date",
     "customer": "Customer",
+    "creator": "Creator",
     "total": "Total",
     "collection": "Collection",
     "status": "Status",
@@ -337,6 +338,7 @@
     "invoice_number": "Invoice Number",
     "date": "Date",
     "supplier": "Supplier",
+    "creator": "Creator",
     "total": "Total",
     "paid": "Paid",
     "status": "Status",
@@ -544,6 +546,7 @@
       "date": "Date",
       "category": "Category",
       "description": "Note / Description",
+      "accountant": "Accountant",
       "amount": "Amount"
     },
     "categories": {
@@ -719,6 +722,7 @@
     "title": "New Sales Invoice",
     "pos_active": "Active Point of Sale (POS)",
     "location_label": "Location (Warehouse)",
+    "assigned_user_label": "Accountant Custody (Recipient)",
     "date_label": "Transaction Date",
     "invoice_number": "Invoice Number",
     "customer": {
@@ -1050,6 +1054,7 @@
       "supplier_id_label": "Supplier ID",
       "invoice_date_label": "Invoice Date",
       "receipt_date_label": "Receipt Date",
+      "creator_label": "Invoice Creator",
       "status_label": "Status"
     },
     "status": {
@@ -1091,6 +1096,7 @@
       "method_cash": "Cash",
       "method_bank": "Bank Transfer",
       "method_check": "Check",
+      "assigned_user_label": "Accountant Custody (Recipient)",
       "bank_name_label": "Bank Name",
       "bank_name_placeholder": "e.g. National Bank",
       "transfer_ref_label": "Transfer / Reference Number",
@@ -1143,6 +1149,7 @@
       "registered_data": "Registered Data",
       "due_date_label": "Due Date",
       "transaction_date": "Transaction Date",
+      "creator_label": "Invoice Creator",
       "status_label": "Status"
     },
     "status": {
@@ -1184,6 +1191,7 @@
       "method_cash": "Cash",
       "method_bank": "Bank Transfer",
       "method_check": "Check",
+      "assigned_user_label": "Accountant Custody (Recipient)",
       "date_label": "Collection Date",
       "bank_name_label": "Bank Name",
       "bank_name_placeholder": "e.g. National Bank",

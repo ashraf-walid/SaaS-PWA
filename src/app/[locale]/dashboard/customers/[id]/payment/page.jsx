@@ -12,6 +12,7 @@ import { addCustomerPayment } from '@/app/core/services/customerPayment.service'
 import { useTranslations, useLocale } from 'next-intl';
 import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
 import { useUser } from '@/app/contexts/UserContext';
+import { getAllUsers } from '@/app/utils/users';
 
 export default function CustomerPaymentPage({ params }) {
     const t = useTranslations('CustomerPayment');
@@ -29,6 +30,8 @@ export default function CustomerPaymentPage({ params }) {
     const [errors, setErrors] = useState([]);
     const [success, setSuccess] = useState(false);
     const [netBalance, setNetBalance] = useState(null);
+    const [users, setUsers] = useState([]);
+    const [assignedUserId, setAssignedUserId] = useState(null);
 
     const [form, setForm] = useState({
         amount: '',
@@ -47,12 +50,16 @@ export default function CustomerPaymentPage({ params }) {
                 return;
             }
             try {
-                const data = await getCustomerById(customerId);
+                const [data, allUsers] = await Promise.all([
+                    getCustomerById(customerId),
+                    getAllUsers()
+                ]);
                 if (data) {
                     setCustomer(data);
                 } else {
                     setErrors([t('errors.customer_not_found')]);
                 }
+                setUsers(allUsers.filter(u => u.isActive));
             } catch (err) {
                 console.error(err);
                 setErrors([t('errors.load_failed')]);
@@ -129,7 +136,8 @@ export default function CustomerPaymentPage({ params }) {
                 customerId,
                 customerName: customer.name,
                 ...form,
-                userId: currentUser?.userId
+                userId: currentUser?.userId,
+                assignedUserId: assignedUserId || currentUser?.userId
             };
 
             const result = await addCustomerPayment(paymentData);
@@ -278,6 +286,24 @@ export default function CustomerPaymentPage({ params }) {
                                         ))}
                                     </div>
                                 </div>
+
+                                {/* Assigned User (Admin Only) */}
+                                {currentUser?.role === 'admin' && (
+                                    <div className="animate-fade-in">
+                                        <label className="block text-sm font-bold text-muted-foreground mb-2">{t('form.assigned_user_label') || "المسؤول عن العهدة"}</label>
+                                        <select
+                                            className="w-full bg-background dark:bg-black/20 border-2 border-border focus:border-green-500 rounded-2xl px-4 py-3 text-sm font-bold text-foreground outline-none transition-all group-hover:bg-gray-50 dark:group-hover:bg-black/30"
+                                            value={assignedUserId || ''}
+                                            onChange={(e) => setAssignedUserId(e.target.value)}
+                                        >
+                                            {users.map(u => (
+                                                <option key={u.id} value={u.id}>
+                                                    {u.name} ({u.role})
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                )}
 
                                 {/* Dynamic Fields based on Method */}
                                 <div className="rounded-2xl p-4 space-y-4 animate-fade-in">

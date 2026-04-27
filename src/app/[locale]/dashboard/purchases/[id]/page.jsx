@@ -6,11 +6,13 @@ import Icons from '@/components/Icons';
 import { getPurchaseById } from '@/app/core/services/purchase.service';
 import { getLocations } from '@/app/core/services/location.service';
 import { getConfig } from '@/app/utils/db';
+import { getUserById } from '@/app/utils/users';
 import { useTranslations, useLocale } from 'next-intl';
 import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
 
 export default function PurchaseDetailsPage({ params }) {
     const t = useTranslations('PurchaseDetails');
+    const ct = useTranslations('Common');
     const locale = useLocale();
     const isRTL = locale === 'ar';
     const paramsValues = use(params);
@@ -19,6 +21,7 @@ export default function PurchaseDetailsPage({ params }) {
     const [purchase, setPurchase] = useState(null);
     const [location, setLocation] = useState(null);
     const [businessInfo, setBusinessInfo] = useState(null);
+    const [creator, setCreator] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -30,13 +33,15 @@ export default function PurchaseDetailsPage({ params }) {
                 const purchaseData = await getPurchaseById(id);
                 if (purchaseData) {
                     setPurchase(purchaseData);
-                    const [locs, config] = await Promise.all([
+                    const [locs, config, creatorData] = await Promise.all([
                         getLocations(),
-                        getConfig()
+                        getConfig(),
+                        purchaseData.userId ? getUserById(purchaseData.userId) : null
                     ]);
                     const activeLoc = locs.find(l => l.id === (purchaseData.locationId || 'default'));
                     setLocation(activeLoc);
                     setBusinessInfo(config?.businessData);
+                    setCreator(creatorData);
                 }
             } catch (error) {
                 console.error("Load Purchase Details Error:", error);
@@ -121,7 +126,7 @@ export default function PurchaseDetailsPage({ params }) {
                     </div>
 
                     {/* Supplier & Details Section */}
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-10 mb-16 border-y border-gray-100 py-10 relative z-10">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-16 border-y border-gray-100 py-10 relative z-10">
                         <div>
                             <p className="text-gray-400 font-bold uppercase text-[10px] mb-2 tracking-widest">{t('details.supplier_label')}</p>
                             <p className="text-lg font-black text-gray-900">{purchase.supplierName}</p>
@@ -131,6 +136,11 @@ export default function PurchaseDetailsPage({ params }) {
                             <p className="text-gray-400 font-bold uppercase text-[10px] mb-2 tracking-widest">{t('details.invoice_date_label')}</p>
                             <p className="text-lg font-black text-gray-900">{new Date(purchase.invoiceDate).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US')}</p>
                             <p className="text-sm text-gray-500 mt-1">{t('details.receipt_date_label')}</p>
+                        </div>
+                        <div>
+                            <p className="text-gray-400 font-bold uppercase text-[10px] mb-2 tracking-widest">{t('details.creator_label')}</p>
+                            <p className="text-lg font-black text-gray-900">{creator?.name || ct?.('unknown') || '---'}</p>
+                            <p className="text-sm text-gray-500 mt-1">{creator?.role ? (isRTL ? `(${creator.role})` : `(${creator.role})`) : ''}</p>
                         </div>
                         <div className="col-span-2 md:col-span-1">
                             <p className="text-gray-400 font-bold uppercase text-[10px] mb-2 tracking-widest">{t('details.status_label')}</p>

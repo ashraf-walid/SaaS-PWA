@@ -20,7 +20,8 @@ export async function getTreasuryBalance(userId = null, startDate = null, endDat
 
         // Apply filters
         if (userId) {
-            transactions = transactions.filter(tx => tx.createdBy === userId);
+            // Filter by assignedTo (custody) or createdBy (if assignedTo is missing for old records)
+            transactions = transactions.filter(tx => (tx.assignedTo || tx.createdBy) === userId);
         }
         if (startDate) {
             transactions = transactions.filter(tx => tx.createdAt >= startDate);
@@ -65,6 +66,7 @@ export async function addTransaction(transaction) {
         const newTx = {
             ...transaction,
             amount: amount,
+            assignedTo: transaction.assignedTo || transaction.createdBy, // Ensure assignedTo exists
             createdAt: now
         };
 

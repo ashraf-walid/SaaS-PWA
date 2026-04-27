@@ -6,11 +6,12 @@ import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
-import { addSale } from "@/app/core/services/sale.service";
+import { addSale, getNextInvoiceNumber } from "@/app/core/services/sale.service";
 import { getCustomers } from "@/app/core/services/customer.service";
 import { getItems } from "@/app/core/services/item.service";
 import { getLocations, getDefaultLocationId } from "@/app/core/services/location.service";
 import { getStock } from "@/app/core/services/stock.service";
+import { getAllUsers } from "@/app/utils/users";
 import ItemSearchSelect from '@/app/components/ItemSearchSelect';
 import CustomerSearchSelect from '@/app/components/CustomerSearchSelect';
 import QuickAddItemModal from '@/app/components/QuickAddItemModal';
@@ -36,6 +37,8 @@ export default function AddSale() {
   const [errors, setErrors] = useState([]);
   const [isAddItemModalOpen, setIsAddItemModalOpen] = useState(false);
   const [activeRowIndex, setActiveRowIndex] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [assignedUserId, setAssignedUserId] = useState(null);
 
   const [formData, setFormData] = useState({
     customerId: 'CASH',
@@ -53,16 +56,20 @@ export default function AddSale() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [customersData, itemsData, locationsData, defaultLocId] = await Promise.all([
+        const [customersData, itemsData, locationsData, defaultLocId, nextInv, allUsers] = await Promise.all([
           getCustomers(),
           getItems(false), // Get purely descriptive items first
           getLocations(),
-          getDefaultLocationId()
+          getDefaultLocationId(),
+          getNextInvoiceNumber(),
+          getAllUsers()
         ]);
 
         const activeCustomers = customersData.filter(c => c.isActive);
         setCustomers(activeCustomers);
         setLocations(locationsData);
+        setUsers(allUsers.filter(u => u.isActive));
+        setAssignedUserId(currentUser?.userId);
 
         let locId = 'default';
         if (defaultLocId && locationsData.find(l => l.id === defaultLocId)) {
@@ -87,7 +94,8 @@ export default function AddSale() {
           ...prev,
           locationId: locId,
           customerId: initialCustomerId,
-          customerName: initialCustomerName
+          customerName: initialCustomerName,
+          invoiceNumber: nextInv
         }));
 
         // Now fetch stock for these items at the default/first location
@@ -110,7 +118,7 @@ export default function AddSale() {
       }
     };
     fetchData();
-  }, [preSelectedCustomerId, t]);
+  }, [preSelectedCustomerId, t, currentUser]);
 
   // Update item stock if location changes
   useEffect(() => {
@@ -251,7 +259,8 @@ export default function AddSale() {
         discount: parseFloat(formData.discount) || 0,
         tax: parseFloat(formData.tax) || 0,
         status: stats.status,
-        userId: currentUser?.userId // Track who made the sale
+        userId: currentUser?.userId, // Track who made the sale
+        assignedUserId: assignedUserId || currentUser?.userId // Who gets the money in their custody
       };
 
       const result = await addSale(saleData);
@@ -308,6 +317,23 @@ export default function AddSale() {
               ))}
             </select>
           </div>
+
+          {currentUser?.role === 'admin' && (
+            <div className={`px-4 ${isRTL ? 'border-l' : 'border-r'} border-border/50 dark:border-white/10 animate-fade-in`}>
+              <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('assigned_user_label')}</label>
+              <select
+                className="bg-transparent text-primary font-bold text-sm outline-none"
+                value={assignedUserId || ''}
+                onChange={(e) => setAssignedUserId(e.target.value)}
+              >
+                {users.map(u => (
+                  <option key={u.id} value={u.id} className="bg-background dark:bg-gray-900 text-foreground">
+                    {u.name} ({u.role})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className={`px-4 ${isRTL ? 'border-l' : 'border-r'} border-border/50 dark:border-white/10`}>
             <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('date_label')}</label>
             <input

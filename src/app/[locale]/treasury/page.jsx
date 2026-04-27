@@ -6,6 +6,7 @@ import { useState, useEffect, useMemo } from 'react';
 import DashboardLayout from '@/app/components/DashboardLayout';
 import Icons from '@/components/Icons';
 import { getTreasuryTransactions, addTransaction } from '@/app/core/services/treasury.service';
+import { getAllUsers } from "@/app/utils/users";
 import { Link, useRouter } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useUser } from '@/app/contexts/UserContext';
@@ -18,6 +19,7 @@ export default function TreasuryPage() {
     const { currentUser } = useUser();
 
     const [transactions, setTransactions] = useState([]);
+    const [userMap, setUserMap] = useState({});
     const [loading, setLoading] = useState(true);
     const [filterType, setFilterType] = useState('all');
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -36,12 +38,20 @@ export default function TreasuryPage() {
     const loadData = async () => {
         setLoading(true);
         try {
-            const data = await getTreasuryTransactions();
+            const [data, usersData] = await Promise.all([
+                getTreasuryTransactions(),
+                getAllUsers(),
+            ]);
+
+            // Create user map
+            const uMap = {};
+            usersData.forEach(u => uMap[u.id] = u.name);
+            setUserMap(uMap);
             
-            // Filter by user role: Admin sees all, others see their own
+            // Filter by user role: Admin sees all, others see their own custody
             const filteredData = currentUser?.role === 'admin'
                 ? data
-                : data.filter(tx => tx.createdBy === currentUser?.userId);
+                : data.filter(tx => (tx.assignedTo || tx.createdBy) === currentUser?.userId);
 
             setTransactions(filteredData);
 
@@ -271,20 +281,21 @@ export default function TreasuryPage() {
                                     <th className="px-6 py-4">{t('table.date')}</th>
                                     <th className="px-6 py-4">{t('table.category')}</th>
                                     <th className="px-6 py-4">{t('table.description')}</th>
+                                    <th className="px-6 py-4">{t('table.accountant')}</th>
                                     <th className={`px-6 py-4 ${isRTL ? 'text-left' : 'text-right'}`}>{t('table.amount')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border/30 dark:divide-white/5">
                                 {loading ? (
                                     <tr>
-                                        <td colSpan="5" className="px-6 py-20 text-center">
+                                        <td colSpan="6" className="px-6 py-20 text-center">
                                             <Icons.RefreshCw className="w-8 h-8 animate-spin text-primary/40 mx-auto mb-2" />
                                             <span className="text-gray-500 text-sm">{t('loading')}</span>
                                         </td>
                                     </tr>
                                 ) : dailyTransactions.length === 0 ? (
                                     <tr>
-                                        <td colSpan="5" className="px-6 py-20 text-center">
+                                        <td colSpan="6" className="px-6 py-20 text-center">
                                             <div className="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4 grayscale">💰</div>
                                             <p className="text-gray-500">{t('no_transactions')}</p>
                                         </td>
@@ -318,6 +329,11 @@ export default function TreasuryPage() {
                                                     {tx.saleId && <Link href={`/dashboard/sales/${tx.saleId}`} className="text-[10px] text-primary/60 hover:underline">{t('view_invoice')}</Link>}
                                                     {tx.purchaseId && <Link href={`/dashboard/purchases/${tx.purchaseId}`} className="text-[10px] text-blue-500/60 hover:underline">{t('view_purchase_invoice')}</Link>}
                                                 </div>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <span className="text-xs font-bold text-muted-foreground">
+                                                    {userMap[tx.createdBy] || "---"}
+                                                </span>
                                             </td>
                                             <td className={`px-6 py-4 ${isRTL ? 'text-left' : 'text-right'}`}>
                                                 <span className={`font-mono text-lg font-black ${tx.type === 'INCOME' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>

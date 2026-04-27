@@ -198,3 +198,17 @@ export async function getPurchaseById(id) {
     const db = await initDB();
     return db.get(STORE_PURCHASES, id);
 }
+/**
+ * Get next purchase invoice number
+ */
+export async function getNextPurchaseNumber() {
+    try {
+        const db = await initDB();
+        const purchases = await db.getAll(STORE_PURCHASES);
+        const count = purchases.length;
+        return `PUR-${(count + 1).toString().padStart(5, '0')}`;
+    } catch (error) {
+        console.error("Get Next Purchase Number Error:", error);
+        return `PUR-${Math.floor(1000 + Math.random() * 9000)}`;
+    }
+}

@@ -120,6 +120,7 @@ export async function addExpense(expenseData) {
             amount: expense.amount,
             description: `مصروفات: ${expense.categoryName} - ${expense.note || ''}`,
             createdBy: expense.createdBy, // Tracking the user
+            assignedTo: expense.assignedUserId || expense.createdBy, // Track custody
             createdAt: now
         });
 

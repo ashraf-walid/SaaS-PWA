@@ -56,6 +56,7 @@ export async function addCustomerPayment(paymentData) {
                 description: `تحصيل من العميل: ${payment.customerName}`,
                 referenceId: payment.id,
                 createdBy: payment.userId,
+                assignedTo: payment.assignedUserId || payment.userId, // Use assigned user if provided
                 createdAt: now
             });
         }

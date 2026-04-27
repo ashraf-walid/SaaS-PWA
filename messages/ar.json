@@ -333,6 +333,7 @@
     "invoice_number": "رقم الفاتورة",
     "date": "التاريخ",
     "customer": "العميل",
+    "creator": "المنشئ",
     "total": "الإجمالي",
     "collection": "التحصيل",
     "status": "الحالة",
@@ -398,6 +399,7 @@
     "invoice_number": "رقم الفاتورة",
     "date": "التاريخ",
     "supplier": "المورد",
+    "creator": "المنشئ",
     "total": "الإجمالي",
     "paid": "المدفوع",
     "status": "الحالة",
@@ -605,6 +607,7 @@
       "date": "التاريخ",
       "category": "التصنيف",
       "description": "البيان / الوصف",
+      "accountant": "المستخدم",
       "amount": "المبلغ"
     },
     "categories": {
@@ -780,6 +783,7 @@
     "title": "فاتورة مبيعات جديدة",
     "pos_active": "نقطة بيع نشطة (POS)",
     "location_label": "الموقع (المخزن)",
+    "assigned_user_label": "عهدة المحاسب (المستلم)",
     "date_label": "تاريخ العملية",
     "invoice_number": "رقم الفاتورة",
     "customer": {
@@ -1112,6 +1116,7 @@
       "supplier_id_label": "رقم المورد",
       "invoice_date_label": "تاريخ الفاتورة",
       "receipt_date_label": "تاريخ الاستلام",
+      "creator_label": "منشئ الفاتورة",
       "status_label": "الحالة"
     },
     "status": {
@@ -1153,6 +1158,7 @@
       "method_cash": "نقدي",
       "method_bank": "تحويل بنكي",
       "method_check": "شيك",
+      "assigned_user_label": "عهدة المحاسب (المستلم)",
       "bank_name_label": "اسم البنك",
       "bank_name_placeholder": "مثال: البنك الأهلي",
       "transfer_ref_label": "رقم الحوالة / المرجع",
@@ -1205,6 +1211,7 @@
       "registered_data": "بيانات مسجلة",
       "due_date_label": "تاريخ الاستحقاق",
       "transaction_date": "تاريخ العملية",
+      "creator_label": "منشئ الفاتورة",
       "status_label": "الحالة"
     },
     "status": {
@@ -1246,6 +1253,7 @@
       "method_cash": "نقدي",
       "method_bank": "تحويل بنكي",
       "method_check": "شيك",
+      "assigned_user_label": "عهدة المحاسب (المستلم)",
       "date_label": "تاريخ التحصيل",
       "bank_name_label": "اسم البنك",
       "bank_name_placeholder": "مثال: البنك الأهلي",

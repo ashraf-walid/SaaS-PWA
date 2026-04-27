@@ -9,6 +9,7 @@ import { getSaleReturns } from '@/app/core/services/saleReturn.service';
 import { getCustomerPaymentsByCustomerId } from '@/app/core/services/customerPayment.service';
 import { validateCustomerPayment } from '@/app/core/validators/customerPayment.validator';
 import { addCustomerPayment } from '@/app/core/services/customerPayment.service';
+import { getAllUsers } from "@/app/utils/users";
 import { useTranslations, useLocale } from 'next-intl';
 import { useUser } from '@/app/contexts/UserContext';
 
@@ -20,6 +21,8 @@ export default function GeneralCollectionPage() {
     const router = useRouter();
     const { currentUser } = useUser();
     const [customers, setCustomers] = useState([]);
+    const [users, setUsers] = useState([]);
+    const [assignedUserId, setAssignedUserId] = useState(null);
     const [selectedCustomerId, setSelectedCustomerId] = useState('');
     const [customer, setCustomer] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -41,10 +44,15 @@ export default function GeneralCollectionPage() {
     });
 
     useEffect(() => {
-        const loadCustomers = async () => {
+        const loadInitialData = async () => {
             try {
-                const data = await getCustomers();
-                setCustomers(data.filter(c => c.isActive)); // Just active customers
+                const [customersData, allUsers] = await Promise.all([
+                    getCustomers(),
+                    getAllUsers()
+                ]);
+                setCustomers(customersData.filter(c => c.isActive)); // Just active customers
+                setUsers(allUsers.filter(u => u.isActive));
+                setAssignedUserId(currentUser?.userId);
             } catch (err) {
                 console.error(err);
                 setErrors([t('errors.load_failed')]);
@@ -52,8 +60,8 @@ export default function GeneralCollectionPage() {
                 setLoading(false);
             }
         };
-        loadCustomers();
-    }, [t]);
+        loadInitialData();
+    }, [t, currentUser]);
 
     useEffect(() => {
         if (selectedCustomerId) {
@@ -125,7 +133,8 @@ export default function GeneralCollectionPage() {
                 customerId: customer.id,
                 customerName: customer.name,
                 ...form,
-                userId: currentUser?.userId
+                userId: currentUser?.userId,
+                assignedUserId: assignedUserId || currentUser?.userId
             };
 
             const result = await addCustomerPayment(paymentData);
@@ -242,20 +251,45 @@ export default function GeneralCollectionPage() {
 
                             <form onSubmit={handleSubmit} className="space-y-6">
                                 {/* Amount Input */}
-                                <div>
-                                    <label className="block text-sm font-bold text-muted-foreground mb-2">{t('form.amount_label')}</label>
-                                    <div className="relative group">
-                                        <input
-                                            type="number"
-                                            step="0.5"
-                                            className="w-full bg-background dark:bg-black/20 border-2 border-border focus:border-green-500 rounded-2xl py-4 px-6 text-3xl font-black text-green-600 dark:text-green-400 font-mono outline-none transition-all group-hover:bg-gray-50 dark:group-hover:bg-black/30 placeholder:text-muted-foreground/50"
-                                            placeholder={t('form.amount_placeholder')}
-                                            value={form.amount}
-                                            onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                                            disabled={submitting}
-                                        />
-                                        <div className="absolute left-6 top-1/2 -translate-y-1/2 text-muted-foreground font-bold">EGP</div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label className="block text-sm font-bold text-muted-foreground mb-2">{t('form.amount_label')}</label>
+                                        <div className="relative group">
+                                            <input
+                                                type="number"
+                                                step="0.5"
+                                                className="w-full bg-background dark:bg-black/20 border-2 border-border focus:border-green-500 rounded-2xl py-4 px-6 text-3xl font-black text-green-600 dark:text-green-400 font-mono outline-none transition-all group-hover:bg-gray-50 dark:group-hover:bg-black/30 placeholder:text-muted-foreground/50"
+                                                placeholder={t('form.amount_placeholder')}
+                                                value={form.amount}
+                                                onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                                                disabled={submitting}
+                                            />
+                                            <div className="absolute left-6 top-1/2 -translate-y-1/2 text-muted-foreground font-bold">EGP</div>
+                                        </div>
                                     </div>
+
+                                    {/* Custody (Admin Only) */}
+                                    {currentUser?.role === 'admin' && (
+                                        <div className="animate-fade-in">
+                                            <label className="block text-sm font-bold text-muted-foreground mb-2">
+                                                {t('form.assigned_user_label')}
+                                            </label>
+                                            <div className="relative group">
+                                                <select
+                                                    className="w-full bg-background dark:bg-black/30 border border-border rounded-2xl px-5 py-4 text-lg font-bold text-foreground outline-none focus:border-blue-500 transition-all appearance-none cursor-pointer"
+                                                    value={assignedUserId || ''}
+                                                    onChange={(e) => setAssignedUserId(e.target.value)}
+                                                >
+                                                    {users.map(u => (
+                                                        <option key={u.id} value={u.id} className="bg-background dark:bg-gray-900 text-foreground">
+                                                            {u.name} ({u.role})
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                                <Icons.ChevronDown className={`absolute ${isRTL ? 'left-5' : 'right-5'} top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5`} />
+                                            </div>
+                                        </div>
+                                    )}
                                 </div>
 
                                 {/* Payment Method */}

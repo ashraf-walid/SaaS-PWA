@@ -95,7 +95,14 @@ export default function SuppliersPage() {
           const ror = refundedOnReturns[s.id] || 0;
           const dp = directPayments[s.id] || 0;
           const paid = pop - ror + dp;
-          const remaining = total - paid;
+          let remaining = total - paid;
+          
+          if (s.balanceType === 'CREDIT') {
+              remaining += (parseFloat(s.openingBalance) || 0);
+          } else if (s.balanceType === 'DEBIT') {
+              remaining -= (parseFloat(s.openingBalance) || 0);
+          }
+          
           map[s.id] = Math.abs(remaining) < 0.01 ? 0 : remaining;
         }
         setBalancesBySupplier(map);

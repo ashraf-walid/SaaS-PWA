@@ -9,6 +9,7 @@ import { getExpenses, addExpense, getExpenseCategories, addExpenseCategory, dele
 import { Link } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import { useUser } from '@/app/contexts/UserContext';
+import { getAllUsers } from '@/app/utils/users';
 
 export default function ExpensesPage() {
     const t = useTranslations('Expenses');
@@ -24,6 +25,8 @@ export default function ExpensesPage() {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isCatModalOpen, setIsCatModalOpen] = useState(false);
     const [editingExpense, setEditingExpense] = useState(null);
+    const [users, setUsers] = useState([]);
+    const [assignedUserId, setAssignedUserId] = useState(null);
 
     // Helper to check if expense was created today
     const canModify = (createdAt) => {
@@ -56,9 +59,10 @@ export default function ExpensesPage() {
     const loadData = async () => {
         setLoading(true);
         try {
-            const [expData, catData] = await Promise.all([
+            const [expData, catData, allUsers] = await Promise.all([
                 getExpenses(),
-                getExpenseCategories()
+                getExpenseCategories(),
+                getAllUsers()
             ]);
             // Role-based filtering: Admin sees everything, others see only theirs
             const filteredData = currentUser?.role === 'admin'
@@ -75,6 +79,8 @@ export default function ExpensesPage() {
             } else {
                 setMinDate(new Date().toISOString().split('T')[0]);
             }
+            setUsers(allUsers.filter(u => u.isActive));
+            setAssignedUserId(currentUser?.userId);
         } catch (err) {
             console.error("Expenses Load Error:", err);
         } finally {
@@ -148,7 +154,8 @@ export default function ExpensesPage() {
             ...formData,
             categoryName: selectedCat ? selectedCat.name : t('uncategorized'),
             createdBy: currentUser?.userId,
-            userName: currentUser?.name
+            userName: currentUser?.name,
+            assignedUserId: assignedUserId || currentUser?.userId
         });
 
         if (result.success) {
@@ -525,6 +532,27 @@ export default function ExpensesPage() {
                                     />
                                 </div>
                             </div>
+                            
+                            {/* Assigned User (Admin Only) */}
+                            {currentUser?.role === 'admin' && (
+                                <div className="space-y-3">
+                                    <label className="text-xs font-black text-muted-foreground uppercase tracking-widest block ml-1">{t('assigned_user_label') || "المسؤول عن العهدة"}</label>
+                                    <div className="relative">
+                                        <select
+                                            value={assignedUserId || ''}
+                                            onChange={(e) => setAssignedUserId(e.target.value)}
+                                            className="w-full appearance-none bg-secondary/30 dark:bg-white/5 border border-border dark:border-white/10 rounded-2xl px-6 py-4 text-sm font-bold text-foreground focus:border-red-500 outline-none transition-all h-14"
+                                        >
+                                            {users.map(u => (
+                                                <option key={u.id} value={u.id} className="bg-background dark:bg-gray-950 text-foreground">{u.name} ({u.role})</option>
+                                            ))}
+                                        </select>
+                                        <div className={`absolute inset-y-0 ${locale === 'ar' ? 'right-4' : 'left-4'} flex items-center pointer-events-none text-muted-foreground`}>
+                                            <Icons.ChevronDown className="w-5 h-5" />
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
 
                             <div className="space-y-3">
                                 <label className="text-xs font-black text-muted-foreground uppercase tracking-widest block ml-1">{t('note')}</label>

@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import Icons from "@/components/Icons";
 import { getPurchases } from "@/app/core/services/purchase.service";
 import { getPurchaseReturns } from "@/app/core/services/purchaseReturn.service";
+import { getAllUsers } from "@/app/utils/users";
 import { useTranslations, useLocale } from "next-intl";
 import ProtectedAction from "@/components/ProtectedAction";
 import ProtectedRoute from "@/components/ProtectedRoute";
@@ -16,16 +17,25 @@ export default function PurchasesPage() {
   const ct = useTranslations("Common");
   const locale = useLocale();
   const [records, setRecords] = useState([]);
+  const [userMap, setUserMap] = useState({});
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [purchasesData, returnsData] = await Promise.all([
+        const [purchasesData, returnsData, usersData] = await Promise.all([
           getPurchases(),
           getPurchaseReturns(),
+          getAllUsers(),
         ]);
+
+        // Create user map for easy lookup
+        const uMap = {};
+        usersData.forEach((u) => {
+          uMap[u.id] = u.name;
+        });
+        setUserMap(uMap);
 
         // Mark returns with a type flag
         const markedPurchases = purchasesData.map((p) => ({
@@ -293,6 +303,7 @@ export default function PurchasesPage() {
                     </th>
                     <th className="px-8 py-6 text-start">{t("date")}</th>
                     <th className="px-8 py-6 text-start">{t("supplier")}</th>
+                    <th className="px-8 py-6 text-start">{t("creator")}</th>
                     <th className="px-8 py-6 text-start">{t("notes")}</th>
                     <th className="px-8 py-6 text-center">{t("total")}</th>
                     <th className="px-8 py-6 text-center">{t("paid")}</th>
@@ -345,6 +356,9 @@ export default function PurchasesPage() {
                             {record.supplierName || t("unknown_supplier")}
                           </span>
                         </div>
+                      </td>
+                      <td className="px-8 py-6 text-muted-foreground font-bold text-sm">
+                        {userMap[record.userId] || "---"}
                       </td>
                       <td className="px-8 py-6">
                         {record.notes ? (

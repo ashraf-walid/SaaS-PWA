@@ -6,12 +6,14 @@ import Icons from '@/components/Icons';
 import { getSaleById } from '@/app/core/services/sale.service';
 import { getLocations } from '@/app/core/services/location.service';
 import { getConfig } from '@/app/utils/db';
+import { getUserById } from '@/app/utils/users';
 import { useTranslations, useLocale } from 'next-intl';
 
 import { useParams } from 'next/navigation';
 
 export default function SaleDetailsPage({ params }) {
     const t = useTranslations('SaleDetails');
+    const ct = useTranslations('Common');
     const locale = useLocale();
     const isRTL = locale === 'ar';
 
@@ -37,6 +39,7 @@ export default function SaleDetailsPage({ params }) {
     const [sale, setSale] = useState(null);
     const [location, setLocation] = useState(null);
     const [businessInfo, setBusinessInfo] = useState(null);
+    const [creator, setCreator] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
@@ -48,13 +51,15 @@ export default function SaleDetailsPage({ params }) {
                 const saleData = await getSaleById(id);
                 if (saleData) {
                     setSale(saleData);
-                    const [locs, config] = await Promise.all([
+                    const [locs, config, creatorData] = await Promise.all([
                         getLocations(),
-                        getConfig()
+                        getConfig(),
+                        saleData.userId ? getUserById(saleData.userId) : null
                     ]);
                     const activeLoc = locs.find(l => l.id === (saleData.locationId || 'default'));
                     setLocation(activeLoc);
                     setBusinessInfo(config?.businessData);
+                    setCreator(creatorData);
                 }
             } catch (error) {
                 console.error("Load Sale Details Error:", error);
@@ -146,7 +151,7 @@ export default function SaleDetailsPage({ params }) {
                     </div>
 
                     {/* Customer & Details Section */}
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-10 mb-16 border-y border-gray-100 py-10 relative z-10">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-16 border-y border-gray-100 py-10 relative z-10">
                         <div>
                             <p className="text-gray-400 font-bold uppercase text-[10px] mb-2 tracking-widest">{t('details.customer_label')}</p>
                             <p className="text-lg font-black text-gray-900">{sale.customerName}</p>
@@ -156,6 +161,11 @@ export default function SaleDetailsPage({ params }) {
                             <p className="text-gray-400 font-bold uppercase text-[10px] mb-2 tracking-widest">{t('details.due_date_label')}</p>
                             <p className="text-lg font-black text-gray-900">{new Date(sale.createdAt).toLocaleDateString(locale === 'ar' ? 'ar-EG' : 'en-US')}</p>
                             <p className="text-sm text-gray-500 mt-1">{t('details.transaction_date')}</p>
+                        </div>
+                        <div>
+                            <p className="text-gray-400 font-bold uppercase text-[10px] mb-2 tracking-widest">{t('details.creator_label')}</p>
+                            <p className="text-lg font-black text-gray-900">{creator?.name || ct?.('unknown') || '---'}</p>
+                            <p className="text-sm text-gray-500 mt-1">{creator?.role ? (isRTL ? `(${creator.role})` : `(${creator.role})`) : ''}</p>
                         </div>
                         <div className="col-span-2 md:col-span-1">
                             <p className="text-gray-400 font-bold uppercase text-[10px] mb-2 tracking-widest">{t('details.status_label')}</p>

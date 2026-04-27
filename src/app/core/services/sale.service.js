@@ -158,6 +158,7 @@ export async function addSale(rawSale) {
                 amount: cashAmount,
                 description: `بيع فاتورة رقم ${sale.invoiceNumber}`,
                 createdBy: sale.userId,
+                assignedTo: sale.assignedUserId || sale.userId, // Use assigned user if provided
                 createdAt: now
             });
         }
@@ -201,4 +202,19 @@ export async function getSales() {
 export async function getSaleById(id) {
     const db = await initDB();
     return db.get(STORE_SALES, id);
+}
+/**
+ * Get next invoice number
+ */
+export async function getNextInvoiceNumber() {
+    try {
+        const db = await initDB();
+        const sales = await db.getAll(STORE_SALES);
+        const count = sales.length;
+        // Return next number formatted as SQ-XXXXXX
+        return `SQ-${(count + 1).toString().padStart(6, '0')}`;
+    } catch (error) {
+        console.error("Get Next Invoice Number Error:", error);
+        return `SQ-${Math.floor(100000 + Math.random() * 900000)}`;
+    }
 }

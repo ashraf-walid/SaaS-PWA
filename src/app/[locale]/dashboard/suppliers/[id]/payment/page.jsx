@@ -8,6 +8,7 @@ import { addSupplierPayment } from '@/app/core/services/supplierPayment.service'
 import { useTranslations, useLocale } from 'next-intl';
 import { getRealIdFromUrl, ID_PATTERNS } from '@/app/utils/offlineId';
 import { useUser } from '@/app/contexts/UserContext';
+import { getAllUsers } from '@/app/utils/users';
 
 export default function SupplierPaymentPage({ params }) {
     const t = useTranslations('SupplierPayment');
@@ -23,6 +24,8 @@ export default function SupplierPaymentPage({ params }) {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errors, setErrors] = useState([]);
     const [successMessage, setSuccessMessage] = useState('');
+    const [users, setUsers] = useState([]);
+    const [assignedUserId, setAssignedUserId] = useState(null);
 
     const [formData, setFormData] = useState({
         amount: '',
@@ -43,7 +46,10 @@ export default function SupplierPaymentPage({ params }) {
                 return;
             }
             try {
-                const data = await getSupplierById(supplierId);
+                const [data, allUsers] = await Promise.all([
+                    getSupplierById(supplierId),
+                    getAllUsers()
+                ]);
                 if (!data) {
                     router.push('/dashboard/suppliers');
                     return;
@@ -57,6 +63,9 @@ export default function SupplierPaymentPage({ params }) {
                 if (data.balanceType === 'DEBIT' && data.currentBalance > 0) {
                     setFormData(prev => ({ ...prev, amount: data.currentBalance }));
                 }
+                
+                setUsers(allUsers.filter(u => u.isActive));
+                setAssignedUserId(currentUser?.userId);
             } catch (error) {
                 console.error("Error loading supplier:", error);
             } finally {
@@ -81,7 +90,8 @@ export default function SupplierPaymentPage({ params }) {
                 paymentMethod: formData.paymentMethod,
                 paymentDate: new Date(formData.paymentDate).getTime(),
                 notes: formData.notes,
-                userId: currentUser?.userId
+                userId: currentUser?.userId,
+                assignedUserId: assignedUserId || currentUser?.userId
             };
 
             // Add method specific fields
@@ -203,6 +213,25 @@ export default function SupplierPaymentPage({ params }) {
                                 readOnly
                             />
                         </div>
+                        
+                        {/* Assigned User (Admin Only) */}
+                        {currentUser?.role === 'admin' && (
+                            <div className="space-y-2">
+                                <label className="text-sm font-bold text-muted-foreground block">{t('form.assigned_user_label') || "المسؤول عن العهدة"}</label>
+                                <div className="relative">
+                                    <select
+                                        value={assignedUserId || ''}
+                                        onChange={(e) => setAssignedUserId(e.target.value)}
+                                        className="w-full bg-background dark:bg-black/20 border-2 border-border rounded-xl px-4 py-3 text-sm font-bold text-foreground focus:border-primary/50 outline-none transition-all appearance-none"
+                                    >
+                                        {users.map(u => (
+                                            <option key={u.id} value={u.id} className="bg-background dark:bg-gray-950 text-foreground">{u.name} ({u.role})</option>
+                                        ))}
+                                    </select>
+                                    <Icons.ChevronDown className={`absolute ${isRTL ? 'left-4' : 'right-4'} top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4 pointer-events-none`} />
+                                </div>
+                            </div>
+                        )}
                     </div>
 
                     {/* Payment Method */}

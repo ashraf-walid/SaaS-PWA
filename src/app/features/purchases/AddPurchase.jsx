@@ -6,7 +6,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import Icons from '@/components/Icons';
-import { addPurchase } from "@/app/core/services/purchase.service";
+import { addPurchase, getNextPurchaseNumber } from "@/app/core/services/purchase.service";
 import { getSuppliers } from "@/app/core/services/supplier.service";
 import { getItems } from "@/app/core/services/item.service";
 import { getLocations, getDefaultLocationId } from "@/app/core/services/location.service";
@@ -50,11 +50,12 @@ export default function AddPurchase() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [suppliersData, itemsData, locationsData, defaultLocId] = await Promise.all([
+        const [suppliersData, itemsData, locationsData, defaultLocId, nextPurId] = await Promise.all([
           getSuppliers(),
           getItems(false), // Get descriptive items
           getLocations(),
-          getDefaultLocationId()
+          getDefaultLocationId(),
+          getNextPurchaseNumber()
         ]);
 
         const activeSuppliers = suppliersData.filter(s => s.isActive);
@@ -85,7 +86,8 @@ export default function AddPurchase() {
           ...prev,
           locationId: initialLocId,
           supplierId: initialSupplierId,
-          supplierName: initialSupplierName
+          supplierName: initialSupplierName,
+          invoiceNumber: nextPurId
         }));
 
       } catch (error) {

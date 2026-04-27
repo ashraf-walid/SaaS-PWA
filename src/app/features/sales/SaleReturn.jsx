@@ -12,6 +12,7 @@ import { getCustomers } from "@/app/core/services/customer.service";
 import { getItems } from "@/app/core/services/item.service";
 import { getLocations } from "@/app/core/services/location.service";
 import { getStock } from "@/app/core/services/stock.service";
+import { getAllUsers } from "@/app/utils/users";
 import { useTranslations, useLocale } from 'next-intl';
 import { useUser } from '@/app/contexts/UserContext';
 
@@ -27,6 +28,8 @@ export default function SaleReturn() {
   const [customers, setCustomers] = useState([]);
   const [availableItems, setAvailableItems] = useState([]);
   const [locations, setLocations] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [assignedUserId, setAssignedUserId] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState([]);
@@ -50,14 +53,17 @@ export default function SaleReturn() {
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
-        const [customersData, locationsData] = await Promise.all([
+        const [customersData, locationsData, allUsers] = await Promise.all([
           getCustomers(),
-          getLocations()
+          getLocations(),
+          getAllUsers()
         ]);
 
         const activeCustomers = customersData.filter(c => c.isActive);
         setCustomers(activeCustomers);
         setLocations(locationsData);
+        setUsers(allUsers.filter(u => u.isActive));
+        setAssignedUserId(currentUser?.userId);
 
         if (!formData.locationId && locationsData.length > 0) {
           setFormData(prev => ({
@@ -283,7 +289,8 @@ export default function SaleReturn() {
         refundedAmount: parseFloat(formData.refundedAmount) || 0,
         discount: parseFloat(formData.discount) || 0,
         tax: parseFloat(formData.tax) || 0,
-        userId: currentUser?.userId // Track who made the return
+        userId: currentUser?.userId, // Track who made the return
+        assignedUserId: assignedUserId || currentUser?.userId
       };
 
       const result = await addSaleReturn(returnData);
@@ -360,6 +367,23 @@ export default function SaleReturn() {
               readOnly
             />
           </div>
+          {/* Custody (Admin Only) */}
+          {currentUser?.role === 'admin' && (
+            <div className={`px-4 ${locale === 'ar' ? 'border-r' : 'border-l'} border-border/50 dark:border-white/10 animate-fade-in`}>
+              <label className="block text-[10px] font-bold text-muted-foreground uppercase mb-1">{t('assigned_user_label')}</label>
+              <select
+                className="bg-transparent text-primary font-bold text-sm outline-none cursor-pointer"
+                value={assignedUserId || ''}
+                onChange={(e) => setAssignedUserId(e.target.value)}
+              >
+                {users.map(u => (
+                  <option key={u.id} value={u.id} className="bg-background dark:bg-gray-900 text-foreground">
+                    {u.name} ({u.role})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
       </div>
 
