@@ -9,12 +9,13 @@ import { useTranslations } from 'next-intl';
 import { getItems } from '@/app/core/services/item.service';
 import { getSales } from '@/app/core/services/sale.service';
 import { getTreasuryBalance } from '@/app/core/services/treasury.service';
+import { NAVIGATION_CONFIG } from '@/app/core/constants/navigation';
 
 export default function Dashboard() {
     const t = useTranslations('Common');
     const dt = useTranslations('Dashboard');
     const { verified, loading, config } = useAuth();
-    const { currentUser } = useUser();
+    const { currentUser, can } = useUser();
     const [stats, setStats] = useState({
         itemsCount: 0,
         todaySalesCount: 0,
@@ -79,70 +80,36 @@ export default function Dashboard() {
             <section>
                 <h2 className="text-xl font-bold mb-4 text-foreground">{t('quick_actions')}</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <QuickActionCard
-                        icon="📈"
-                        title={dt('sales_invoice')}
-                        href="/dashboard/sales/new"
-                        disabled={licenseStatus !== 'ACTIVE'}
-                    />
-                    <QuickActionCard
-                        icon="↩️"
-                        title={dt('sales_return')}
-                        href="/dashboard/sales/return"
-                        disabled={licenseStatus !== 'ACTIVE'}
-                        variant="red"
-                    />
-                    <QuickActionCard
-                        icon="🛒"
-                        title={dt('purchase_invoice')}
-                        href="/dashboard/purchases/new"
-                        disabled={licenseStatus !== 'ACTIVE'}
-                    />
-                    <QuickActionCard
-                        icon="🔙"
-                        title={dt('purchase_return')}
-                        href="/dashboard/purchases/return"
-                        disabled={licenseStatus !== 'ACTIVE'}
-                        variant="amber"
-                    />
-                    <QuickActionCard
-                        icon="💵"
-                        title={dt('register_collection')}
-                        href="/dashboard/sales/collection"
-                        disabled={licenseStatus !== 'ACTIVE'}
-                        variant="green"
-                    />
-                    <QuickActionCard
-                        icon="💸"
-                        title={dt('register_payment')}
-                        href="/dashboard/purchases/payment"
-                        disabled={licenseStatus !== 'ACTIVE'}
-                        variant="red"
-                    />
-                    <QuickActionCard
-                        icon="👤"
-                        title={dt('new_customer')}
-                        href="/customers/add"
-                        disabled={licenseStatus !== 'ACTIVE'}
-                    />
-                    <QuickActionCard
-                        icon="🏗️"
-                        title={dt('new_supplier')}
-                        href="/suppliers/add"
-                        disabled={licenseStatus !== 'ACTIVE'}
-                    />
-                    <QuickActionCard
-                        icon="📦"
-                        title={dt('add_item')}
-                        href="/items/add"
-                        disabled={licenseStatus !== 'ACTIVE'}
-                    />
-                    <QuickActionCard
-                        icon="🚛"
-                        title={dt('stock_transfer')}
-                        href="/inventory/transfer"
-                        disabled={licenseStatus !== 'ACTIVE'}
-                    />
+                    {NAVIGATION_CONFIG.filter(item => can(item.resource, 'view')).flatMap(item => {
+                        const dashItems = [];
+                        if (item.dashboard) {
+                            dashItems.push({ 
+                                ...item, 
+                                title: item.dashLabel ? dt(item.dashLabel) : t(item.label), 
+                                icon: item.dashIcon 
+                            });
+                        }
+                        (item.quickActions || []).forEach(qa => {
+                            if (qa.dashboard) {
+                                dashItems.push({ 
+                                    ...qa, 
+                                    title: qa.dashLabel ? dt(qa.dashLabel) : t(qa.label), 
+                                    icon: qa.dashIcon, 
+                                    variant: qa.dashVariant 
+                                });
+                            }
+                        });
+                        return dashItems;
+                    }).map((action) => (
+                        <QuickActionCard
+                            key={action.id}
+                            icon={action.icon}
+                            title={action.title}
+                            href={action.href}
+                            disabled={licenseStatus !== 'ACTIVE'}
+                            variant={action.variant}
+                        />
+                    ))}
                 </div>
             </section>
 

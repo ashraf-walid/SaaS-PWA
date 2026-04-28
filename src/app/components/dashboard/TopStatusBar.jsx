@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import {
   ShoppingCart,
@@ -29,6 +29,26 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import LanguageToggle from "@/components/LanguageToggle";
 import { useTranslations, useLocale } from "next-intl";
 import { useUser } from "@/app/contexts/UserContext";
+import { NAVIGATION_CONFIG } from "@/app/core/constants/navigation";
+import Icons from "@/components/Icons";
+
+const colorClasses = {
+  green: "bg-green-500/10 text-green-600 group-hover:bg-green-500 group-hover:text-white",
+  blue: "bg-blue-500/10 text-blue-600 group-hover:bg-blue-500 group-hover:text-white",
+  purple: "bg-purple-500/10 text-purple-600 group-hover:bg-purple-500 group-hover:text-white",
+  red: "bg-red-500/10 text-red-600 group-hover:bg-red-500 group-hover:text-white",
+  orange: "bg-orange-500/10 text-orange-600 group-hover:bg-orange-500 group-hover:text-white",
+  cyan: "bg-cyan-500/10 text-cyan-600 group-hover:bg-cyan-500 group-hover:text-white",
+  indigo: "bg-indigo-500/10 text-indigo-600 group-hover:bg-indigo-500 group-hover:text-white",
+  rose: "bg-rose-500/10 text-rose-600 group-hover:bg-rose-500 group-hover:text-white",
+  teal: "bg-teal-500/10 text-teal-600 group-hover:bg-teal-500 group-hover:text-white",
+  violet: "bg-violet-500/10 text-violet-600 group-hover:bg-violet-500 group-hover:text-white",
+  amber: "bg-amber-500/10 text-amber-600 group-hover:bg-amber-500 group-hover:text-white",
+  pink: "bg-pink-500/10 text-pink-600 group-hover:bg-pink-500 group-hover:text-white",
+  sky: "bg-sky-500/10 text-sky-600 group-hover:bg-sky-500 group-hover:text-white",
+  emerald: "bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white",
+  fuchsia: "bg-fuchsia-500/10 text-fuchsia-600 group-hover:bg-fuchsia-500 group-hover:text-white",
+};
 
 export default function TopStatusBar({
   licenseStatus,
@@ -39,21 +59,13 @@ export default function TopStatusBar({
   isSideMenuOpen = false,
   onMenuToggle = () => {},
 }) {
-  const { logout, currentUser } = useUser();
+  const { logout, currentUser, can } = useUser();
   const t = useTranslations("Common");
   const st = useTranslations("Subscription");
   const locale = useLocale();
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
-  const [isSalesMenuOpen, setIsSalesMenuOpen] = useState(false);
-  const salesMenuRef = useRef(null);
-  const [isPurchasesMenuOpen, setIsPurchasesMenuOpen] = useState(false);
-  const purchasesMenuRef = useRef(null);
-  const [isItemsMenuOpen, setIsItemsMenuOpen] = useState(false);
-  const itemsMenuRef = useRef(null);
-  const [isCustomersMenuOpen, setIsCustomersMenuOpen] = useState(false);
-  const customersMenuRef = useRef(null);
-  const [isSuppliersMenuOpen, setIsSuppliersMenuOpen] = useState(false);
-  const suppliersMenuRef = useRef(null);
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const menusRef = useRef({});
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
@@ -61,48 +73,15 @@ export default function TopStatusBar({
   // Close menu when clicking outside
   useEffect(() => {
     function handleClickOutside(event) {
-      if (
-        salesMenuRef.current &&
-        !salesMenuRef.current.contains(event.target)
-      ) {
-        setIsSalesMenuOpen(false);
-      }
-      if (
-        purchasesMenuRef.current &&
-        !purchasesMenuRef.current.contains(event.target)
-      ) {
-        setIsPurchasesMenuOpen(false);
-      }
-      if (
-        itemsMenuRef.current &&
-        !itemsMenuRef.current.contains(event.target)
-      ) {
-        setIsItemsMenuOpen(false);
-      }
-      if (
-        customersMenuRef.current &&
-        !customersMenuRef.current.contains(event.target)
-      ) {
-        setIsCustomersMenuOpen(false);
-      }
-      if (
-        suppliersMenuRef.current &&
-        !suppliersMenuRef.current.contains(event.target)
-      ) {
-        setIsSuppliersMenuOpen(false);
+      if (openMenuId && menusRef.current[openMenuId] && !menusRef.current[openMenuId].contains(event.target)) {
+        setOpenMenuId(null);
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [
-    salesMenuRef,
-    purchasesMenuRef,
-    itemsMenuRef,
-    customersMenuRef,
-    suppliersMenuRef,
-  ]);
+  }, [openMenuId]);
 
   const getLicenseDisplay = () => {
     switch (licenseStatus) {
@@ -172,477 +151,66 @@ export default function TopStatusBar({
 
   const isOpLocked = licenseStatus !== "ACTIVE";
 
-  const SalesMenu = () => (
-    <div className="relative" ref={salesMenuRef}>
-      <button
-        onClick={() => setIsSalesMenuOpen(!isSalesMenuOpen)}
-        className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200 border border-transparent ${isSalesMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
-      >
-        <ShoppingCart className="w-5 h-5" />
-        <span className="text-sm font-bold hidden sm:inline-block">
-          {t("sales")}
-        </span>
-        <ChevronDown
-          className={`w-4 h-4 transition-transform duration-200 ${isSalesMenuOpen ? "rotate-180" : ""}`}
-        />
-      </button>
+  const QuickActionMenu = ({ item }) => {
+    const isOpen = openMenuId === item.id;
+    const Icon = Icons[item.icon];
 
-      {isSalesMenuOpen && (
-        <div
-          className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === "ar" ? "left-0" : "right-0"}`}
+    return (
+      <div className="relative" ref={(el) => (menusRef.current[item.id] = el)}>
+        <button
+          onClick={() => setOpenMenuId(isOpen ? null : item.id)}
+          className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200 border border-transparent ${isOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
         >
-          <div className="p-1">
-            {/* New Invoice */}
-            <Link
-              href={isOpLocked ? "#" : "/dashboard/sales/new"}
-              onClick={(e) => {
-                if (isOpLocked) e.preventDefault();
-                setIsSalesMenuOpen(false);
-              }}
-              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? "opacity-50 cursor-not-allowed" : "text-foreground hover:bg-black/5 dark:hover:bg-white/5"}`}
-            >
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? "bg-gray-500/10 text-gray-500" : "bg-green-500/10 text-green-600 group-hover:bg-green-500 group-hover:text-white"}`}
-              >
-                {isOpLocked ? (
-                  <Lock className="w-4 h-4" />
-                ) : (
-                  <Plus className="w-4 h-4" />
-                )}
-              </div>
-              <div>
-                <div className="font-bold">{t("sales_quick.new_invoice")}</div>
-                <div className="text-[10px] text-muted-foreground">
-                  {isOpLocked ? t("locked") : "Create new sale"}
-                </div>
-              </div>
-            </Link>
-            {/* History */}
-            <Link
-              href="/dashboard/sales"
-              onClick={() => setIsSalesMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group"
-            >
-              <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 flex items-center justify-center group-hover:bg-blue-500 group-hover:text-white transition-colors">
-                <List className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="font-bold">{t("sales_quick.history")}</div>
-                <div className="text-[10px] text-muted-foreground">
-                  View all invoices
-                </div>
-              </div>
-            </Link>
-            {/* Collection */}
-            <Link
-              href={isOpLocked ? "#" : "/dashboard/sales/collection"}
-              onClick={(e) => {
-                if (isOpLocked) e.preventDefault();
-                setIsSalesMenuOpen(false);
-              }}
-              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? "opacity-50 cursor-not-allowed" : "text-foreground hover:bg-black/5 dark:hover:bg-white/5"}`}
-            >
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? "bg-gray-500/10 text-gray-500" : "bg-purple-500/10 text-purple-600 group-hover:bg-purple-500 group-hover:text-white"}`}
-              >
-                {isOpLocked ? (
-                  <Lock className="w-4 h-4" />
-                ) : (
-                  <Banknote className="w-4 h-4" />
-                )}
-              </div>
-              <div>
-                <div className="font-bold">{t("sales_quick.collection")}</div>
-                <div className="text-[10px] text-muted-foreground">
-                  Collect payment
-                </div>
-              </div>
-            </Link>
-            <div className="h-px bg-border/50 dark:bg-white/10 my-1"></div>
-            {/* Return */}
-            <Link
-              href={isOpLocked ? "#" : "/dashboard/sales/return"}
-              onClick={(e) => {
-                if (isOpLocked) e.preventDefault();
-                setIsSalesMenuOpen(false);
-              }}
-              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? "opacity-50 cursor-not-allowed" : "text-red-600 hover:bg-red-500/10"}`}
-            >
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? "bg-gray-500/10 text-gray-500" : "bg-red-500/10 text-red-600 group-hover:bg-red-500 group-hover:text-white"}`}
-              >
-                {isOpLocked ? (
-                  <Lock className="w-4 h-4" />
-                ) : (
-                  <RotateCcw className="w-4 h-4" />
-                )}
-              </div>
-              <div>
-                <div className="font-bold">{t("sales_quick.return")}</div>
-                <div className="text-[10px] text-red-500/70">Return items</div>
-              </div>
-            </Link>
+          {Icon && <Icon className="w-5 h-5" />}
+          <span className="text-sm font-bold hidden sm:inline-block">
+            {t(item.label)}
+          </span>
+          <ChevronDown
+            className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+
+        {isOpen && (
+          <div
+            className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === "ar" ? "left-0" : "right-0"}`}
+          >
+            <div className="p-1">
+              {item.quickActions.filter(action => !action.resource || can(action.resource, 'view')).map((action, idx) => {
+                  const ActionIcon = Icons[action.icon];
+                  const isLocked = isOpLocked && !action.skipLock;
+                  
+                  return (
+                    <React.Fragment key={action.id}>
+                      {idx > 0 && action.id.includes('return') && <div className="h-px bg-border/50 dark:bg-white/10 my-1"></div>}
+                      <Link
+                        href={isLocked ? "#" : action.href}
+                        onClick={(e) => {
+                          if (isLocked) e.preventDefault();
+                          setOpenMenuId(null);
+                        }}
+                        className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isLocked ? "opacity-50 cursor-not-allowed" : action.color === 'red' || action.color === 'rose' ? "text-red-600 hover:bg-red-500/10" : "text-foreground hover:bg-black/5 dark:hover:bg-white/5"}`}
+                      >
+                        <div
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isLocked ? "bg-gray-500/10 text-gray-500" : colorClasses[action.color] || "bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white"}`}
+                        >
+                          {isLocked ? <Lock className="w-4 h-4" /> : ActionIcon && <ActionIcon className="w-4 h-4" />}
+                        </div>
+                        <div>
+                          <div className="font-bold">{t(action.label)}</div>
+                          <div className="text-[10px] text-muted-foreground line-clamp-1">
+                            {isLocked ? t("locked") : action.label.split('.').pop().replace(/_/g, ' ')}
+                          </div>
+                        </div>
+                      </Link>
+                    </React.Fragment>
+                  );
+              })}
+            </div>
           </div>
-        </div>
-      )}
-    </div>
-  );
-
-  const PurchasesMenu = () => (
-    <div className="relative" ref={purchasesMenuRef}>
-      <button
-        onClick={() => setIsPurchasesMenuOpen(!isPurchasesMenuOpen)}
-        className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200 border border-transparent ${isPurchasesMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
-      >
-        <Truck className="w-5 h-5" />
-        <span className="text-sm font-bold hidden sm:inline-block">
-          {t("purchases")}
-        </span>
-        <ChevronDown
-          className={`w-4 h-4 transition-transform duration-200 ${isPurchasesMenuOpen ? "rotate-180" : ""}`}
-        />
-      </button>
-
-      {isPurchasesMenuOpen && (
-        <div
-          className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === "ar" ? "left-0" : "right-0"}`}
-        >
-          <div className="p-1">
-            <Link
-              href={isOpLocked ? "#" : "/dashboard/purchases/new"}
-              onClick={(e) => {
-                if (isOpLocked) e.preventDefault();
-                setIsPurchasesMenuOpen(false);
-              }}
-              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? "opacity-50 cursor-not-allowed" : "text-foreground hover:bg-black/5 dark:hover:bg-white/5"}`}
-            >
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? "bg-gray-500/10 text-gray-500" : "bg-orange-500/10 text-orange-600 group-hover:bg-orange-500 group-hover:text-white"}`}
-              >
-                {isOpLocked ? (
-                  <Lock className="w-4 h-4" />
-                ) : (
-                  <Plus className="w-4 h-4" />
-                )}
-              </div>
-              <div>
-                <div className="font-bold">
-                  {t("purchases_quick.new_invoice")}
-                </div>
-                <div className="text-[10px] text-muted-foreground">
-                  New invoice
-                </div>
-              </div>
-            </Link>
-            <Link
-              href="/dashboard/purchases"
-              onClick={() => setIsPurchasesMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group"
-            >
-              <div className="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-600 flex items-center justify-center group-hover:bg-cyan-500 group-hover:text-white transition-colors">
-                <List className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="font-bold">{t("purchases_quick.history")}</div>
-                <div className="text-[10px] text-muted-foreground">
-                  View history
-                </div>
-              </div>
-            </Link>
-            <Link
-              href={isOpLocked ? "#" : "/dashboard/purchases/payment"}
-              onClick={(e) => {
-                if (isOpLocked) e.preventDefault();
-                setIsPurchasesMenuOpen(false);
-              }}
-              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? "opacity-50 cursor-not-allowed" : "text-foreground hover:bg-black/5 dark:hover:bg-white/5"}`}
-            >
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? "bg-gray-500/10 text-gray-500" : "bg-indigo-500/10 text-indigo-600 group-hover:bg-indigo-500 group-hover:text-white"}`}
-              >
-                {isOpLocked ? (
-                  <Lock className="w-4 h-4" />
-                ) : (
-                  <Wallet className="w-4 h-4" />
-                )}
-              </div>
-              <div>
-                <div className="font-bold">{t("purchases_quick.payment")}</div>
-                <div className="text-[10px] text-muted-foreground">
-                  Supplier payment
-                </div>
-              </div>
-            </Link>
-            <div className="h-px bg-border/50 dark:bg-white/10 my-1"></div>
-            <Link
-              href={isOpLocked ? "#" : "/dashboard/purchases/return"}
-              onClick={(e) => {
-                if (isOpLocked) e.preventDefault();
-                setIsPurchasesMenuOpen(false);
-              }}
-              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? "opacity-50 cursor-not-allowed" : "text-rose-600 hover:bg-rose-500/10"}`}
-            >
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? "bg-gray-500/10 text-gray-500" : "bg-rose-500/10 text-rose-600 group-hover:bg-rose-500 group-hover:text-white"}`}
-              >
-                {isOpLocked ? (
-                  <Lock className="w-4 h-4" />
-                ) : (
-                  <RotateCcw className="w-4 h-4" />
-                )}
-              </div>
-              <div>
-                <div className="font-bold">{t("purchases_quick.return")}</div>
-                <div className="text-[10px] text-rose-500/70">Return items</div>
-              </div>
-            </Link>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-
-  const ItemsMenu = () => (
-    <div className="relative" ref={itemsMenuRef}>
-      <button
-        onClick={() => setIsItemsMenuOpen(!isItemsMenuOpen)}
-        className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200 border border-transparent ${isItemsMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
-      >
-        <Package className="w-5 h-5" />
-        <span className="text-sm font-bold hidden sm:inline-block">
-          {t("items")}
-        </span>
-        <ChevronDown
-          className={`w-4 h-4 transition-transform duration-200 ${isItemsMenuOpen ? "rotate-180" : ""}`}
-        />
-      </button>
-
-      {isItemsMenuOpen && (
-        <div
-          className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === "ar" ? "left-0" : "right-0"}`}
-        >
-          <div className="p-1">
-            {/* New Item */}
-            <Link
-              href={isOpLocked ? "#" : "/items/add"}
-              onClick={(e) => {
-                if (isOpLocked) e.preventDefault();
-                setIsItemsMenuOpen(false);
-              }}
-              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? "opacity-50 cursor-not-allowed" : "text-foreground hover:bg-black/5 dark:hover:bg-white/5"}`}
-            >
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? "bg-gray-500/10 text-gray-500" : "bg-teal-500/10 text-teal-600 group-hover:bg-teal-500 group-hover:text-white"}`}
-              >
-                {isOpLocked ? (
-                  <Lock className="w-4 h-4" />
-                ) : (
-                  <Plus className="w-4 h-4" />
-                )}
-              </div>
-              <div>
-                <div className="font-bold">{t("items_quick.new_item")}</div>
-                <div className="text-[10px] text-muted-foreground">
-                  {isOpLocked ? t("locked") : "Create new item"}
-                </div>
-              </div>
-            </Link>
-
-            {/* All Items */}
-            <Link
-              href="/items"
-              onClick={() => setIsItemsMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group"
-            >
-              <div className="w-8 h-8 rounded-lg bg-violet-500/10 text-violet-600 flex items-center justify-center group-hover:bg-violet-500 group-hover:text-white transition-colors">
-                <List className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="font-bold">{t("items_quick.all_items")}</div>
-                <div className="text-[10px] text-muted-foreground">
-                  View all items
-                </div>
-              </div>
-            </Link>
-
-            <div className="h-px bg-border/50 dark:bg-white/10 my-1"></div>
-
-            {/* Import Items */}
-            <Link
-              href={isOpLocked ? "#" : "/items/import"}
-              onClick={(e) => {
-                if (isOpLocked) e.preventDefault();
-                setIsItemsMenuOpen(false);
-              }}
-              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? "opacity-50 cursor-not-allowed" : "text-amber-600 hover:bg-amber-500/10"}`}
-            >
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? "bg-gray-500/10 text-gray-500" : "bg-amber-500/10 text-amber-600 group-hover:bg-amber-500 group-hover:text-white"}`}
-              >
-                {isOpLocked ? (
-                  <Lock className="w-4 h-4" />
-                ) : (
-                  <Upload className="w-4 h-4" />
-                )}
-              </div>
-              <div>
-                <div className="font-bold">{t("items_quick.import")}</div>
-                <div
-                  className={`text-[10px] ${isOpLocked ? "text-muted-foreground" : "text-amber-500/70"}`}
-                >
-                  {isOpLocked ? t("locked") : "Bulk import"}
-                </div>
-              </div>
-            </Link>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-
-  const CustomersMenu = () => (
-    <div className="relative" ref={customersMenuRef}>
-      <button
-        onClick={() => setIsCustomersMenuOpen(!isCustomersMenuOpen)}
-        className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200 border border-transparent ${isCustomersMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
-      >
-        <Users className="w-5 h-5" />
-        <span className="text-sm font-bold hidden sm:inline-block">
-          {t("customers")}
-        </span>
-        <ChevronDown
-          className={`w-4 h-4 transition-transform duration-200 ${isCustomersMenuOpen ? "rotate-180" : ""}`}
-        />
-      </button>
-
-      {isCustomersMenuOpen && (
-        <div
-          className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === "ar" ? "left-0" : "right-0"}`}
-        >
-          <div className="p-1">
-            {/* New Customer */}
-            <Link
-              href={isOpLocked ? "#" : "/customers/add"}
-              onClick={(e) => {
-                if (isOpLocked) e.preventDefault();
-                setIsCustomersMenuOpen(false);
-              }}
-              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? "opacity-50 cursor-not-allowed" : "text-foreground hover:bg-black/5 dark:hover:bg-white/5"}`}
-            >
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? "bg-gray-500/10 text-gray-500" : "bg-pink-500/10 text-pink-600 group-hover:bg-pink-500 group-hover:text-white"}`}
-              >
-                {isOpLocked ? (
-                  <Lock className="w-4 h-4" />
-                ) : (
-                  <Plus className="w-4 h-4" />
-                )}
-              </div>
-              <div>
-                <div className="font-bold">
-                  {t("customers_quick.new_customer")}
-                </div>
-                <div className="text-[10px] text-muted-foreground">
-                  {isOpLocked ? t("locked") : "Add new customer"}
-                </div>
-              </div>
-            </Link>
-
-            {/* All Customers */}
-            <Link
-              href="/customers"
-              onClick={() => setIsCustomersMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group"
-            >
-              <div className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-600 flex items-center justify-center group-hover:bg-sky-500 group-hover:text-white transition-colors">
-                <Users className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="font-bold">
-                  {t("customers_quick.all_customers")}
-                </div>
-                <div className="text-[10px] text-muted-foreground">
-                  View all customers
-                </div>
-              </div>
-            </Link>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-
-  const SuppliersMenu = () => (
-    <div className="relative" ref={suppliersMenuRef}>
-      <button
-        onClick={() => setIsSuppliersMenuOpen(!isSuppliersMenuOpen)}
-        className={`flex items-center gap-2 px-3 py-2 rounded-xl transition-all duration-200 border border-transparent ${isSuppliersMenuOpen ? "bg-primary/10 text-primary border-primary/20" : "hover:bg-black/5 dark:hover:bg-white/5 text-muted-foreground hover:text-foreground"}`}
-      >
-        <Factory className="w-5 h-5" />
-        <span className="text-sm font-bold hidden sm:inline-block">
-          {t("suppliers")}
-        </span>
-        <ChevronDown
-          className={`w-4 h-4 transition-transform duration-200 ${isSuppliersMenuOpen ? "rotate-180" : ""}`}
-        />
-      </button>
-
-      {isSuppliersMenuOpen && (
-        <div
-          className={`absolute top-full mt-2 w-56 bg-background dark:bg-gray-900 rounded-xl shadow-xl border border-gray-700 dark:border-white/10 overflow-hidden animate-in fade-in zoom-in-95 duration-200 z-50 ${locale === "ar" ? "left-0" : "right-0"}`}
-        >
-          <div className="p-1">
-            {/* New Supplier */}
-            <Link
-              href={isOpLocked ? "#" : "/suppliers/add"}
-              onClick={(e) => {
-                if (isOpLocked) e.preventDefault();
-                setIsSuppliersMenuOpen(false);
-              }}
-              className={`flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors group ${isOpLocked ? "opacity-50 cursor-not-allowed" : "text-foreground hover:bg-black/5 dark:hover:bg-white/5"}`}
-            >
-              <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${isOpLocked ? "bg-gray-500/10 text-gray-500" : "bg-emerald-500/10 text-emerald-600 group-hover:bg-emerald-500 group-hover:text-white"}`}
-              >
-                {isOpLocked ? (
-                  <Lock className="w-4 h-4" />
-                ) : (
-                  <Plus className="w-4 h-4" />
-                )}
-              </div>
-              <div>
-                <div className="font-bold">
-                  {t("suppliers_quick.new_supplier")}
-                </div>
-                <div className="text-[10px] text-muted-foreground">
-                  {isOpLocked ? t("locked") : "Add new supplier"}
-                </div>
-              </div>
-            </Link>
-
-            {/* All Suppliers */}
-            <Link
-              href="/suppliers"
-              onClick={() => setIsSuppliersMenuOpen(false)}
-              className="flex items-center gap-3 px-3 py-2.5 text-sm font-medium text-foreground hover:bg-black/5 dark:hover:bg-white/5 rounded-lg transition-colors group"
-            >
-              <div className="w-8 h-8 rounded-lg bg-fuchsia-500/10 text-fuchsia-600 flex items-center justify-center group-hover:bg-fuchsia-500 group-hover:text-white transition-colors">
-                <Factory className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="font-bold">
-                  {t("suppliers_quick.all_suppliers")}
-                </div>
-                <div className="text-[10px] text-muted-foreground">
-                  View all suppliers
-                </div>
-              </div>
-            </Link>
-          </div>
-        </div>
-      )}
-    </div>
-  );
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="bg-background/60 dark:bg-black/40 backdrop-blur-xl border-b border-border/50 dark:border-white/10 px-3 md:px-6 py-3 sticky top-0 z-50 transition-colors duration-300 print:hidden">
@@ -721,11 +289,9 @@ export default function TopStatusBar({
           {/* Quick-access menus — desktop only (all available via Side Menu on mobile) */}
           {(licenseStatus === "ACTIVE" || licenseStatus === "EXPIRED") && (
             <div className="hidden md:flex items-center">
-              <SalesMenu />
-              <PurchasesMenu />
-              <ItemsMenu />
-              <CustomersMenu />
-              <SuppliersMenu />
+              {NAVIGATION_CONFIG.filter(item => item.quickActions && can(item.resource, 'view')).map(item => (
+                <QuickActionMenu key={item.id} item={item} />
+              ))}
             </div>
           )}
 
