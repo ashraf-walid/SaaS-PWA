@@ -4,15 +4,18 @@ import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslations, useLocale } from 'next-intl';
 import { useRouter } from "@/i18n/navigation";
-import { getConfig } from '@/app/utils/db';
+import { getConfig, saveConfig } from '@/app/utils/db';
+import { createSecureConfig } from '@/app/utils/security';
 import Icons from '@/components/Icons';
 
 export default function SystemInfo() {
     const t = useTranslations('Settings.system');
+    const st = useTranslations('Subscription');
     const locale = useLocale();
     const router = useRouter();
     const [config, setConfig] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [isSyncingStatus, setIsSyncingStatus] = useState(false);
 
     // Reset States
     const [showResetModal, setShowResetModal] = useState(false);
@@ -32,6 +35,37 @@ export default function SystemInfo() {
         }
         loadConfig();
     }, []);
+
+    const handleRefreshStatus = async () => {
+        if (!config?.deviceId) return;
+        setIsSyncingStatus(true);
+        try {
+            const res = await fetch('/api/check-status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ deviceId: config.deviceId })
+            });
+            const data = await res.json();
+
+            if (data.status === 'approved') {
+                const baseConfig = {
+                    ...config,
+                    licenseToken: data.licenseToken,
+                    status: 'ACTIVE'
+                };
+                const secureConfig = await createSecureConfig(baseConfig);
+                await saveConfig(secureConfig);
+                window.location.reload();
+            } else {
+                alert(st('no_renewal_found'));
+            }
+        } catch (e) {
+            console.error("Manual refresh failed", e);
+            alert(st('sync_error'));
+        } finally {
+            setIsSyncingStatus(false);
+        }
+    };
 
     if (loading) {
         return (
@@ -57,7 +91,17 @@ export default function SystemInfo() {
             label: t('status'),
             value: config?.status || 'N/A',
             icon: Icons.ShieldCheck,
-            color: 'text-primary'
+            color: 'text-primary',
+            action: (
+                <button
+                    onClick={handleRefreshStatus}
+                    disabled={isSyncingStatus}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary rounded-lg transition-all text-[10px] font-black uppercase tracking-wider border border-primary/20"
+                >
+                    <Icons.RefreshCw className={`w-3.5 h-3.5 ${isSyncingStatus ? 'animate-spin' : ''}`} />
+                    {st('check_btn')}
+                </button>
+            )
         },
         {
             label: t('device_id'),
@@ -171,6 +215,11 @@ export default function SystemInfo() {
                                 <p className={`text-lg font-bold truncate ${item.className || ''}`}>
                                     {item.value}
                                 </p>
+                                {item.action && (
+                                    <div className="pt-1">
+                                        {item.action}
+                                    </div>
+                                )}
                                 {item.desc && (
                                     <p className="text-xs text-muted-foreground/70 mt-1 leading-relaxed">
                                         {item.desc}
@@ -226,7 +275,7 @@ export default function SystemInfo() {
 
             {/* Confirmation Modal */}
             {showResetModal && createPortal(
-                <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-9999 flex items-center justify-center p-4">
                     {/* Backdrop */}
                     <div 
                         className="fixed inset-0 bg-black/80 backdrop-blur-sm animate-fade-in"

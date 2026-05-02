@@ -3,6 +3,18 @@ import dbConnect from '@/lib/db';
 import License from '@/models/License';
 import Subscription from '@/models/Subscription';
 
+// Helper for Dynamic Token Generation (Ensures DB overrides reflect in app)
+function generateSyncToken(deviceId, plan, expiryDate) {
+    const header = Buffer.from(JSON.stringify({ alg: 'none', typ: 'JWT' })).toString('base64url');
+    const payload = Buffer.from(JSON.stringify({
+        deviceId,
+        plan,
+        expiresAt: expiryDate.toISOString(),
+        exp: Math.floor(new Date(expiryDate).getTime() / 1000)
+    })).toString('base64url');
+    return `${header}.${payload}.server_sync_sign`;
+}
+
 export async function POST(req) {
     try {
         console.log('Connect to DB...');
@@ -48,11 +60,23 @@ export async function POST(req) {
 
                 console.log('[CheckStatus] License is VALID. Approving.');
 
+                // CRITICAL: If the user manually updated expiryDate in DB, we MUST update the token
+                // because the token payload is what the client decodes for display & logic.
+                const currentToken = license.token;
+                const freshToken = generateSyncToken(deviceId, license.plan, license.expiryDate);
+
+                let finalToken = currentToken;
+                if (currentToken !== freshToken) {
+                    console.log('[CheckStatus] Token Mismatch: Updating DB with fresh token based on new expiryDate');
+                    await License.updateOne({ _id: license._id }, { token: freshToken });
+                    finalToken = freshToken;
+                }
+
                 const sub = await Subscription.findOne({ deviceId }).select('+restorePassword').lean();
 
                 return NextResponse.json({
                     status: 'approved',
-                    licenseToken: license.token,
+                    licenseToken: finalToken,
                     restorePassword: sub?.restorePassword,
                     serverTime: new Date().toISOString()
                 });
