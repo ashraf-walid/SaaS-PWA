@@ -214,26 +214,39 @@ export async function syncLicenseWithServer(currentConfig) {
 
         if (serverData.status === 'approved') {
             if (serverData.licenseToken === currentConfig.licenseToken) {
-                // Update the config with current server time and new checksum
+                // Token unchanged — just refresh timestamp and checksum
                 const updatedConfig = await createSecureConfig({
                     ...currentConfig,
                     lastVerifiedTime: Date.now(),
                     serverValidated: true
                 });
 
-                console.log("✅ Server Sync Successful");
+                console.log("✅ Server Sync Successful (token unchanged)");
                 return { status: 'SYNCED', config: updatedConfig };
             } else if (currentConfig.status === 'PENDING_APPROVAL') {
                 // Let the waiting-approval page handle actually saving the licenseToken
                 return { status: 'PENDING' };
+            } else if (serverData.licenseToken) {
+                // Server issued a fresh/updated token (e.g. trial→sync token rotation).
+                // Accept the server token as the new authoritative token.
+                const updatedConfig = await createSecureConfig({
+                    ...currentConfig,
+                    licenseToken: serverData.licenseToken,
+                    lastVerifiedTime: Date.now(),
+                    serverValidated: true
+                });
+
+                console.log("✅ Server Sync Successful (token updated by server)");
+                return { status: 'SYNCED', config: updatedConfig };
             } else {
+                // Server approved but sent no token — treat as unresolvable
                 return { status: 'INVALID', reason: 'REVOKED' };
             }
         } else if (serverData.status === 'expired' || serverData.status === 'rejected') {
             return { status: 'INVALID', reason: serverData.status.toUpperCase() };
         } else {
-            // Revoked or token mismatch
-            return { status: 'INVALID', reason: 'REVOKED' };
+            // pending — don't invalidate, just skip this sync cycle
+            return { status: 'PENDING' };
         }
     } catch (error) {
         console.error("❌ Sync Error:", error);

@@ -6,6 +6,32 @@ A browser-based ERP system built as a **Progressive Web App (PWA)**. It runs ful
 
 ---
 
+## 🚀 For Project Administrators and Reviewers — Quick Access
+
+> **One-click demo access for recruiters and reviewers**
+
+### Steps (Only 3 steps)
+
+1. 🖥️ **Open the link:** `https://saa-s-pwa.vercel.app/en`
+
+2. 🟡 **Click the yellow button** "Turn on demo mode" on the left side of the page
+
+3. ✅ **You will be automatically logged in** as an administrator with full privileges — no manual input required
+
+> **Note:** This button registers a free demo account and takes you to the dashboard immediately. After logging in, the **user selection screen** will appear — choose "Admin" and the password: `admin123`
+
+| Field | Value |
+
+|---|---|
+
+| 👤 Username | `admin` |
+
+| 🔑 Password | `admin123` |
+
+| 🛡️ Role | Administrator (Full access to all features) |
+
+---
+
 ## Architecture Overview
 
 The application follows a strict **Offline-First** design. All business logic, data storage, and user interactions happen locally in the browser. The server is only contacted for licensing, activation, and optional sync.

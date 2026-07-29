@@ -22,6 +22,7 @@ export default function InitializationPage() {
 
   const [currentStep, setCurrentStep] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
   const [preloading, setPreloading] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [error, setError] = useState(null); // error now stores {title, message, type}
@@ -69,6 +70,68 @@ export default function InitializationPage() {
       console.log("✅ User accepted the install prompt");
     }
     setDeferredPrompt(null);
+  };
+
+  // Demo Mode: one-click access for recruiters using a Trial account
+  const handleDemoMode = async () => {
+    setDemoLoading(true);
+    setError(null);
+
+    const demoData = {
+      businessName: "شركة العرض التجريبي",
+      ownerName: "مدير النظام",
+      email: `demo${Date.now()}@recruiter.demo`,
+      phone: `010${Math.floor(10000000 + Math.random() * 89999999)}`,
+      plan: "trial",
+      currency: "EGP",
+    };
+
+    const initializationData = {
+      businessData: demoData,
+      status: "PENDING_APPROVAL",
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      const response = await fetch("/api/init", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(initializationData),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.licenseToken) {
+        setError({ title: "خطأ", message: result.message || "فشل تفعيل الوضع التجريبي", type: "error" });
+        setDemoLoading(false);
+        return;
+      }
+
+      const baseConfig = {
+        businessData: result.data.businessData,
+        createdAt: result.data.createdAt || new Date().toISOString(),
+        deviceId: result.data.deviceId,
+        licenseToken: result.licenseToken,
+        status: "ACTIVE",
+      };
+
+      const { createSecureConfig } = await import("@/app/utils/security");
+      const secureConfig = await createSecureConfig(baseConfig);
+      const { saveConfig } = await import("@/app/utils/db");
+      await saveConfig(secureConfig);
+
+      if (checkBootstrap) await checkBootstrap();
+      localStorage.setItem("app_session", "active");
+
+      setPreloading(true);
+      sessionStorage.setItem("precached_session", "true");
+      const { triggerPrecaching } = await import("@/app/utils/precache");
+      await triggerPrecaching(router, locale);
+      setCachingComplete(true);
+    } catch (err) {
+      setError({ title: "خطأ", message: err.message || "حدث خطأ غير متوقع", type: "error" });
+      setDemoLoading(false);
+    }
   };
 
   // Centralized redirection logic
@@ -351,6 +414,39 @@ export default function InitializationPage() {
             />
           </div>
 
+          {/* Demo Mode Banner — for recruiters */}
+          <div className="mt-auto pt-4 sm:pt-6 border border-amber-500/30 rounded-2xl p-4 bg-amber-500/5">
+            <div className="flex items-start gap-2 mb-3">
+              <span className="text-amber-400 text-lg leading-none">👋</span>
+              <div>
+                <p className="text-sm font-bold text-amber-400">
+                  {locale === "ar" ? "لمسئول التوظيف" : "For Recruiters"}
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {locale === "ar"
+                    ? "ادخل للنظام فوراً بضغطة واحدة — تسجيل تجريبي مجاني فوري"
+                    : "Get instant access with one click — free trial, no form needed"}
+                </p>
+              </div>
+            </div>
+            <button
+              id="demo-mode-onboarding-btn"
+              type="button"
+              onClick={handleDemoMode}
+              disabled={demoLoading || loading}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition-all active:scale-95 shadow-lg shadow-amber-500/30 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {demoLoading ? (
+                <div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 0 1 0 1.971l-11.54 6.347a1.125 1.125 0 0 1-1.667-.985V5.653Z" />
+                </svg>
+              )}
+              {locale === "ar" ? "تشغيل وضع العرض التجريبي" : "Launch Demo Mode"}
+            </button>
+          </div>
+
           <div className="hidden lg:block text-xs text-muted-foreground">
             <p>{t("footer_offline")}</p>
             <p className="mt-1">
@@ -370,6 +466,23 @@ export default function InitializationPage() {
             <div className="flex items-center gap-3">
               <ThemeToggle />
               <LanguageToggle />
+              {/* Mobile demo button */}
+              <button
+                id="demo-mode-mobile-btn"
+                type="button"
+                onClick={handleDemoMode}
+                disabled={demoLoading || loading}
+                className="sm:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition-all active:scale-95 disabled:opacity-60"
+              >
+                {demoLoading ? (
+                  <div className="w-3 h-3 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+                ) : (
+                  <svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 0 1 0 1.971l-11.54 6.347a1.125 1.125 0 0 1-1.667-.985V5.653Z" />
+                  </svg>
+                )}
+                {locale === "ar" ? "تجريبي" : "Demo"}
+              </button>
             </div>
             <button
               onClick={() => setShowRestore(true)}

@@ -22,8 +22,8 @@ import { useUser } from '@/app/contexts/UserContext';
 import { useLocale, useTranslations } from 'next-intl';
 import { getAllUsers } from '@/app/utils/users';
 
-const MAX_ATTEMPTS  = 3;
-const LOCKOUT_SECS  = 60;
+const MAX_ATTEMPTS = 3;
+const LOCKOUT_SECS = 60;
 
 // Simple avatar initials helper - uses a single letter for better Arabic support
 const getInitials = (name = '') => {
@@ -34,33 +34,33 @@ const getInitials = (name = '') => {
 
 // Hue per role for avatar background
 const ROLE_HUE = {
-    admin:      '262',  // purple
+    admin: '262',  // purple
     accountant: '210',  // blue
-    cashier:    '142',  // green
-    warehouse:  '25',   // orange
+    cashier: '142',  // green
+    warehouse: '25',   // orange
 };
 
 export default function UserLoginScreen() {
     const { login } = useUser();
-    const locale    = useLocale();
-    const t         = useTranslations('UserLogin');
-    const isRTL     = locale === 'ar';
+    const locale = useLocale();
+    const t = useTranslations('UserLogin');
+    const isRTL = locale === 'ar';
 
     // Users list
-    const [users,        setUsers]        = useState([]);
+    const [users, setUsers] = useState([]);
     const [loadingUsers, setLoadingUsers] = useState(true);
 
     // Current selection & form
-    const [selected,  setSelected]  = useState(null);   // user object
-    const [password,  setPassword]  = useState('');
-    const [showPass,  setShowPass]  = useState(false);
-    const [error,     setError]     = useState('');
-    const [loading,   setLoading]   = useState(false);
+    const [selected, setSelected] = useState(null);   // user object
+    const [password, setPassword] = useState('');
+    const [showPass, setShowPass] = useState(false);
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
 
     // Lockout
-    const [attempts,     setAttempts]     = useState(0);
-    const [lockedUntil,  setLockedUntil]  = useState(null);
-    const [countdown,    setCountdown]    = useState(0);
+    const [attempts, setAttempts] = useState(0);
+    const [lockedUntil, setLockedUntil] = useState(null);
+    const [countdown, setCountdown] = useState(0);
 
     const passwordRef = useRef(null);
 
