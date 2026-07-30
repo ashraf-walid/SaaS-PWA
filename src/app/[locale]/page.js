@@ -414,39 +414,6 @@ export default function InitializationPage() {
             />
           </div>
 
-          {/* Demo Mode Banner — for recruiters */}
-          <div className="mt-auto pt-4 sm:pt-6 border border-amber-500/30 rounded-2xl p-4 bg-amber-500/5">
-            <div className="flex items-start gap-2 mb-3">
-              <span className="text-amber-400 text-lg leading-none">👋</span>
-              <div>
-                <p className="text-sm font-bold text-amber-400">
-                  {locale === "ar" ? "لمسئول التوظيف" : "For Recruiters"}
-                </p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  {locale === "ar"
-                    ? "ادخل للنظام فوراً بضغطة واحدة — تسجيل تجريبي مجاني فوري"
-                    : "Get instant access with one click — free trial, no form needed"}
-                </p>
-              </div>
-            </div>
-            <button
-              id="demo-mode-onboarding-btn"
-              type="button"
-              onClick={handleDemoMode}
-              disabled={demoLoading || loading}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition-all active:scale-95 shadow-lg shadow-amber-500/30 disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {demoLoading ? (
-                <div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
-              ) : (
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 0 1 0 1.971l-11.54 6.347a1.125 1.125 0 0 1-1.667-.985V5.653Z" />
-                </svg>
-              )}
-              {locale === "ar" ? "تشغيل وضع العرض التجريبي" : "Launch Demo Mode"}
-            </button>
-          </div>
-
           <div className="hidden lg:block text-xs text-muted-foreground">
             <p>{t("footer_offline")}</p>
             <p className="mt-1">
@@ -805,7 +772,41 @@ export default function InitializationPage() {
               </div>
             </form>
           </div>
+
+          {/* Demo Mode Banner — for recruiters */}
+          <div className="mt-4 pt-4 sm:pt-6 border border-amber-500/30 rounded-2xl p-4 bg-amber-500/5 flex">
+            <div className="flex items-start gap-2 mb-3">
+              <span className="text-amber-400 text-lg leading-none">👋</span>
+              <div>
+                <p className="text-sm font-bold text-amber-400">
+                  For Recruiters
+                </p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  {locale === "ar"
+                    ? "ادخل للنظام فوراً بضغطة واحدة"
+                    : "Get instant access with one click — free trial, no form needed"}
+                </p>
+              </div>
+            </div>
+            <button
+              id="demo-mode-onboarding-btn"
+              type="button"
+              onClick={handleDemoMode}
+              disabled={demoLoading || loading}
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 cursor-pointer rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-sm transition-all active:scale-95 shadow-lg shadow-amber-500/30 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {demoLoading ? (
+                <div className="w-4 h-4 border-2 border-black/30 border-t-black rounded-full animate-spin" />
+              ) : (
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 0 1 0 1.971l-11.54 6.347a1.125 1.125 0 0 1-1.667-.985V5.653Z" />
+                </svg>
+              )}
+              {locale === "ar" ? "تشغيل وضع العرض التجريبي" : "Launch Demo Mode"}
+            </button>
+          </div>
         </div>
+        
       </div>
 
       {/* Restore Modal */}
