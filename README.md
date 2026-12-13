@@ -1,34 +1,34 @@
-# Offline-First ERP Web Application
+# Offline-First ERP PWA
 
-A browser-based ERP system built as a **Progressive Web App (PWA)**. It runs fully offline using IndexedDB as the primary database, with optional cloud synchronization and a secure SaaS licensing layer.
+**Live demo:** https://saa-s-pwa.vercel.app/en
 
-**Version:** 1.6.0 | **DB Version:** 22 | **Default Language:** Arabic (RTL)
+An Arabic-first ERP Progressive Web App for small businesses that need sales, purchases, inventory, customers, suppliers, treasury, and profit reporting to keep working without a stable internet connection. Business data is stored locally in IndexedDB, with optional cloud synchronization, backup, licensing, and device binding when online.
 
----
+## Highlights
 
-## 🚀 For Project Administrators and Reviewers — Quick Access
+- Sales, purchases, returns, inventory, stock movements, customers, and suppliers
+- Treasury, expenses, customer/supplier payments, and profit reports
+- Weighted-average product costing and automatic sell-price calculation
+- Four built-in roles with fine-grained permissions: admin, accountant, cashier, and warehouse
+- Audit log for intentional user actions
+- Local JSON backup plus optional Google Drive backup and cloud restore
+- SaaS licensing, JWT device binding, account recovery, and server-side revocation
+- Arabic RTL interface with English demo route and installable PWA behavior
 
-> **One-click demo access for recruiters and reviewers**
+## Recruiter demo
 
-### Steps (Only 3 steps)
+Open the live demo and click **Turn on demo mode**. The demo creates a free demo account and opens the dashboard; then choose the Admin user on the user-selection screen, where the demo password is shown.
 
-1. 🖥️ **Open the link:** `https://saa-s-pwa.vercel.app/en`
+## Tech stack
 
-2. 🟡 **Click the yellow button** "Turn on demo mode" on the left side of the page
+- **Framework:** Next.js 15, React 19
+- **UI:** Tailwind CSS 4, next-intl, Arabic RTL
+- **Local database:** IndexedDB via `idb` (22 stores)
+- **Server:** MongoDB with Mongoose, JWT licensing
+- **Backup:** JSON export/import and Google Drive API
+- **Deployment:** Vercel
 
-3. ✅ **You will be automatically logged in** as an administrator with full privileges — no manual input required
-
-> **Note:** This button registers a free demo account and takes you to the dashboard immediately. After logging in, the **user selection screen** will appear — choose "Admin" and the password: `admin123`
-
-| Field | Value |
-
-|---|---|
-
-| 👤 Username | `admin` |
-
-| 🔑 Password | `admin123` |
-
-| 🛡️ Role | Administrator (Full access to all features) |
+**Version:** 1.6.x | **Database version:** 22 | **Default language:** Arabic (RTL)
 
 ---
 
